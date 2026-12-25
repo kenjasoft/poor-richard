@@ -1,0 +1,90 @@
+import Foundation
+
+/// All settings that the rules use. The wind-down steps join in Phase 5.
+public struct RuleSettings: Equatable, Sendable, Codable {
+    public var lockTime = ClockTime(21, 30)
+    public var bedtime = ClockTime(22, 30)
+    public var wakeTime = ClockTime(6, 30)
+    public var windDownMinutes = 90
+    public var morningWindowStart = ClockTime(7, 0)
+    public var morningWindowEnd = ClockTime(10, 0)
+    public var blockMinutes = 15
+    public var interestRate = 3
+    public var repaymentLimit = 60
+    public var checklist: [String] = []
+    public var enabledCategories = Set(CardCategory.allCases)
+
+    public init() {}
+
+    public static let windDownRange = 30...240
+    public static let bedtimeAfterLockRange = 15...180
+    public static let blockRange = 5...30
+    public static let interestRange = 2...5
+    public static let repaymentRange = 30...120
+    public static let maximumChecklistItems = 8
+    public static let minimumCategories = 3
+
+    public enum Problem: Error, Equatable, Sendable {
+        case windDownLength
+        case bedtimeNotAfterLockTime
+        case wakeTimeNotAfterBedtime
+        case wakeTimeAfterNoon
+        case morningWindowBeforeWakeTime
+        case morningWindowEmptyOrAfterNoon
+        case blockLength
+        case interestRate
+        case repaymentLimit
+        /// With the largest debt shift, the wind-down must still start at or after noon. A sleep day starts at noon.
+        case nightStartsBeforeNoon
+        case tooManyChecklistItems
+        case emptyChecklistItem
+        case tooFewCategories
+    }
+
+    public var problems: [Problem] {
+        var found: [Problem] = []
+        func check(_ isValid: Bool, _ problem: Problem) { if !isValid { found.append(problem) } }
+
+        let lock = lockTime.minutesAfterNoon, bed = bedtime.minutesAfterNoon, wake = wakeTime.minutesAfterNoon
+        check(Self.windDownRange.contains(windDownMinutes), .windDownLength)
+        check(Self.bedtimeAfterLockRange.contains(bed - lock), .bedtimeNotAfterLockTime)
+        check(wakeTime.minutes < 720, .wakeTimeAfterNoon)
+        check(wake > bed, .wakeTimeNotAfterBedtime)
+        check(morningWindowStart.minutes >= wakeTime.minutes, .morningWindowBeforeWakeTime)
+        check(morningWindowEnd.minutes > morningWindowStart.minutes && morningWindowEnd.minutes <= 720, .morningWindowEmptyOrAfterNoon)
+        check(Self.blockRange.contains(blockMinutes), .blockLength)
+        check(Self.interestRange.contains(interestRate), .interestRate)
+        check(Self.repaymentRange.contains(repaymentLimit), .repaymentLimit)
+        check(lock - repaymentLimit - windDownMinutes >= 0, .nightStartsBeforeNoon)
+        check(checklist.count <= Self.maximumChecklistItems, .tooManyChecklistItems)
+        check(checklist.allSatisfy { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }, .emptyChecklistItem)
+        check(enabledCategories.count >= Self.minimumCategories, .tooFewCategories)
+        return found
+    }
+
+    /// The settings for tonight after a change: each stricter value applies now, and each other value stays as it is.
+    ///
+    /// If the mixed result is not valid, tonight stays completely unchanged. Tonight can never become less strict.
+    func tonight(changingTo new: RuleSettings) -> RuleSettings {
+        func earlier(_ a: ClockTime, _ b: ClockTime) -> ClockTime { a.minutesAfterNoon <= b.minutesAfterNoon ? a : b }
+        func later(_ a: ClockTime, _ b: ClockTime) -> ClockTime { a.minutes >= b.minutes ? a : b }
+        var mixed = self
+        mixed.lockTime = earlier(lockTime, new.lockTime)
+        mixed.bedtime = earlier(bedtime, new.bedtime)
+        mixed.wakeTime = later(wakeTime, new.wakeTime) // A longer lock is stricter.
+        mixed.windDownMinutes = max(windDownMinutes, new.windDownMinutes)
+        mixed.morningWindowStart = later(morningWindowStart, new.morningWindowStart) // A shorter window is stricter.
+        mixed.morningWindowEnd = morningWindowEnd.minutes <= new.morningWindowEnd.minutes ? morningWindowEnd : new.morningWindowEnd
+        mixed.blockMinutes = min(blockMinutes, new.blockMinutes)
+        mixed.interestRate = max(interestRate, new.interestRate)
+        mixed.repaymentLimit = max(repaymentLimit, new.repaymentLimit)
+        // The checklist and the categories are neutral: they apply from the next night.
+        return mixed.problems.isEmpty ? mixed : self
+    }
+}
+
+/// Settings that start on a later night.
+public struct PendingSettings: Equatable, Sendable, Codable {
+    public var settings: RuleSettings
+    public var effectiveFrom: SleepDay
+}
