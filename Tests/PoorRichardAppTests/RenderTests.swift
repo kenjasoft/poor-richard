@@ -64,6 +64,23 @@ struct RenderTests {
         try await render("morning-ledger", MorningPanelView(model: try Bench().model, night: night, openNights: {}), width: 460, height: 340)
     }
 
+    @Test func windDown() async throws {
+        _ = NSApplication.shared
+        var settings = RuleSettings()
+        settings.windDownSteps = Restriction.allCases.map { WindDownStep($0, minutesBefore: 60) }.inOrder
+        let bench = try Bench(settings: settings)
+        let model = bench.model!
+        try await render("settings-wind-down", SettingsView(model: model, section: .windDown), width: 720, height: 860)
+        try await render("settings-wind-down-dark", SettingsView(model: model, section: .windDown, draft: { var new = $0; new.windDownSteps[1] = new.windDownSteps[0]; return new }),
+                         width: 720, height: 640, dark: true)
+        bench.go(1, 20, 30)
+        try await render("pause", InterruptionView(model: model, isMain: true), width: 1000, height: 640, dark: true)
+        try await render("save-work", SaveWorkView(model: model).padding(14), width: 260, height: 130)
+        bench.time.now += 30; model.update()
+        #expect(model.interruption == .prompt)
+        try await render("prompt", InterruptionView(model: model, isMain: true), width: 1000, height: 640, dark: true)
+    }
+
     /// A week with each status. It is also saved in `week/`, so the DEBUG app can open it with `--folder`.
     @Test func aWeekWithEachStatus() async throws {
         _ = NSApplication.shared

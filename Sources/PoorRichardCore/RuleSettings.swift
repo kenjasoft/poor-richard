@@ -1,11 +1,13 @@
 import Foundation
 
-/// All settings that the rules use. The wind-down steps join in Phase 5.
+/// All settings that the rules use.
 public struct RuleSettings: Equatable, Sendable, Codable {
     public var lockTime = ClockTime(21, 30)
     public var bedtime = ClockTime(22, 30)
     public var wakeTime = ClockTime(6, 30)
     public var windDownMinutes = 90
+    /// A step that is longer than the wind-down starts with the wind-down.
+    public var windDownSteps = WindDownStep.standard
     public var morningWindowStart = ClockTime(7, 0)
     public var morningWindowEnd = ClockTime(10, 0)
     public var blockMinutes = 15
@@ -39,6 +41,8 @@ public struct RuleSettings: Equatable, Sendable, Codable {
         case tooManyChecklistItems
         case emptyChecklistItem
         case tooFewCategories
+        case duplicateStep
+        case invalidStep
     }
 
     public var problems: [Problem] {
@@ -59,6 +63,8 @@ public struct RuleSettings: Equatable, Sendable, Codable {
         check(checklist.count <= Self.maximumChecklistItems, .tooManyChecklistItems)
         check(checklist.allSatisfy { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }, .emptyChecklistItem)
         check(enabledCategories.count >= Self.minimumCategories, .tooFewCategories)
+        check(!windDownSteps.hasDuplicates, .duplicateStep)
+        check(windDownSteps.allSatisfy(\.isValid), .invalidStep)
         return found
     }
 
@@ -73,6 +79,7 @@ public struct RuleSettings: Equatable, Sendable, Codable {
         mixed.bedtime = earlier(bedtime, new.bedtime)
         mixed.wakeTime = later(wakeTime, new.wakeTime) // A longer lock is stricter.
         mixed.windDownMinutes = max(windDownMinutes, new.windDownMinutes)
+        mixed.windDownSteps = windDownSteps.stricter(new.windDownSteps)
         mixed.morningWindowStart = later(morningWindowStart, new.morningWindowStart) // A shorter window is stricter.
         mixed.morningWindowEnd = morningWindowEnd.minutes <= new.morningWindowEnd.minutes ? morningWindowEnd : new.morningWindowEnd
         mixed.blockMinutes = min(blockMinutes, new.blockMinutes)
@@ -80,6 +87,25 @@ public struct RuleSettings: Equatable, Sendable, Codable {
         mixed.repaymentLimit = max(repaymentLimit, new.repaymentLimit)
         // The checklist and the categories are neutral: they apply from the next night.
         return mixed.problems.isEmpty ? mixed : self
+    }
+}
+
+extension RuleSettings {
+    /// A state from a version without wind-down steps gets the standard steps. All other values must exist.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        lockTime = try values.decode(ClockTime.self, forKey: .lockTime)
+        bedtime = try values.decode(ClockTime.self, forKey: .bedtime)
+        wakeTime = try values.decode(ClockTime.self, forKey: .wakeTime)
+        windDownMinutes = try values.decode(Int.self, forKey: .windDownMinutes)
+        windDownSteps = try values.decodeIfPresent([WindDownStep].self, forKey: .windDownSteps) ?? WindDownStep.standard
+        morningWindowStart = try values.decode(ClockTime.self, forKey: .morningWindowStart)
+        morningWindowEnd = try values.decode(ClockTime.self, forKey: .morningWindowEnd)
+        blockMinutes = try values.decode(Int.self, forKey: .blockMinutes)
+        interestRate = try values.decode(Int.self, forKey: .interestRate)
+        repaymentLimit = try values.decode(Int.self, forKey: .repaymentLimit)
+        checklist = try values.decode([String].self, forKey: .checklist)
+        enabledCategories = try values.decode(Set<CardCategory>.self, forKey: .enabledCategories)
     }
 }
 

@@ -1,15 +1,19 @@
 import AppKit
 import SwiftUI
 
-/// The small floating panel during borrowed time. It stays above all windows and never takes the keyboard.
-@MainActor final class SessionPanelController {
-    private let model: AppModel
+/// A small floating panel in the corner, for borrowed time and for the save-work prompt. It stays above all windows and never takes the keyboard.
+@MainActor final class FloatingPanelController<Content: View> {
+    private let isWanted: () -> Bool
+    private let content: () -> Content
     private var panel: NSPanel?
 
-    init(model: AppModel) { self.model = model }
+    init(when isWanted: @escaping () -> Bool, @ViewBuilder content: @escaping () -> Content) {
+        self.isWanted = isWanted
+        self.content = content
+    }
 
     func update() {
-        if model.activeSession == nil {
+        if !isWanted() {
             panel?.orderOut(nil)
             panel = nil
         } else if panel == nil {
@@ -19,7 +23,7 @@ import SwiftUI
 
     private func show() {
         let panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        let host = NSHostingView(rootView: SessionPanelView(model: model).padding(14).frame(width: 260).glassEffect(.regular, in: .rect(cornerRadius: 18)))
+        let host = NSHostingView(rootView: content().padding(14).frame(width: 260).glassEffect(.regular, in: .rect(cornerRadius: 18)))
         panel.contentView = host
         panel.setContentSize(host.fittingSize)
         panel.isReleasedWhenClosed = false

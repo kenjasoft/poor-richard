@@ -15,7 +15,11 @@ import PoorRichardTestSupport
     private var power: PowerMonitor!
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
-    private var sessionPanel: SessionPanelController!
+    private var restrictions: RestrictionController!
+    private var sessionPanel: FloatingPanelController<SessionPanelView>!
+    private var savePanel: FloatingPanelController<SaveWorkView>!
+    private var interruptions: InterruptionController!
+    private var endSignal: (any DispatchSourceSignal)?
     private var mainWindow: NSWindow?
     private var settingsWindow: NSWindow?
     private var morningWindow: NSWindow?
@@ -24,6 +28,10 @@ import PoorRichardTestSupport
 
     /// Starts the app. This function does not return.
     public static func main() {
+        if CommandLine.arguments.contains("--revert") { // `uninstall.sh` uses this after the end of the app.
+            RestrictionController(folder: folder).update([:])
+            exit(0)
+        }
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate
@@ -31,18 +39,26 @@ import PoorRichardTestSupport
         withExtendedLifetime(delegate) { app.run() }
     }
 
-    public func applicationDidFinishLaunching(_ notification: Notification) {
-        var folder = URL.applicationSupportDirectory.appending(path: "PoorRichard")
+    /// The data of the user.
+    private static var folder: URL {
         #if DEBUG
-        let options = DebugOptions(arguments: CommandLine.arguments)
-        folder = options.folder ?? folder
+        if let folder = DebugOptions(arguments: CommandLine.arguments).folder { return folder }
         #endif
+        return URL.applicationSupportDirectory.appending(path: "PoorRichard")
+    }
+
+    public func applicationDidFinishLaunching(_ notification: Notification) {
+        let folder = Self.folder
         guard becomeOnlyInstance(folder) else { exit(0) }
+        restrictions = RestrictionController(folder: folder)
+        restrictions.update([:]) // After a crash, some effects are still active. The first update applies the correct ones again.
+        revertAtTheEnd()
         // Without this, macOS slows the timer of a background app, and the daemon then thinks that the app hangs.
         activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Poor Richard follows the clock")
         let userStore = FileUserDataStore(file: folder.appending(path: "user.json"))
 
         #if DEBUG
+        let options = DebugOptions(arguments: CommandLine.arguments)
         guard let service = options.service else { // Without the daemon.
             let time: any TimeSource = options.start.map { ScaledTime(start: $0, speed: options.speed) } ?? SystemTime()
             do {
@@ -94,7 +110,16 @@ import PoorRichardTestSupport
         lock = LockController(model: model)
         lock.willShow = { [unowned self] in popover.performClose(nil) }
         model.lock = lock
-        sessionPanel = SessionPanelController(model: model)
+        model.restrictions = restrictions
+        sessionPanel = FloatingPanelController { model.activeSession != nil } content: { SessionPanelView(model: model) }
+        savePanel = FloatingPanelController { model.showsSaveNotice } content: { SaveWorkView(model: model) }
+        interruptions = InterruptionController(model: model)
+        model.closedInterruption = { [unowned self] in
+            DispatchQueue.main.async { [self] in // The button that called this is still in the window.
+                savePanel.update()
+                interruptions.update()
+            }
+        }
         power = PowerMonitor { [unowned self] kind, source in
             if source == .displays || client == nil { model.record(kind) } // The daemon records the other events.
         }
@@ -126,6 +151,8 @@ import PoorRichardTestSupport
         updateMenuBar()
         updateMorningWindow()
         sessionPanel.update()
+        savePanel.update()
+        interruptions.update()
         if lock.isShowing {
             settingsWindow?.close()
             mainWindow?.close()
@@ -237,6 +264,20 @@ import PoorRichardTestSupport
         instanceLock = open(folder.appending(path: "instance.lock").path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
         return instanceLock >= 0 && flock(instanceLock, LOCK_EX | LOCK_NB) == 0
     }
+
+    /// launchd ends the app with SIGTERM: at a logout, an update, or the uninstall.
+    private func revertAtTheEnd() {
+        signal(SIGTERM, SIG_IGN) // The source below handles it.
+        let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+        source.setEventHandler { [unowned self] in
+            MainActor.assumeIsolated { restrictions.update([:]) }
+            exit(0)
+        }
+        source.resume()
+        endSignal = source
+    }
+
+    public func applicationWillTerminate(_ notification: Notification) { restrictions?.update([:]) }
 
     private func failToStart(_ error: String) {
         appLog.fault("the state cannot be read: \(error, privacy: .public)")

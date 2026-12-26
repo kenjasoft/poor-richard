@@ -73,6 +73,8 @@ public struct Phrases {
         case .tooManyChecklistItems: "The checklist can have 8 items at most."
         case .emptyChecklistItem: "A checklist item cannot be empty."
         case .tooFewCategories: "At least 3 categories must stay on."
+        case .duplicateStep: "Two steps of the same type cannot start at the same time."
+        case .invalidStep: "A wind-down step has a value that is not possible."
         }
     }
 
@@ -97,6 +99,59 @@ public struct Phrases {
         ]
         let text = parts.filter { $0.0 > 0 }.map { "\($0.0) \($0.1)" }.joined(separator: " · ")
         return text.isEmpty ? "No finished nights" : text
+    }
+
+    // MARK: Wind-down
+
+    func name(_ restriction: Restriction) -> String {
+        switch restriction {
+        case .grayscale: "Grayscale"
+        case .brightness: "Brightness limit"
+        case .warmth: "Warm colors"
+        case .vignette: "Dark edges"
+        case .refreshRate: "Lower refresh rate"
+        case .volume: "Volume limit"
+        case .typedPrompt: "Typed prompt"
+        case .pause: "Full-screen pause"
+        case .saveWork: "Save-work prompt"
+        }
+    }
+
+    func symbol(_ restriction: Restriction) -> String {
+        switch restriction {
+        case .grayscale: "circle.lefthalf.filled"
+        case .brightness: "sun.min"
+        case .warmth: "thermometer.sun"
+        case .vignette: "circle.dashed.inset.filled"
+        case .refreshRate: "display"
+        case .volume: "speaker.wave.1"
+        case .typedPrompt: "keyboard"
+        case .pause: "pause.circle"
+        case .saveWork: "square.and.arrow.down"
+        }
+    }
+
+    func level(_ level: Int, of restriction: Restriction) -> String {
+        switch restriction {
+        case .grayscale, .saveWork: "On"
+        case .brightness: "At most \(level)%"
+        case .volume: level == 0 ? "Mute" : "At most \(level)%"
+        case .warmth, .vignette: "\(level)%"
+        case .refreshRate: level == Restriction.lowestRate ? "Lowest rate" : "\(level) Hz"
+        case .typedPrompt, .pause: "Every \(level) min"
+        }
+    }
+
+    /// The time of day when a step starts on a night without debt. Example: "Starts at 20:30".
+    func start(_ step: WindDownStep, lockTime: ClockTime) -> String {
+        let day = SleepDay(year: 2026, month: 1, day: 1)
+        return "Starts at \(clock(day.date(at: lockTime, in: timeZone).addingTimeInterval(Double(-step.minutesBefore * 60))))"
+    }
+
+    /// Example: "The Mac locks in 15 minutes."
+    func timeLeft(now: Date, lockTime: Date, session: AppModel.Session?) -> String {
+        let end = session?.end ?? lockTime
+        return "The Mac locks in \(minutes(max(1, Int((end.timeIntervalSince(now) / 60).rounded(.up)))))."
     }
 
     // MARK: Ledger

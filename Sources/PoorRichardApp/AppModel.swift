@@ -21,6 +21,9 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         public var endsAtBedtime: Bool
     }
 
+    /// A full-screen window of the wind-down.
+    public enum Interruption: Equatable { case pause(until: Date), prompt }
+
     public enum MainSection: String, CaseIterable, Identifiable {
         case nights = "Nights", notes = "Notes"
         public var id: Self { self }
@@ -30,6 +33,9 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     public private(set) var userData: UserData
     public private(set) var now: Date
     public internal(set) var lockPanel = LockPanel.none
+    public private(set) var interruption: Interruption?
+    /// The save-work prompt is open.
+    public private(set) var showsSaveNotice = false
     /// The night that the morning panel shows. Nil if the panel is closed.
     public private(set) var morningPanel: NightRecord?
     /// The view that the main window shows, and the note that it scrolls to.
@@ -43,6 +49,11 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     @ObservationIgnored private let session: any SessionReading
     @ObservationIgnored private let pause: @Sendable (Duration) async -> Void
     @ObservationIgnored weak var lock: (any LockPresenting)?
+    @ObservationIgnored weak var restrictions: (any RestrictionApplying)?
+    /// The user closed a pause or a prompt, so its window must go away before the next second.
+    @ObservationIgnored var closedInterruption: () -> Void = {}
+    /// The last pause and the last prompts that the user saw or missed during the lock.
+    @ObservationIgnored private var handled: [Restriction: Date] = [:]
     @ObservationIgnored private var savedUserData: UserData
 
     public init(time: any TimeSource, keeper: any StateKeeper, state: AppState, userStore: any UserDataStore, displays: any DisplaySleeping,
@@ -104,6 +115,9 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
             if lockPanel != .none { lockPanel = .none }
             lock?.hide()
         }
+        // The brightness and the volume belong to the Mac, so they must not stay limited for another user.
+        restrictions?.update(session.isActive ? engine.activeSteps.mapValues(\.level) : [:])
+        updateInterruption()
         showMorningPanelIfNeeded()
     }
 
@@ -133,6 +147,55 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         finish(command)
         return nil
     }
+
+    // MARK: Wind-down
+
+    private func updateInterruption() {
+        let due = { [engine] in engine.lastDue($0) }
+        switch interruption {
+        case .pause(let end) where now >= end || due(.pause) == nil: interruption = nil
+        case .prompt where due(.typedPrompt) == nil: interruption = nil
+        default: break
+        }
+        let canInterrupt = switch phase {
+        case .windDown: true
+        case .borrowing, .emergencySession: true
+        case .open, .locked: false
+        }
+        guard canInterrupt, !isEscapeOpen else {
+            interruption = nil
+            showsSaveNotice = false
+            for restriction in [Restriction.pause, .typedPrompt, .saveWork] { handled[restriction] = due(restriction) }
+            return
+        }
+        /// True one time for each due moment.
+        func isNew(_ restriction: Restriction) -> Bool {
+            guard let moment = due(restriction), moment != handled[restriction], session.isUserPresent else { return false }
+            handled[restriction] = moment
+            return true
+        }
+        if isNew(.saveWork) { showsSaveNotice = phase == .windDown }
+        guard interruption == nil else { return }
+        if isNew(.pause) {
+            interruption = .pause(until: now.addingTimeInterval(Restriction.pauseSeconds))
+        } else if isNew(.typedPrompt) {
+            interruption = .prompt
+        }
+    }
+
+    /// The answer only makes the user stop for a moment. The app does not save it.
+    public func answerPrompt(_ answer: String) {
+        guard interruption == .prompt, answer.trimmingCharacters(in: .whitespacesAndNewlines).count >= Restriction.minimumAnswerLength else { return }
+        interruption = nil
+        closedInterruption()
+    }
+
+    public func closeSaveNotice() {
+        showsSaveNotice = false
+        closedInterruption()
+    }
+
+    public func isAvailable(_ restriction: Restriction) -> Bool { restrictions?.isAvailable(restriction) ?? true }
 
     // MARK: Check-in
 

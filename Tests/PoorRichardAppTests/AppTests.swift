@@ -38,13 +38,19 @@ final class MemoryUserStore: UserDataStore, @unchecked Sendable {
     func sleepDisplays() { sleeps += 1 }
 }
 
-@MainActor final class FakeSession: SessionReading { var isUserPresent = true }
+@MainActor final class FakeSession: SessionReading { var isUserPresent = true, isActive = true }
+
+@MainActor final class FakeRestrictions: RestrictionApplying {
+    var levels: [Restriction: Int] = [:]
+    func update(_ levels: [Restriction: Int]) { self.levels = levels }
+    func isAvailable(_ restriction: Restriction) -> Bool { true }
+}
 
 /// The app without windows. It starts on November 1, 2026, at noon.
 @MainActor final class Bench {
     let time = FakeTime(now: nov(1, 12), timeZone: tokyo)
     let store = MemoryStore(), userStore = MemoryUserStore()
-    let lock = FakeLock(), displays = FakeDisplays(), session = FakeSession()
+    let lock = FakeLock(), displays = FakeDisplays(), session = FakeSession(), restrictions = FakeRestrictions()
     var model: AppModel!
 
     init(settings: RuleSettings = RuleSettings()) throws {
@@ -57,6 +63,7 @@ final class MemoryUserStore: UserDataStore, @unchecked Sendable {
         lock.isShowing = false
         model = try AppModel(time: time, store: store, userStore: userStore, displays: displays, session: session, pause: { _ in })
         model.lock = lock
+        model.restrictions = restrictions
         model.update()
     }
 

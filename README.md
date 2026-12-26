@@ -5,7 +5,7 @@ A native macOS app that helps you stop using the Mac in the evening and get into
 > "Early to bed and early to rise makes a man healthy, wealthy, and wise."
 > — Benjamin Franklin, as Poor Richard
 
-**Status: in development.** The rules, the lock screen, the check-in, borrowing, the Nights calendar, and the protection daemon work. The wind-down effects and the morning cards are not ready.
+**Status: in development.** The rules, the lock screen, the check-in, borrowing, the Nights calendar, the protection daemon, and the first wind-down effects work. The wind-down effects for the network and for apps, and the morning cards, are not ready.
 
 ## How it will work
 
@@ -33,6 +33,14 @@ The command builds the app on your Mac and asks for your administrator password.
 
 To update the app, run `make install` again. Your nights and your debt stay.
 
+## Wind-down
+
+In Settings › Wind-Down, you make a list of steps. Each step has a start time before the lock time, and most steps have a level.
+These steps are available: grayscale, brightness limit, warm colors, dark edges, lower refresh rate, volume limit, typed prompt, full-screen pause, and save-work prompt.
+A new installation starts with grayscale and a brightness limit at 60 minutes, and a pause every 5 minutes and a save-work prompt at 15 minutes before the lock time.
+
+All steps stay active until wake time. Then your own display colors, color filter, refresh rate, and volume come back. This also happens after a crash, when the app starts again.
+
 ## Uninstall
 
 Before the first lock time, use Settings › Protection or `make uninstall`.
@@ -49,6 +57,7 @@ rm "/Volumes/Data/Library/LaunchDaemons/com.kenjasoft.poorrichard.daemon.plist"
 ```
 
 In Safe Mode, use `sudo rm` with the same path, without `/Volumes/Data`. Restart the Mac. The app does not start anymore. Then delete the folder `/Library/Application Support/PoorRichard`.
+If the display stays gray, switch off the color filter in System Settings › Accessibility › Display.
 
 ## What the daemon does
 
@@ -94,7 +103,7 @@ This makes the file `/tmp/poorrichard-unlock`. The lock stays off until you remo
 | `Sources/PoorRichardStore` | Saves the state and the notes to files. |
 | `Sources/PoorRichardSystem` | Power events, system clocks, and the messages between the app and the daemon. |
 | `Sources/PoorRichardDaemon` | The root daemon: trusted time, state, supervision of the app. |
-| `Sources/PoorRichardApp` | The app: lock screen, menu bar item, settings, morning panel. |
+| `Sources/PoorRichardApp` | The app: lock screen, menu bar item, settings, morning panel, wind-down effects. |
 | `Sources/PoorRichard`, `Sources/poorrichardd` | The start of each program. |
 | `App`, `scripts` | The app bundle, the launchd files, the installation, the signing, and the release check. |
 | `Sources/PoorRichardTestSupport` | A fake clock for tests and DEBUG builds. |

@@ -4,11 +4,12 @@ import SwiftUI
 
 struct SettingsView: View {
     enum Section: String, CaseIterable, Identifiable {
-        case schedule = "Schedule", borrowing = "Borrowing", checkIn = "Check-In", protection = "Protection"
+        case schedule = "Schedule", windDown = "Wind-Down", borrowing = "Borrowing", checkIn = "Check-In", protection = "Protection"
         var id: Self { self }
         var symbol: String {
             switch self {
             case .schedule: "calendar.badge.clock"
+            case .windDown: "sunset"
             case .borrowing: "hourglass"
             case .checkIn: "bed.double"
             case .protection: "lock.shield"
@@ -51,6 +52,7 @@ struct SettingsView: View {
                     case .schedule:
                         schedule
                         PlansSection(model: model)
+                    case .windDown: WindDownEditor(model: model, draft: $draft)
                     case .borrowing: borrowSection
                     case .checkIn: ChecklistEditor(items: $draft.checklist)
                     case .protection: EmptyView()
@@ -83,7 +85,10 @@ struct SettingsView: View {
             .font(.callout)
             Spacer()
             Button("Revert") { draft = model.engine.newestSettings }
-            Button("Apply") { refused = model.changeSettings(to: draft).map(model.text.problems) ?? [] }
+            Button("Apply") {
+                draft.windDownSteps = draft.windDownSteps.inOrder
+                refused = model.changeSettings(to: draft).map(model.text.problems) ?? []
+            }
                 .buttonStyle(.borderedProminent)
                 .disabled(!problems.isEmpty)
         }
@@ -95,8 +100,6 @@ struct SettingsView: View {
         SwiftUI.Section("Evening") {
             TimePicker(title: "Lock time", time: $draft.lockTime)
             TimePicker(title: "Bedtime", time: $draft.bedtime)
-            Stepper("Wind-down: \(draft.windDownMinutes) minutes before lock time", value: $draft.windDownMinutes,
-                    in: RuleSettings.windDownRange, step: 15)
         }
         SwiftUI.Section("Morning") {
             TimePicker(title: "Wake time", time: $draft.wakeTime)
