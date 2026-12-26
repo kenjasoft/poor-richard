@@ -1,0 +1,3 @@
+import PoorRichardApp
+
+AppDelegate.main()

@@ -222,3 +222,17 @@ import PoorRichardTestSupport
         #expect(CleanRow(nights: []).best == 0)
     }
 }
+
+@Suite struct NoteBookTests {
+    @Test func oneNotePerNight() {
+        var book = NoteBook()
+        book.setText("First", for: nov(1))
+        book.setText("Second", for: nov(2))
+        book.setText("First, changed", for: nov(1))
+        #expect(book.notes.map(\.text) == ["First, changed", "Second"])
+        book.setText("  \n", for: nov(1))
+        #expect(book.text(for: nov(1)) == nil)
+        book.setText(String(repeating: "é", count: 1_200), for: nov(3))
+        #expect(book.text(for: nov(3))?.count == 1_000)
+    }
+}

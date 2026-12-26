@@ -69,3 +69,20 @@ import PoorRichardTestSupport
         #expect(throws: StateStoreError.newerVersion(99)) { try store.load() }
     }
 }
+
+@Suite struct FileUserDataStoreTests {
+    @Test func saveLoadAndDamage() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "PoorRichardTests-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = FileUserDataStore(file: folder.appending(path: "user.json"))
+        #expect(store.load() == UserData())
+        var data = UserData()
+        data.noteBook.setText("Call the dentist", for: SleepDay(year: 2026, month: 11, day: 1))
+        data.lastMorningPanel = SleepDay(year: 2026, month: 11, day: 1)
+        try store.save(data)
+        #expect(store.load() == data)
+        try Data("{".utf8).write(to: store.file)
+        #expect(store.load() == UserData())
+        #expect(FileManager.default.fileExists(atPath: store.file.path + ".damaged"))
+    }
+}
