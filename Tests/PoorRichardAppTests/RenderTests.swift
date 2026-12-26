@@ -2,27 +2,33 @@ import AppKit
 import SwiftUI
 import Testing
 import PoorRichardCore
+import PoorRichardStore
 @testable import PoorRichardApp
 
-/// Draws the views into PNG files, without a visible window. Glass buttons and the settings window need the real app.
-/// Use it to look at a design change:
+/// Draws the views into PNG files. Use it to look at a design change:
 /// `RENDER_FOLDER=/tmp/pr swift test --filter RenderTests`
 @MainActor @Suite(.enabled(if: ProcessInfo.processInfo.environment["RENDER_FOLDER"] != nil))
 struct RenderTests {
     let folder = URL(filePath: ProcessInfo.processInfo.environment["RENDER_FOLDER"] ?? "/tmp")
 
+    /// The window is real, but behind the desktop picture. So macOS also draws glass and sidebars, and the user sees nothing.
     func render(_ name: String, _ view: some View, width: CGFloat, height: CGFloat, dark: Bool = false) async throws {
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+        let window = NSWindow(contentRect: NSRect(x: 40, y: 40, width: width, height: height), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        let host = NSHostingView(rootView: view.frame(width: width, height: height).background(Color(nsColor: .windowBackgroundColor)))
-        window.contentView = host
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(400))
-        let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-        host.cacheDisplay(in: host.bounds, to: bitmap)
+        window.contentView = NSHostingView(rootView: view.frame(width: width, height: height))
+        window.level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopWindow)) - 1)
+        window.ignoresMouseEvents = true
+        window.orderFrontRegardless()
+        try await Task.sleep(for: .milliseconds(500))
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try #require(bitmap.representation(using: .png, properties: [:])).write(to: folder.appending(path: "\(name).png"))
+        let capture = Process()
+        capture.executableURL = URL(filePath: "/usr/sbin/screencapture")
+        capture.arguments = ["-x", "-o", "-l\(window.windowNumber)", folder.appending(path: "\(name).png").path]
+        try capture.run()
+        capture.waitUntilExit()
+        window.orderOut(nil)
+        #expect(capture.terminationStatus == 0)
     }
 
     @Test func allViews() async throws {
@@ -32,7 +38,7 @@ struct RenderTests {
         let bench = try Bench(settings: settings)
         let model = bench.model!
         bench.go(1, 20, 48)
-        try await render("menu", MenuBarView(model: model, openSettings: {}), width: 280, height: 330)
+        try await render("menu", MenuBarView(model: model, openMain: {}, openSettings: {}), width: 280, height: 460)
         bench.go(1, 21, 30)
         func lock(_ name: String) async throws {
             let picture = NSScreen.main.flatMap { Wallpaper.blurred(for: $0) }
@@ -53,8 +59,62 @@ struct RenderTests {
         model.record(.userWake)
         bench.go(2, 7)
         let night = try #require(model.morningPanel)
-        try await render("morning-note", MorningPanelView(model: model, night: night), width: 440, height: 280)
+        try await render("morning-note", MorningPanelView(model: model, night: night, openNights: {}), width: 460, height: 340)
         model.note = ""
-        try await render("morning-ledger", MorningPanelView(model: try Bench().model, night: night), width: 440, height: 280)
+        try await render("morning-ledger", MorningPanelView(model: try Bench().model, night: night, openNights: {}), width: 460, height: 340)
+    }
+
+    /// A week with each status. It is also saved in `week/`, so the DEBUG app can open it with `--folder`.
+    @Test func aWeekWithEachStatus() async throws {
+        _ = NSApplication.shared
+        let bench = try Bench()
+        let model = bench.model!
+        func checkIn(_ day: Int, _ hour: Int, _ minute: Int) { bench.go(day, hour, minute); model.openCheckIn(); model.confirmCheckIn(checkedItems: ["Teeth"]) }
+        func borrow(_ minutes: Double) {
+            model.requestBorrow()
+            bench.time.now = model.pendingWait!.end
+            model.startSession(reason: reason)
+            bench.time.now += minutes * 60
+            model.endSession()
+        }
+        bench.go(1, 21, 40); model.note = "Call the dentist"; checkIn(1, 22, 5)
+        bench.go(2, 8)
+        _ = model.plan(PlannedLateNight(day: SleepDay(year: 2026, month: 11, day: 7), lockTime: ClockTime(23, 0), bedtime: ClockTime(0, 0)))
+        checkIn(2, 22, 0)
+        bench.go(3, 21, 30); borrow(12); borrow(8); checkIn(3, 22, 20)
+        checkIn(4, 23, 10)
+        bench.go(5, 19); model.record(.sleep); bench.time.now = nov(6, 7, 30); model.record(.userWake)
+        checkIn(6, 22, 10)
+        bench.time.now = nov(6, 22, 20); model.record(.clockChanged)
+        checkIn(7, 23, 30)
+        bench.go(8, 21, 30); borrow(7); bench.go(8, 21, 45); model.note = "Send the tax form"
+        try await render("wait", LockView(model: model, isMain: true, wallpaper: nil), width: 1000, height: 640, dark: true)
+        model.requestBorrow(); bench.time.now += 40; model.update()
+        try await render("borrow-wait", LockView(model: model, isMain: true, wallpaper: nil), width: 1000, height: 640, dark: true)
+        bench.time.now += 90; model.update()
+        try await render("borrow-reason", LockView(model: model, isMain: true, wallpaper: nil), width: 1000, height: 640, dark: true)
+        model.startSession(reason: reason)
+        try await render("session", SessionPanelView(model: model).padding(), width: 260, height: 110)
+        try await render("menu-session", MenuBarView(model: model, openMain: {}, openSettings: {}), width: 280, height: 520)
+        model.endSession(); bench.go(8, 23)
+        try await render("emergency", LockView(model: model, isMain: true, wallpaper: nil), width: 1000, height: 640, dark: true)
+        bench.go(9, 8)
+        let night = try #require(model.morningPanel)
+        #expect(night.day.day == 8)
+        try await render("ledger", MorningPanelView(model: model, night: night, showsLedger: true, openNights: {}), width: 460, height: 340)
+        try await render("calendar", NightsView(model: model), width: 760, height: 640)
+        try await render("calendar-dark", NightsView(model: model), width: 760, height: 640, dark: true)
+        try await render("details", DayDetails(model: model, day: SleepDay(year: 2026, month: 11, day: 3)), width: 300, height: 260)
+        try await render("main", MainView(model: model), width: 940, height: 680)
+        model.mainSection = .notes
+        try await render("notes", MainView(model: model), width: 940, height: 680)
+        try await render("settings-open", SettingsView(model: model), width: 700, height: 560)
+        try await render("settings-borrowing", SettingsView(model: model, section: .borrowing, draft: { var new = $0; new.interestRate = 2; return new }), width: 700, height: 480)
+        try await render("settings-problem", SettingsView(model: model, draft: { var new = $0; new.bedtime = ClockTime(21, 0); return new }), width: 700, height: 560)
+        try await render("plan", PlanSheet(model: model), width: 420, height: 300)
+        bench.go(9, 12)
+        try await render("settings-closed", SettingsView(model: model), width: 700, height: 560)
+        try FileStateStore(file: folder.appending(path: "week/state.json")).save(model.engine.state)
+        try FileUserDataStore(file: folder.appending(path: "week/user.json")).save(model.userData)
     }
 }

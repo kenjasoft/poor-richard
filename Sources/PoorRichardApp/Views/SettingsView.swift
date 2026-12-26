@@ -4,11 +4,12 @@ import SwiftUI
 
 struct SettingsView: View {
     enum Section: String, CaseIterable, Identifiable {
-        case schedule = "Schedule", checkIn = "Check-In", protection = "Protection"
+        case schedule = "Schedule", borrowing = "Borrowing", checkIn = "Check-In", protection = "Protection"
         var id: Self { self }
         var symbol: String {
             switch self {
             case .schedule: "calendar.badge.clock"
+            case .borrowing: "hourglass"
             case .checkIn: "bed.double"
             case .protection: "lock.shield"
             }
@@ -16,14 +17,19 @@ struct SettingsView: View {
     }
 
     let model: AppModel
-    @State private var section: Section? = .schedule
+    @State private var section: Section?
     @State private var draft: RuleSettings
-    @State private var problems: [RuleSettings.Problem] = []
+    @State private var refused: [String] = []
 
-    init(model: AppModel) {
+    /// - Parameter draft: changes the values that the window shows first. Only the render tests use it.
+    init(model: AppModel, section: Section = .schedule, draft: (RuleSettings) -> RuleSettings = { $0 }) {
         self.model = model
-        _draft = State(initialValue: model.engine.newestSettings)
+        _section = State(initialValue: section)
+        _draft = State(initialValue: draft(model.engine.newestSettings))
     }
+
+    private var isOpen: Bool { model.canEditSettings }
+    private var hasChanges: Bool { draft != model.engine.newestSettings }
 
     var body: some View {
         NavigationSplitView {
@@ -31,49 +37,165 @@ struct SettingsView: View {
                 .navigationSplitViewColumnWidth(190)
         } detail: {
             Form {
-                switch section ?? .schedule {
-                case .schedule: schedule
-                case .checkIn: ChecklistEditor(items: $draft.checklist)
-                case .protection: ProtectionSection()
+                if let opening = model.settingsOpenAt {
+                    Label("Settings open at \(model.text.clock(opening)).", systemImage: "lock").foregroundStyle(.secondary)
+                } else if model.engine.isSetupPeriod {
+                    Label("You can change all settings until the first lock time. After that, they open only in the morning.", systemImage: "info.circle")
+                        .foregroundStyle(.secondary)
                 }
-                if !problems.isEmpty {
-                    SwiftUI.Section {
-                        ForEach(problems, id: \.self) { problem in
-                            Label(model.text.problem(problem), systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
-                        }
-                    } footer: { Text("Poor Richard saves the settings when this is correct.") }
-                } else if model.engine.state.pending != nil {
-                    Label("Starts tomorrow night.", systemImage: "clock").foregroundStyle(.secondary)
+                if model.engine.state.pending != nil {
+                    Label("Some changes start tomorrow night.", systemImage: "clock").foregroundStyle(.secondary)
                 }
+                Group {
+                    switch section ?? .schedule {
+                    case .schedule:
+                        schedule
+                        PlansSection(model: model)
+                    case .borrowing: borrowSection
+                    case .checkIn: ChecklistEditor(items: $draft.checklist)
+                    case .protection: EmptyView()
+                    }
+                }
+                .disabled(!isOpen)
+                if section == .protection { ProtectionSection() } // A permission is not a rule, so it is always available.
             }
             .formStyle(.grouped)
             .navigationTitle((section ?? .schedule).rawValue)
+            .safeAreaInset(edge: .bottom, spacing: 0) { if isOpen && hasChanges { applyBar } }
         }
-        .frame(minWidth: 640, minHeight: 440)
-        .onChange(of: draft) { problems = model.changeSettings(to: draft) }
+        .frame(minWidth: 680, minHeight: 480)
+        .onChange(of: draft) { refused = [] }
+    }
+
+    /// The settings do not save while the user edits, because a stricter value cannot be undone for tonight.
+    private var applyBar: some View {
+        let problems = refused.isEmpty ? draft.problems.map(model.text.problem) : refused
+        return HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                if problems.isEmpty {
+                    Text(model.engine.isSetupPeriod ? "The changes start tonight." : "Stricter values start tonight. All other changes start tomorrow night.")
+                }
+                ForEach(problems, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+            }
+            .font(.callout)
+            Spacer()
+            Button("Revert") { draft = model.engine.newestSettings }
+            Button("Apply") { refused = model.changeSettings(to: draft).map(model.text.problems) ?? [] }
+                .buttonStyle(.borderedProminent)
+                .disabled(!problems.isEmpty)
+        }
+        .padding(14)
+        .background(.bar)
     }
 
     @ViewBuilder private var schedule: some View {
         SwiftUI.Section("Evening") {
-            time("Lock time", $draft.lockTime)
-            time("Bedtime", $draft.bedtime)
+            TimePicker(title: "Lock time", time: $draft.lockTime)
+            TimePicker(title: "Bedtime", time: $draft.bedtime)
             Stepper("Wind-down: \(draft.windDownMinutes) minutes before lock time", value: $draft.windDownMinutes,
                     in: RuleSettings.windDownRange, step: 15)
         }
         SwiftUI.Section("Morning") {
-            time("Wake time", $draft.wakeTime)
-            time("Morning window starts", $draft.morningWindowStart)
-            time("Morning window ends", $draft.morningWindowEnd)
+            TimePicker(title: "Wake time", time: $draft.wakeTime)
+            TimePicker(title: "Morning window starts", time: $draft.morningWindowStart)
+            TimePicker(title: "Morning window ends", time: $draft.morningWindowEnd)
         }
     }
 
-    private func time(_ title: LocalizedStringKey, _ value: Binding<ClockTime>) -> some View {
+    private var borrowSection: some View {
+        SwiftUI.Section {
+            Stepper("Block length: \(draft.blockMinutes) minutes", value: $draft.blockMinutes, in: RuleSettings.blockRange, step: 5)
+            Stepper("Each borrowed minute costs \(draft.interestRate) minutes", value: $draft.interestRate, in: RuleSettings.interestRange)
+            Stepper("Repay at most \(draft.repaymentLimit) minutes each night", value: $draft.repaymentLimit, in: RuleSettings.repaymentRange, step: 15)
+        } footer: {
+            Text("Debt moves the lock time earlier on later nights. Bedtime and wake time do not change. You cannot borrow on these nights.")
+        }
+    }
+}
+
+struct TimePicker: View {
+    let title: LocalizedStringKey
+    @Binding var time: ClockTime
+
+    var body: some View {
         DatePicker(title, selection: Binding(
-            get: { Calendar.current.date(from: DateComponents(year: 2026, month: 1, day: 1, hour: value.wrappedValue.hour, minute: value.wrappedValue.minute))! },
+            get: { Calendar.current.date(from: DateComponents(year: 2026, month: 1, day: 1, hour: time.hour, minute: time.minute))! },
             set: {
                 let parts = Calendar.current.dateComponents([.hour, .minute], from: $0)
-                value.wrappedValue = ClockTime(parts.hour ?? 0, parts.minute ?? 0)
+                time = ClockTime(parts.hour ?? 0, parts.minute ?? 0)
             }), displayedComponents: .hourAndMinute)
+    }
+}
+
+private struct PlansSection: View {
+    let model: AppModel
+    @State private var showsSheet = false
+
+    private var plans: [PlannedLateNight] { model.engine.state.plans.filter { $0.day >= model.engine.tonight.day } }
+
+    var body: some View {
+        SwiftUI.Section {
+            ForEach(plans, id: \.day) { plan in
+                HStack {
+                    Text(model.text.day(plan.day))
+                    Spacer()
+                    Text("Lock \(time(plan.lockTime, plan.day)), bedtime \(time(plan.bedtime, plan.day))").foregroundStyle(.secondary)
+                    Button("Cancel plan", systemImage: "minus.circle", role: .destructive) { _ = model.cancelPlan(for: plan.day) }
+                        .labelStyle(.iconOnly).buttonStyle(.borderless)
+                }
+            }
+            Button("Plan a late night…") { showsSheet = true }
+        } header: { Text("Planned late nights") } footer: {
+            Text("At most 2 in each month, at least 24 hours before the lock time, and only when you owe no minutes.")
+        }
+        .sheet(isPresented: $showsSheet) { PlanSheet(model: model) }
+    }
+
+    private func time(_ time: ClockTime, _ day: SleepDay) -> String { model.text.clock(day.date(at: time, in: model.time.timeZone)) }
+}
+
+struct PlanSheet: View {
+    let model: AppModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var date: Date
+    @State private var lockTime: ClockTime
+    @State private var bedtime: ClockTime
+    @State private var problems: [String] = []
+
+    init(model: AppModel) {
+        self.model = model
+        let settings = model.engine.newestSettings
+        func later(_ time: ClockTime) -> ClockTime { ClockTime((time.hour + 1) % 24, time.minute) }
+        _date = State(initialValue: model.engine.tonight.day.next.date(at: ClockTime(12), in: .current))
+        _lockTime = State(initialValue: later(settings.lockTime))
+        _bedtime = State(initialValue: later(settings.bedtime))
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Form {
+                DatePicker("Night", selection: $date, in: model.now..., displayedComponents: .date)
+                TimePicker(title: "Lock time", time: $lockTime)
+                TimePicker(title: "Bedtime", time: $bedtime)
+                ForEach(problems, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+            }
+            .formStyle(.grouped)
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Plan") {
+                    let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
+                    let day = SleepDay(year: parts.year!, month: parts.month!, day: parts.day!)
+                    if let error = model.plan(PlannedLateNight(day: day, lockTime: lockTime, bedtime: bedtime)) {
+                        problems = model.text.problems(error)
+                    } else { dismiss() }
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding([.horizontal, .bottom], 20)
+        }
+        .frame(width: 420, height: 300)
     }
 }
 

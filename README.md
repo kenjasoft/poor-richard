@@ -5,7 +5,7 @@ A native macOS app that helps you stop using the Mac in the evening and get into
 > "Early to bed and early to rise makes a man healthy, wealthy, and wise."
 > — Benjamin Franklin, as Poor Richard
 
-**Status: in development. There is no app to install yet.** The rules engine is complete. The lock screen, the check-in, and the morning note work. Borrowing and the calendar are next.
+**Status: in development. There is no app to install yet.** The rules engine is complete. The lock screen, the check-in, borrowing, and the Nights calendar work. The protection daemon is next.
 
 ## How it will work
 

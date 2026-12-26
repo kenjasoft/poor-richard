@@ -12,6 +12,8 @@ import PoorRichardTestSupport
     private var power: PowerMonitor!
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
+    private var sessionPanel: SessionPanelController!
+    private var mainWindow: NSWindow?
     private var settingsWindow: NSWindow?
     private var morningWindow: NSWindow?
     private var timer: Timer?
@@ -48,6 +50,7 @@ import PoorRichardTestSupport
         lock = LockController(model: model)
         lock.willShow = { [unowned self] in popover.performClose(nil) }
         model.lock = lock
+        sessionPanel = SessionPanelController(model: model)
         power = PowerMonitor { [unowned self] in model.record($0) }
         power.start()
 
@@ -83,12 +86,20 @@ import PoorRichardTestSupport
         model.update()
         updateMenuBar()
         updateMorningWindow()
-        if lock.isShowing { settingsWindow?.close() }
+        sessionPanel.update()
+        if lock.isShowing {
+            settingsWindow?.close()
+            mainWindow?.close()
+        }
     }
 
     private func updateMenuBar() {
         let tonight = model.engine.tonight
-        let title = model.now < tonight.lockTime ? " Lock in \(model.text.countdown(from: model.now, to: tonight.lockTime))" : ""
+        let title = if let session = model.activeSession {
+            (session.endsAtBedtime ? " Bed in " : " Lock in ") + model.text.countdown(from: model.now, to: session.end)
+        } else if model.now < tonight.lockTime {
+            " Lock in " + model.text.countdown(from: model.now, to: tonight.lockTime)
+        } else { "" }
         if statusItem.button?.title != title { statusItem.button?.title = title }
     }
 
@@ -97,20 +108,42 @@ import PoorRichardTestSupport
     @objc private func togglePopover() {
         if popover.isShown { return popover.performClose(nil) }
         guard let button = statusItem.button else { return }
-        let view = MenuBarView(model: model) { [unowned self] in
+        let view = MenuBarView(model: model, openMain: { [unowned self] in
+            popover.performClose(nil)
+            openMain()
+        }, openSettings: { [unowned self] in
             popover.performClose(nil)
             openSettings()
-        }
-        popover.contentViewController = NSHostingController(rootView: view) // A new view, so the note starts closed.
+        })
+        let host = NSHostingController(rootView: view) // A new view, so the note starts closed.
+        host.sizingOptions = .preferredContentSize // The popover follows the size of the view.
+        popover.contentViewController = host
         NSApp.activate()
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
+    }
+
+    @objc private func openMain() {
+        guard !lock.isShowing else { return }
+        if mainWindow == nil {
+            mainWindow = window("Poor Richard", MainView(model: model), [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView])
+        }
+        NSApp.setActivationPolicy(.regular) // With a Dock icon, the user can find the window again.
+        NSApp.activate()
+        mainWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    private func openNights() {
+        model.mainSection = .nights
+        openMain()
     }
 
     @objc private func openSettings() {
         guard !lock.isShowing else { return }
         if settingsWindow == nil {
             settingsWindow = window("Poor Richard Settings", SettingsView(model: model), [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView])
+            settingsWindow?.setContentSize(NSSize(width: 720, height: 640)) // All of "Schedule" is visible.
+            settingsWindow?.center()
         }
         NSApp.activate()
         settingsWindow?.makeKeyAndOrderFront(nil)
@@ -118,7 +151,7 @@ import PoorRichardTestSupport
 
     private func updateMorningWindow() {
         if let night = model.morningPanel, morningWindow == nil {
-            let window = window("Good Morning", MorningPanelView(model: model, night: night), [.titled, .closable, .fullSizeContentView])
+            let window = window("Good Morning", MorningPanelView(model: model, night: night) { [unowned self] in openNights() }, [.titled, .closable, .fullSizeContentView])
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
             window.level = .floating
@@ -137,6 +170,7 @@ import PoorRichardTestSupport
         window.title = title
         window.styleMask = style
         window.isReleasedWhenClosed = false
+        window.tabbingMode = .disallowed // Settings must not open as a tab of the main window.
         window.delegate = self
         window.center()
         return window
@@ -144,6 +178,10 @@ import PoorRichardTestSupport
 
     public func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow else { return }
+        if window === mainWindow {
+            mainWindow = nil
+            if !lock.isShowing { NSApp.setActivationPolicy(.accessory) }
+        }
         if window === settingsWindow { settingsWindow = nil } // A new window starts with the saved settings.
         if window === morningWindow {
             morningWindow = nil
@@ -181,7 +219,7 @@ import PoorRichardTestSupport
         }
         func item(_ title: String, _ action: Selector, _ key: String) -> NSMenuItem { NSMenuItem(title: title, action: action, keyEquivalent: key) }
         let menu = NSMenu()
-        menu.addItem(submenu("Poor Richard", [item("Settings…", #selector(openSettings), ",")]))
+        menu.addItem(submenu("Poor Richard", [item("Open Poor Richard", #selector(openMain), "0"), item("Settings…", #selector(openSettings), ",")]))
         menu.addItem(submenu("Edit", [
             item("Undo", Selector(("undo:")), "z"), item("Redo", Selector(("redo:")), "Z"), .separator(),
             item("Cut", #selector(NSText.cut(_:)), "x"), item("Copy", #selector(NSText.copy(_:)), "c"),

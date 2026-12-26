@@ -9,7 +9,20 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
 /// Connects the rules to the user interface. All changes go through this class, and it saves after each one.
 @MainActor @Observable public final class AppModel {
     /// What the lock screen shows in front of the clock.
-    public enum LockPanel: Equatable { case none, note, checkIn, goodNight }
+    public enum LockPanel: Equatable { case none, note, checkIn, goodNight, borrow, emergency }
+
+    /// The Mac is open for a short time during the night.
+    public struct Session: Equatable {
+        public var end: Date
+        public var isEmergency: Bool
+        /// The next event at the end of the session is bedtime, not the lock.
+        public var endsAtBedtime: Bool
+    }
+
+    public enum MainSection: String, CaseIterable, Identifiable {
+        case nights = "Nights", notes = "Notes"
+        public var id: Self { self }
+    }
 
     public private(set) var engine: RulesEngine
     public private(set) var userData: UserData
@@ -17,6 +30,9 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     public internal(set) var lockPanel = LockPanel.none
     /// The night that the morning panel shows. Nil if the panel is closed.
     public private(set) var morningPanel: NightRecord?
+    /// The view that the main window shows, and the note that it scrolls to.
+    public var mainSection = MainSection.nights
+    public var selectedNote: SleepDay?
 
     @ObservationIgnored let time: any TimeSource
     @ObservationIgnored private let store: any StateStore
@@ -45,6 +61,12 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         savedUserData = data
         now = time.now
         engine.recoverAfterInterruption()
+        // A wait continues after a restart of the app.
+        switch engine.state.pendingWait?.kind {
+        case .borrow: lockPanel = .borrow
+        case .emergency: lockPanel = .emergency
+        case nil: break
+        }
     }
 
     public var phase: Phase { engine.phase }
@@ -55,6 +77,7 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         now = time.now
         engine.advance()
         if case .locked = phase, !isEscapeOpen {
+            closeExpiredWait()
             lock?.show()
         } else {
             if lockPanel != .none { lockPanel = .none }
@@ -115,6 +138,70 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         }
     }
 
+    // MARK: Borrowed time and emergency unlock
+
+    public var activeSession: Session? {
+        switch phase {
+        case .borrowing(let end): Session(end: end, isEmergency: false, endsAtBedtime: end >= engine.tonight.bedtime)
+        case .emergencySession(let end): Session(end: end, isEmergency: true, endsAtBedtime: false)
+        default: nil
+        }
+    }
+
+    public var pendingWait: PendingWait? { engine.state.pendingWait }
+
+    /// Starts the wait. The reason field comes after it.
+    public func requestBorrow() {
+        perform("borrow request") { engine throws(RuleError) in _ = try engine.requestBorrow() }
+        if pendingWait?.kind == .borrow { lockPanel = .borrow }
+    }
+
+    public func requestEmergency() {
+        perform("emergency request") { engine throws(RuleError) in _ = try engine.requestEmergency() }
+        if pendingWait?.kind == .emergency { lockPanel = .emergency }
+    }
+
+    public func cancelWait() {
+        lockPanel = .none
+        perform("cancel") { engine throws(RuleError) in engine.cancelWait() }
+    }
+
+    /// Opens the Mac after the wait.
+    public func startSession(reason: String) {
+        switch pendingWait?.kind {
+        case .borrow: perform("borrow") { engine throws(RuleError) in _ = try engine.startBorrow(reason: reason) }
+        case .emergency: perform("emergency") { engine throws(RuleError) in _ = try engine.startEmergency(reason: reason) }
+        case nil: break
+        }
+    }
+
+    /// "End now".
+    public func endSession() {
+        switch phase {
+        case .borrowing: perform("end block") { engine throws(RuleError) in try engine.endBorrow() }
+        case .emergencySession: perform("end emergency") { engine throws(RuleError) in try engine.endEmergency() }
+        default: break
+        }
+    }
+
+    /// "Going to bed" during a session.
+    public func endSessionAndGoToBed() {
+        endSession()
+        openCheckIn()
+    }
+
+    /// Bedtime can arrive during a wait or while the user types the reason.
+    private func closeExpiredWait() {
+        let isAllowed = switch lockPanel {
+        case .borrow: engine.lockScreenOptions?.canBorrow == true && pendingWait != nil
+        case .emergency: engine.lockScreenOptions?.canUseEmergency == true && pendingWait != nil
+        default: true
+        }
+        guard !isAllowed else { return }
+        lockPanel = .none
+        engine.cancelWait()
+    }
+
     // MARK: Note
 
     /// The user can write the note from the start of the wind-down until wake time.
@@ -129,6 +216,10 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
 
     /// The first time that the user sees the desktop after wake time.
     private func showMorningPanelIfNeeded() {
+        if phase != .open, let old = morningPanel { // The user did not close it before the next evening.
+            userData.lastMorningPanel = old.day
+            morningPanel = nil
+        }
         guard let night = engine.state.lastSettledNight, night.day != userData.lastMorningPanel, morningPanel == nil else { return }
         guard phase == .open, session.isUserPresent else { return }
         morningPanel = night
@@ -143,15 +234,33 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
 
     // MARK: Settings and events
 
-    /// Returns the problems if the settings are not valid.
-    @discardableResult
-    public func changeSettings(to new: RuleSettings) -> [RuleSettings.Problem] {
-        guard new != engine.newestSettings else { return [] }
-        do {
-            try engine.changeSettingsFreely(to: new)
-        } catch .invalidSettings(let problems) { return problems } catch { appLog.error("settings refused: \(String(describing: error))") }
+    // `now` changes each second, so a view that reads these values opens and closes the settings at the correct time.
+    public var canEditSettings: Bool { _ = now; return engine.canEditSettings }
+    public var settingsOpenAt: Date? { _ = now; return engine.settingsOpenAt }
+
+    /// Stricter values apply tonight, and all other values apply from the next night. Returns nil after a success.
+    public func changeSettings(to new: RuleSettings) -> RuleError? {
+        attempt { engine throws(RuleError) in try engine.changeSettings(to: new) }
+    }
+
+    public func plan(_ plan: PlannedLateNight) -> RuleError? {
+        attempt { engine throws(RuleError) in try engine.planLateNight(plan) }
+    }
+
+    public func cancelPlan(for day: SleepDay) -> RuleError? {
+        attempt { engine throws(RuleError) in try engine.cancelPlan(for: day) }
+    }
+
+    private func attempt(_ action: (inout RulesEngine) throws(RuleError) -> Void) -> RuleError? {
+        do { try action(&engine) } catch { return error }
         update()
-        return []
+        return nil
+    }
+
+    /// Phase 4 finds these events.
+    func record(_ kind: TamperEvent.Kind) {
+        engine.record(TamperEvent(time: time.now, kind: kind))
+        update()
     }
 
     func record(_ kind: PowerEvent.Kind) {

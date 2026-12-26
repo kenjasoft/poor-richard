@@ -39,21 +39,11 @@ extension RulesEngine {
         state.pending = tonight == new ? nil : PendingSettings(settings: new, effectiveFrom: state.currentDay.next)
     }
 
-    /// Free editing. Phase 2 only: Phase 3 removes this function and uses the morning window.
-    /// If the wind-down started, or if it would start in the past, the change starts on the next night.
-    public mutating func changeSettingsFreely(to new: RuleSettings) throws(RuleError) {
-        advance()
-        if canEditSettings && isSetupPeriod { return try changeSettings(to: new) }
-        let problems = new.problems
-        guard problems.isEmpty else { throw .invalidSettings(problems) }
-        let start = NightSchedule(day: state.currentDay, settings: new, debt: state.debt, timeZone: zone).windDownStart
-        if state.openNight == nil && start > now {
-            state.settings = new
-            state.pending = nil
-        } else {
-            state.pending = PendingSettings(settings: new, effectiveFrom: state.currentDay.next)
-        }
-        advance()
+    /// The next time that the settings open. Nil if they are open now.
+    public var settingsOpenAt: Date? {
+        if canEditSettings { return nil }
+        if state.openNight == nil, let last = state.lastSettledNight?.schedule, now < last.morningWindowStart { return last.morningWindowStart }
+        return tonight.morningWindowStart
     }
 
     // MARK: Planned late nights

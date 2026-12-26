@@ -35,7 +35,9 @@ public struct Phrases {
     public func lockSentence(stage: LockStage, night: NightRecord, now: Date) -> String {
         let bedtime = clock(night.schedule.bedtime)
         switch stage {
-        case .early, .beforeBedtime, .beforeBedtimeOnShiftNight: return "Bedtime is \(bedtime)."
+        case .early, .beforeBedtime: return "Bedtime is \(bedtime)."
+        case .beforeBedtimeOnShiftNight:
+            return "Debt moved the lock time \(minutes(night.schedule.shiftMinutes)) earlier. Bedtime is \(bedtime)."
         case .afterBedtime: return now > night.schedule.bedtime ? "Bedtime was \(bedtime). A check-in now is late." : "Bedtime is now."
         case .checkedIn: return "Good night. Checked in at \(clock(night.checkIn?.time ?? now))."
         }
@@ -71,6 +73,121 @@ public struct Phrases {
         case .tooManyChecklistItems: "The checklist can have 8 items at most."
         case .emptyChecklistItem: "A checklist item cannot be empty."
         case .tooFewCategories: "At least 3 categories must stay on."
+        }
+    }
+
+    /// Minutes and seconds until a moment. Example: "14:05".
+    public func timer(from now: Date, to end: Date) -> String {
+        let seconds = max(0, Int(end.timeIntervalSince(now).rounded(.up)))
+        return String(format: "%d:%02d", seconds / 60, seconds % 60)
+    }
+
+    public func day(_ day: SleepDay) -> String { date(day.date(at: ClockTime(12), in: timeZone)) }
+
+    public func month(_ month: MonthGrid) -> String {
+        var style = Date.FormatStyle(locale: locale).month(.wide).year()
+        style.timeZone = timeZone
+        return SleepDay(year: month.year, month: month.month, day: 1).date(at: ClockTime(12), in: timeZone).formatted(style)
+    }
+
+    public func summary(_ month: MonthSummary) -> String {
+        let parts: [(Int, String)] = [
+            (month.clean, "clean"), (month.borrowed, "borrowed"), (month.emergency, "emergency"), (month.lateToBed, "late to bed"),
+            (month.noCheckIn, "no check-in"), (month.away, "away"),
+        ]
+        let text = parts.filter { $0.0 > 0 }.map { "\($0.0) \($0.1)" }.joined(separator: " · ")
+        return text.isEmpty ? "No finished nights" : text
+    }
+
+    // MARK: Ledger
+
+    /// Example: "You borrowed 30 minutes. You owe 90. The Mac locks at 20:30 tonight."
+    public func ledger(_ night: NightRecord, debt: Int, tonight: NightSchedule) -> String {
+        let borrowed = night.borrowBlocks.reduce(0) { $0 + ($1.minutesCharged ?? 0) }
+        var text = borrowed > 0 ? "You borrowed \(minutes(borrowed)). " : ""
+        if debt > 0 { text += borrowed > 0 ? "You owe \(debt). " : "You owe \(minutes(debt)). " }
+        return text + "The Mac locks at \(clock(tonight.lockTime)) tonight."
+    }
+
+    struct Line: Hashable {
+        var symbol: String
+        var text: String
+        var detail: String?
+    }
+
+    /// All events of a night, for the morning panel and the day details.
+    func events(_ night: NightRecord) -> [Line] {
+        var lines = night.borrowBlocks.map { block in
+            let used = block.minutesCharged.map { "Borrowed \(minutes($0))" } ?? "Borrowed time"
+            let full = block.endType == .abnormal ? " (full block, the app stopped)" : ""
+            return Line(symbol: "desktopcomputer", text: "\(clock(block.start)) — \(used)\(full)", detail: block.reason)
+        }
+        if let unlock = night.emergency {
+            lines.append(Line(symbol: "exclamationmark.circle", text: "\(clock(unlock.start)) — Emergency unlock", detail: unlock.reason))
+        }
+        if night.isSettled || night.checkIn != nil {
+            let items = night.checkIn?.checkedItems ?? []
+            lines.append(Line(symbol: "bed.double", text: checkInResult(night), detail: items.isEmpty ? nil : "Checked: " + items.joined(separator: ", ")))
+        }
+        if let wakes = wakes(night) { lines.append(Line(symbol: "sun.min", text: wakes)) }
+        lines += night.tamperEvents.map { Line(symbol: "exclamationmark.triangle", text: "\(clock($0.time)) — \(tamper($0.kind))") }
+        return lines
+    }
+
+    private func tamper(_ kind: TamperEvent.Kind) -> String {
+        switch kind {
+        case .daemonStopped, .appStopped: "Poor Richard was stopped"
+        case .clockChanged: "The clock was changed"
+        case .timeZoneChanged: "The time zone was changed"
+        case .filesDeleted: "Files were deleted"
+        }
+    }
+
+    /// The result in words, for VoiceOver and tooltips.
+    public func result(_ status: NightStatus) -> String {
+        if status.isAway { return "Away" }
+        var parts = status.overall == .clean ? ["Clean night"] : []
+        switch status.mac {
+        case .onTime: break
+        case .borrowed(let count): parts.append("Borrowed \(minutes(count))")
+        case .emergency: parts.append("Emergency unlock")
+        }
+        switch status.bed {
+        case .onTime: break
+        case .late(let late): parts.append("\(minutes(late)) late to bed")
+        case .none: parts.append("No check-in")
+        }
+        if status.hasTamper { parts.append("Tamper event") }
+        if status.isPlanned { parts.append("Planned late night") }
+        return parts.joined(separator: ". ")
+    }
+
+    /// Example: "November 3. Clean night. Locked at 21:30. In bed at 22:05."
+    public func accessibilityLabel(_ day: SleepDay, night: NightRecord?, tonight: NightSchedule) -> String {
+        if let night, night.isSettled {
+            var text = "\(self.day(day)). \(result(night.status))."
+            if !night.status.isAway { text += " Locked at \(clock(night.earlyLock ?? night.schedule.lockTime))." }
+            if let checkIn = night.checkIn { text += " In bed at \(clock(checkIn.time))." }
+            return text
+        }
+        if day == tonight.day { return "\(self.day(day)). Tonight. Lock time \(clock(tonight.lockTime)). Bedtime \(clock(tonight.bedtime))." }
+        return self.day(day)
+    }
+
+    // MARK: Errors
+
+    /// One sentence for each reason that a rule refuses an action.
+    public func problems(_ error: RuleError) -> [String] {
+        switch error {
+        case .invalidSettings(let list): list.map(problem)
+        case .settingsClosed: ["The settings are closed now."]
+        case .planNeedsZeroDebt: ["You can plan a late night only when you owe no minutes."]
+        case .planNeedsMoreNotice: ["Plan a late night at least 24 hours before its lock time."]
+        case .planLimitReached: ["You can plan 2 late nights in each month."]
+        case .planExists: ["This night already has a plan."]
+        case .planNotLater: ["The lock time and the bedtime must both be later than normal."]
+        case .planInvalid: ["Bedtime must be 15 minutes to 3 hours after lock time, and before wake time."]
+        default: ["This is not available now."]
         }
     }
 }

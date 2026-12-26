@@ -16,6 +16,7 @@ struct DebugControls: View {
                 HStack {
                     jump("Wind-down", clock, model.engine.tonight.windDownStart)
                     jump("Lock", clock, model.engine.tonight.lockTime)
+                    jump("Bed", clock, model.engine.tonight.bedtime)
                     jump("Wake", clock, model.engine.tonight.wakeTime)
                 }
             }

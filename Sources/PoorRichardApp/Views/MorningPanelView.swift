@@ -5,7 +5,8 @@ import SwiftUI
 struct MorningPanelView: View {
     let model: AppModel
     let night: NightRecord
-    @State private var showsLedger = false
+    @State var showsLedger = false
+    let openNights: () -> Void
 
     private var note: String? { model.userData.noteBook.text(for: night.day) }
 
@@ -20,14 +21,21 @@ struct MorningPanelView: View {
                 button("Continue") { showsLedger = true }
             } else {
                 Label("Last night", systemImage: "moon.stars").font(.title2.bold())
-                Label(model.text.checkInResult(night), systemImage: "bed.double")
-                if let wakes = model.text.wakes(night) { Label(wakes, systemImage: "desktopcomputer") }
-                Spacer(minLength: 0)
-                button("Done") { model.closeMorningPanel() }
+                Text(model.text.ledger(night, debt: model.engine.state.debt, tonight: model.engine.tonight))
+                    .font(.title3).fixedSize(horizontal: false, vertical: true)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) { EventLines(lines: model.text.events(night)) }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                HStack {
+                    Button("Open Nights") { model.closeMorningPanel(); openNights() }.buttonStyle(.link)
+                    button("Done") { model.closeMorningPanel() }
+                }
             }
         }
         .padding(28)
-        .frame(width: 440, height: 280)
+        .frame(width: 460, height: 340)
     }
 
     private func button(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {

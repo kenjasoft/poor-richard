@@ -181,6 +181,17 @@ final class MemoryUserStore: UserDataStore, @unchecked Sendable {
         #expect(bench.store.saves == saves) // No disk write each second.
     }
 
+    @Test func aPanelThatStaysOpenDoesNotHideTheNextNight() throws {
+        let bench = try Bench()
+        bench.go(1, 21, 30)
+        bench.go(2, 8)
+        #expect(bench.model.morningPanel?.day.day == 1)
+        bench.go(2, 20)
+        #expect(bench.model.morningPanel == nil)
+        bench.go(3, 8)
+        #expect(bench.model.morningPanel?.day.day == 2)
+    }
+
     @Test func aDamagedStateStopsTheApp() {
         struct Damaged: StateStore {
             func load() throws -> AppState? { throw StateStoreError.damaged }
@@ -193,36 +204,276 @@ final class MemoryUserStore: UserDataStore, @unchecked Sendable {
     }
 }
 
-@MainActor @Suite struct SettingsFlowTests {
-    @Test func aChangeInTheDayAppliesNow() throws {
-        let bench = try Bench()
-        bench.go(2, 12)
-        var new = RuleSettings()
-        new.lockTime = ClockTime(22, 0)
-        #expect(bench.model.changeSettings(to: new).isEmpty)
-        #expect(bench.model.engine.tonight.lockTime == nov(2, 22))
-        #expect(bench.store.state?.settings == new)
+let reason = "I must finish the tax form"
+
+@MainActor @Suite struct BorrowFlowTests {
+    /// Waits, gives the reason, and starts the session.
+    private func open(_ bench: Bench) throws {
+        let wait = try #require(bench.model.pendingWait)
+        bench.time.now = wait.end
+        bench.model.update()
+        bench.model.startSession(reason: reason)
+        #expect(bench.model.activeSession != nil)
+        #expect(!bench.lock.isShowing)
+        #expect(bench.model.lockPanel == .none)
     }
 
-    @Test func aNewLockTimeInThePastDoesNotLockTheMacNow() throws {
+    private func advance(_ bench: Bench, minutes: Double) {
+        bench.time.now += minutes * 60
+        bench.model.update()
+    }
+
+    @Test func aBlockFromTheRequestToTheLock() throws {
         let bench = try Bench()
-        bench.go(2, 17)
-        var new = RuleSettings()
-        new.lockTime = ClockTime(16, 0)
-        new.bedtime = ClockTime(17, 0)
-        #expect(bench.model.changeSettings(to: new).isEmpty)
+        bench.go(1, 21, 30)
+        bench.model.requestBorrow()
+        #expect(bench.model.lockPanel == .borrow)
+        bench.model.startSession(reason: reason) // The wait is not over.
+        #expect(bench.model.activeSession == nil)
+        #expect(bench.model.lockPanel == .borrow)
+        bench.go(1, 21, 31)
+        bench.model.startSession(reason: "Because")
+        #expect(bench.model.activeSession == nil)
+        try open(bench)
+        #expect(bench.store.state?.openNight?.borrowBlocks.count == 1) // The start is on the disk immediately.
+        advance(bench, minutes: 14.9)
         #expect(!bench.lock.isShowing)
+        advance(bench, minutes: 0.1)
+        #expect(bench.lock.isShowing)
+        #expect(bench.model.engine.state.debt == 45)
+    }
+
+    @Test(arguments: [(7.0, 21), (2.0, 15)]) func endNowChargesTheUsedMinutes(used: Double, debt: Int) throws {
+        let bench = try Bench()
+        bench.go(1, 21, 30)
+        bench.model.requestBorrow()
+        try open(bench)
+        advance(bench, minutes: used)
+        bench.model.endSession()
+        #expect(bench.lock.isShowing)
+        #expect(bench.model.engine.state.debt == debt)
+    }
+
+    @Test func goingToBedEndsTheBlockAndOpensTheCheckIn() throws {
+        let bench = try Bench()
+        bench.go(1, 21, 30)
+        bench.model.requestBorrow()
+        try open(bench)
+        advance(bench, minutes: 6)
+        bench.model.endSessionAndGoToBed()
+        #expect(bench.lock.isShowing)
+        #expect(bench.model.lockPanel == .checkIn)
+        #expect(bench.model.engine.state.debt == 18)
+        bench.model.confirmCheckIn(checkedItems: [])
+        #expect(bench.model.phase == .locked(.checkedIn))
+    }
+
+    @Test func cancelCostsNothing() throws {
+        let bench = try Bench()
+        bench.go(1, 21, 30)
+        bench.model.requestBorrow()
+        bench.model.cancelWait()
+        #expect(bench.model.lockPanel == .none)
+        #expect(bench.model.pendingWait == nil)
+        #expect(bench.model.engine.state.debt == 0)
+        #expect(bench.model.engine.borrowWaitSeconds == 60) // The next wait is still the first one.
+    }
+
+    @Test func bedtimeClosesTheReasonField() throws {
+        let bench = try Bench()
+        bench.go(1, 22, 28)
+        bench.model.requestBorrow()
+        bench.go(1, 22, 29)
+        #expect(bench.model.lockPanel == .borrow)
+        bench.go(1, 22, 30)
+        #expect(bench.model.lockPanel == .none)
+        #expect(bench.model.pendingWait == nil)
+        #expect(bench.model.engine.borrowWaitSeconds == nil)
+        bench.model.requestBorrow()
+        #expect(bench.model.lockPanel == .none)
+    }
+
+    @Test func theBorrowLinkGoesAwayWhenTheWaitCannotEndBeforeBedtime() throws {
+        let bench = try Bench()
+        bench.go(1, 22, 29)
+        #expect(bench.model.engine.borrowWaitSeconds == nil)
+    }
+
+    @Test func aRestartDuringTheWaitKeepsTheWait() throws {
+        let bench = try Bench()
+        bench.go(1, 21, 30)
+        bench.model.requestBorrow()
+        try bench.restart()
+        #expect(bench.model.lockPanel == .borrow)
+        try open(bench)
+    }
+
+    @Test func aRestartDuringABlockChargesTheFullBlock() throws {
+        let bench = try Bench()
+        bench.go(1, 21, 30)
+        bench.model.requestBorrow()
+        try open(bench)
+        advance(bench, minutes: 1)
+        try bench.restart()
+        #expect(bench.lock.isShowing)
+        #expect(bench.model.engine.state.debt == 45)
+    }
+
+    @Test func anEmergencyAfterTheCheckIn() throws {
+        let bench = try Bench()
+        bench.go(1, 21, 30)
+        bench.model.requestEmergency() // Not on a normal night before bedtime.
+        #expect(bench.model.lockPanel == .none)
+        bench.model.openCheckIn()
+        bench.model.confirmCheckIn(checkedItems: [])
+        bench.go(1, 23)
+        bench.model.requestEmergency()
+        #expect(bench.model.lockPanel == .emergency)
+        try open(bench)
+        #expect(bench.model.activeSession?.isEmergency == true)
+        #expect(bench.model.engine.state.debt == 180)
+        advance(bench, minutes: 15)
+        #expect(bench.lock.isShowing)
+        #expect(bench.model.engine.lockScreenOptions?.canUseEmergency == false)
+    }
+}
+
+@MainActor @Suite struct WeekTests {
+    // The acceptance test of Phase 3. The night dates are November 1 to 7, 2026.
+    @Test func aWeek() throws {
+        let bench = try Bench()
+        let model = bench.model!
+        let text = Phrases(timeZone: tokyo, locale: Locale(identifier: "en_GB"))
+        func checkIn(_ day: Int, _ hour: Int, _ minute: Int) {
+            bench.go(day, hour, minute)
+            model.openCheckIn()
+            model.confirmCheckIn(checkedItems: [])
+        }
+        func borrow(minutes: Int?) {
+            model.requestBorrow()
+            bench.time.now = model.pendingWait!.end
+            model.startSession(reason: reason)
+            bench.time.now += Double(minutes ?? 15) * 60
+            if minutes != nil { model.endSession() } else { model.update() }
+        }
+        func status(_ day: Int) -> NightStatus? { model.engine.state.night(SleepDay(year: 2026, month: 11, day: day))?.status }
+
+        checkIn(1, 22, 5) // Night 1: clean.
+        bench.go(2, 8)
+        #expect(text.ledger(model.morningPanel!, debt: 0, tonight: model.engine.tonight) == "The Mac locks at 21:30 tonight.")
+        model.closeMorningPanel()
+
+        bench.go(2, 21, 30) // Night 2: two full blocks.
+        borrow(minutes: nil)
+        borrow(minutes: nil)
+        #expect(model.engine.state.debt == 90)
+        checkIn(2, 22, 20)
+        bench.go(3, 8)
+        #expect(text.ledger(model.morningPanel!, debt: model.engine.state.debt, tonight: model.engine.tonight)
+            == "You borrowed 30 minutes. You owe 90. The Mac locks at 20:30 tonight.")
+        #expect(text.events(model.morningPanel!).map(\.text) == ["21:31 — Borrowed 15 minutes", "21:48 — Borrowed 15 minutes", "In bed by 22:20 — on time"])
+        #expect(text.events(model.morningPanel!)[0].detail == reason)
+        model.closeMorningPanel()
+
+        bench.go(3, 20, 30) // Night 3: a shift night with no borrowing and no check-in.
+        #expect(bench.lock.isShowing)
+        #expect(model.engine.tonight.bedtime == nov(3, 22, 30))
+        model.requestBorrow()
+        #expect(model.pendingWait == nil)
+        bench.go(4, 8)
+        #expect(model.engine.state.debt == 30)
+        model.closeMorningPanel()
+
+        bench.go(4, 20, 59) // Night 4: the rest of the debt, and a late check-in.
+        #expect(!bench.lock.isShowing)
+        bench.go(4, 21)
+        #expect(bench.lock.isShowing)
+        checkIn(4, 23, 10)
+        bench.go(5, 8)
+        #expect(model.engine.state.debt == 0)
+        model.closeMorningPanel()
+
+        bench.go(5, 19) // Night 5: the Mac sleeps from 19:00 until the morning.
+        model.record(.sleep)
+        bench.time.now = nov(6, 7, 30)
+        model.record(.userWake)
+        model.closeMorningPanel()
+
+        bench.go(6, 21, 30) // Night 6: 7 minutes, then an emergency unlock after bedtime.
+        borrow(minutes: 7)
+        #expect(model.engine.state.debt == 21)
+        bench.go(6, 23)
+        model.requestEmergency()
+        bench.time.now = model.pendingWait!.end
+        model.startSession(reason: reason)
+        #expect(model.engine.state.debt == 201)
+        bench.go(7, 8)
+        model.closeMorningPanel()
+        #expect(model.engine.tonight.lockTime == nov(7, 20, 30))
+
+        #expect((1...6).map { status($0).map(text.result) } == [
+            "Clean night", "Borrowed 30 minutes", "No check-in", "40 minutes late to bed", "Away", "Emergency unlock. No check-in",
+        ])
+        #expect((1...6).map { status($0).map(NightMark.init) } == [.clean, .missedByMac, .missedByBed, .missedByBed, .away, .missedByMac])
+        let summary = MonthSummary(year: 2026, month: 11, nights: model.engine.state.nights)
+        #expect(text.summary(summary) == "1 clean · 1 borrowed · 1 emergency · 1 late to bed · 2 no check-in · 1 away")
+        #expect(text.accessibilityLabel(SleepDay(year: 2026, month: 11, day: 1), night: model.engine.state.nights[0], tonight: model.engine.tonight)
+            == "Sunday 1 November. Clean night. Locked at 21:30. In bed at 22:05.")
+    }
+}
+
+@MainActor @Suite struct SettingsFlowTests {
+    private func settings(_ change: (inout RuleSettings) -> Void) -> RuleSettings {
+        var new = RuleSettings()
+        change(&new)
+        return new
+    }
+
+    @Test func theSettingsOpenOnlyInTheMorningWindow() throws {
+        let bench = try Bench()
+        #expect(bench.model.canEditSettings) // The setup period.
+        bench.go(1, 21, 30)
+        #expect(bench.model.settingsOpenAt == nov(2, 7))
+        bench.go(2, 6, 45)
+        #expect(!bench.model.canEditSettings)
+        #expect(bench.model.settingsOpenAt == nov(2, 7))
+        bench.go(2, 7)
+        #expect(bench.model.canEditSettings)
+        #expect(bench.model.settingsOpenAt == nil)
+        bench.go(2, 10)
+        #expect(bench.model.settingsOpenAt == nov(3, 7))
+        #expect(bench.model.changeSettings(to: settings { $0.lockTime = ClockTime(21, 0) }) == .settingsClosed)
+        #expect(bench.model.engine.newestSettings == RuleSettings())
+    }
+
+    @Test func aLessStrictChangeDoesNotAffectTonight() throws {
+        let bench = try Bench()
+        bench.go(2, 8)
+        let new = settings { $0.lockTime = ClockTime(22, 0); $0.interestRate = 4 }
+        #expect(bench.model.changeSettings(to: new) == nil)
         #expect(bench.model.engine.tonight.lockTime == nov(2, 21, 30))
+        #expect(bench.model.engine.state.settings.interestRate == 4) // Stricter, so it applies now.
+        #expect(bench.store.state?.pending?.settings == new)
         bench.go(3, 12)
-        #expect(bench.model.engine.tonight.lockTime == nov(3, 16))
+        #expect(bench.model.engine.tonight.lockTime == nov(3, 22))
     }
 
     @Test func problemsAreReturnedAndNothingChanges() throws {
         let bench = try Bench()
-        var bad = RuleSettings()
-        bad.bedtime = ClockTime(21, 0)
-        #expect(bench.model.changeSettings(to: bad) == [.bedtimeNotAfterLockTime])
+        #expect(bench.model.changeSettings(to: settings { $0.bedtime = ClockTime(21, 0) }) == .invalidSettings([.bedtimeNotAfterLockTime]))
         #expect(bench.model.engine.newestSettings == RuleSettings())
+    }
+
+    @Test func aPlannedLateNight() throws {
+        let bench = try Bench()
+        bench.go(2, 8)
+        let plan = PlannedLateNight(day: SleepDay(year: 2026, month: 11, day: 6), lockTime: ClockTime(23, 0), bedtime: ClockTime(0, 0))
+        #expect(bench.model.plan(plan) == nil)
+        #expect(bench.model.plan(plan) == .planExists)
+        bench.go(6, 12)
+        #expect(bench.model.engine.tonight.isPlanned)
+        #expect(bench.model.engine.tonight.lockTime == nov(6, 23))
+        #expect(bench.model.cancelPlan(for: plan.day) == .settingsClosed)
     }
 }
 

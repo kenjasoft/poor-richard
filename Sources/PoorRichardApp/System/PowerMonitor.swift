@@ -28,7 +28,8 @@ struct DisplayWakeFacts: Equatable {
     var secondsSinceWake: Double
 
     /// One minute of tolerance: a touch of the mouse directly after the check-in is not a wake.
-    var isUser: Bool { idleSeconds < 5 && darkSeconds >= 60 && secondsSinceWake > 10 }
+    var isLong: Bool { darkSeconds >= 60 && secondsSinceWake > 10 }
+    var isUser: Bool { idleSeconds < 5 && isLong }
 }
 
 /// Reports sleep and wake. It separates a wake by a person from a wake by the system.
@@ -103,7 +104,11 @@ struct DisplayWakeFacts: Equatable {
         let facts = DisplayWakeFacts(idleSeconds: facts(awakeSeconds: 0).idleSeconds, darkSeconds: Self.uptime - start,
                                      secondsSinceWake: lastWake.map { Self.uptime - $0 } ?? .infinity)
         appLog.info("display wake: idle \(facts.idleSeconds), dark \(facts.darkSeconds), user \(facts.isUser)")
-        guard facts.isUser else { return }
+        guard facts.isUser else {
+            // The input that wakes the displays can arrive later than this event. `checkForUser` waits for it.
+            if facts.isLong { wakeUptime = Self.uptime }
+            return
+        }
         lastWake = Self.uptime
         report(.userWake)
     }

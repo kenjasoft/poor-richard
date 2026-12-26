@@ -9,7 +9,7 @@ struct LockView: View {
 
     private var panel: AppModel.LockPanel { isMain ? model.lockPanel : .none }
     /// The clock is small while a card is open, so both fit on a small display.
-    private var isCompact: Bool { panel == .note || panel == .checkIn }
+    private var isCompact: Bool { panel != .none && panel != .goodNight }
 
     var body: some View {
         ZStack {
@@ -23,6 +23,7 @@ struct LockView: View {
                     switch panel {
                     case .note: LockCard { NotePanel(model: model) }
                     case .checkIn: LockCard { CheckInPanel(model: model) }
+                    case .borrow, .emergency: LockCard { WaitPanel(model: model) }
                     default: if isMain { buttons.padding(.bottom, 110) }
                     }
                     if isCompact { Spacer(minLength: 20) }
@@ -64,6 +65,24 @@ struct LockView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Small, because borrowing is never the best choice.
+    @ViewBuilder private var link: some View {
+        if model.engine.borrowWaitSeconds != nil {
+            textLink("Borrow \(model.engine.state.settings.blockMinutes) minutes",
+                     "Each minute costs \(model.engine.state.settings.interestRate) minutes of lock time on later nights.", model.requestBorrow)
+        } else if model.engine.lockScreenOptions?.canUseEmergency == true {
+            textLink("Emergency unlock", "10 minutes to wait, and \(DebtRules.emergencyDebtMinutes) minutes of debt.", model.requestEmergency)
+        }
+    }
+
+    private func textLink(_ title: String, _ cost: String, _ action: @escaping () -> Void) -> some View {
+        VStack(spacing: 3) {
+            Button(action: action) { Text(title).underline() }.buttonStyle(.plain)
+            Text(cost).font(.caption).opacity(0.75)
+        }
+        .foregroundStyle(.white)
+    }
+
     private var buttons: some View {
         VStack(spacing: 14) {
             if model.engine.lockScreenOptions?.canCheckIn == true {
@@ -73,6 +92,7 @@ struct LockView: View {
             }
             Button("Note for the morning", systemImage: "square.and.pencil") { model.lockPanel = .note }
                 .buttonStyle(.glass)
+            link.controlSize(.regular).padding(.top, 6)
         }
         .controlSize(.extraLarge)
     }
@@ -109,15 +129,12 @@ struct NoteEditor: View {
                 .frame(height: height)
                 .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 10))
                 .accessibilityLabel("Note for the morning")
-                .focused($isFocused)
+                .takesFocus($isFocused, if: takesFocus)
             if text.count > MorningNote.maximumLength - 100 {
                 Text("\(MorningNote.maximumLength - text.count) characters left").font(.caption).foregroundStyle(.secondary)
             }
         }
-        .onAppear {
-            text = model.note
-            isFocused = takesFocus
-        }
+        .onAppear { text = model.note }
         .onChange(of: text) {
             if text.count > MorningNote.maximumLength { text = String(text.prefix(MorningNote.maximumLength)) }
             model.note = text

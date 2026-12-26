@@ -4,18 +4,35 @@ import SwiftUI
 /// The popover of the menu bar item.
 struct MenuBarView: View {
     let model: AppModel
+    let openMain: () -> Void
     let openSettings: () -> Void
     @State private var showsNote = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if model.activeSession != nil {
+                SessionPanelView(model: model)
+                Divider()
+            }
             VStack(spacing: 8) {
                 row("Lock time", "lock", model.engine.tonight.lockTime)
+                if model.engine.tonight.isShiftNight {
+                    Text("\(model.text.minutes(model.engine.tonight.shiftMinutes)) earlier, because of debt")
+                        .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .trailing)
+                }
                 row("Bedtime", "bed.double", model.engine.tonight.bedtime)
                 row("Wake time", "sun.max", model.engine.tonight.wakeTime)
+                HStack {
+                    Label("Debt", systemImage: "hourglass")
+                    Spacer()
+                    Text(model.text.minutes(model.engine.state.debt)).monospacedDigit().foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
             }
             .padding(12)
             .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
+
+            WeekMarks(model: model)
 
             if model.phase == .windDown {
                 if showsNote {
@@ -27,6 +44,7 @@ struct MenuBarView: View {
                 wide("Going to bed early", "bed.double.fill") { model.goToBedEarly() }
                     .help("Locks the Mac now and opens the check-in")
             }
+            wide("Open Poor Richard", "calendar", action: openMain)
             wide("Settings…", "gearshape", action: openSettings)
             #if DEBUG
             DebugControls(model: model)

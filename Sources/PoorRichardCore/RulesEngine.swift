@@ -111,6 +111,13 @@ public struct RulesEngine {
             canUseEmergency: emergencyStage && night.emergency == nil)
     }
 
+    /// The seconds to wait before the next block. Nil if the user cannot borrow, or if the wait would end at or after bedtime.
+    public var borrowWaitSeconds: TimeInterval? {
+        guard lockScreenOptions?.canBorrow == true, let night = state.openNight else { return nil }
+        let wait = BorrowRules.waitSeconds(blocksAlreadyUsed: night.borrowBlocks.count)
+        return now.addingTimeInterval(wait) < night.schedule.bedtime ? wait : nil
+    }
+
     private func schedule(for day: SleepDay, settings: RuleSettings) -> NightSchedule {
         NightSchedule(day: day, settings: settings, debt: state.debt, plan: state.plans.first { $0.day == day }, timeZone: zone)
     }

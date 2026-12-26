@@ -22,6 +22,7 @@ import SwiftUI
     private var hotKeys: UnsafeMutableRawPointer?
     private var keyMonitor: Any?
     private var escapes: [Date] = []
+    private var previousApp: NSRunningApplication?
     /// Called before the lock shows, for example to close the popover.
     var willShow: () -> Void = {}
 
@@ -39,6 +40,7 @@ import SwiftUI
     func show() {
         if !isShowing {
             willShow()
+            previousApp = NSWorkspace.shared.frontmostApplication
             // A menu bar app lets Cmd-Tab activate another app for a moment. A regular app does not.
             NSApp.setActivationPolicy(.regular)
             NSApp.presentationOptions = Self.kiosk
@@ -63,6 +65,8 @@ import SwiftUI
         keyMonitor = nil
         NSApp.presentationOptions = []
         NSApp.setActivationPolicy(.accessory)
+        if let previousApp, previousApp != .current { previousApp.activate() } // So the user can continue immediately.
+        previousApp = nil
         appLog.info("lock hidden")
     }
 
