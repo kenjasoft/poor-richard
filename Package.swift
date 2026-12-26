@@ -8,19 +8,26 @@ let package = Package(
         .library(name: "PoorRichardCore", targets: ["PoorRichardCore"]),
         .library(name: "PoorRichardStore", targets: ["PoorRichardStore"]),
         .executable(name: "PoorRichard", targets: ["PoorRichard"]),
+        .executable(name: "poorrichardd", targets: ["poorrichardd"]),
     ],
     targets: [
         // Pure rules. No I/O, no system clock reads outside `SystemTime`.
         .target(name: "PoorRichardCore"),
-        // Saves the state. The daemon-backed store of Phase 4 also goes here.
+        // Saves the state and the notes to files.
         .target(name: "PoorRichardStore", dependencies: ["PoorRichardCore"]),
+        // System access that the app and the daemon share: power events, clocks, messages.
+        .target(name: "PoorRichardSystem", dependencies: ["PoorRichardCore"]),
         // Fake clock and seeded random numbers. DEBUG builds only.
         .target(name: "PoorRichardTestSupport", dependencies: ["PoorRichardCore"]),
+        // The logic of the root daemon. It is a library, so tests can use it.
+        .target(name: "PoorRichardDaemon", dependencies: ["PoorRichardCore", "PoorRichardStore", "PoorRichardSystem"]),
+        .executableTarget(name: "poorrichardd", dependencies: ["PoorRichardDaemon"]),
         // The user interface and the user-level system access. It is a library, so tests can use it.
-        .target(name: "PoorRichardApp", dependencies: ["PoorRichardCore", "PoorRichardStore", "PoorRichardTestSupport"]),
+        .target(name: "PoorRichardApp", dependencies: ["PoorRichardCore", "PoorRichardStore", "PoorRichardSystem", "PoorRichardTestSupport"]),
         .executableTarget(name: "PoorRichard", dependencies: ["PoorRichardApp"]),
         .testTarget(name: "PoorRichardCoreTests", dependencies: ["PoorRichardCore", "PoorRichardTestSupport"]),
         .testTarget(name: "PoorRichardStoreTests", dependencies: ["PoorRichardStore", "PoorRichardTestSupport"]),
+        .testTarget(name: "PoorRichardDaemonTests", dependencies: ["PoorRichardDaemon", "PoorRichardTestSupport"]),
         .testTarget(name: "PoorRichardAppTests", dependencies: ["PoorRichardApp", "PoorRichardTestSupport"]),
     ],
     swiftLanguageModes: [.v6]

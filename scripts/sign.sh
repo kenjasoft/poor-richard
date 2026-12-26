@@ -1,6 +1,6 @@
 #!/bin/bash
-# Signs an app with a local certificate that stays the same on this Mac, so macOS keeps the privacy permissions after an update.
-# Usage: scripts/sign.sh path/to/App.app
+# Signs an app or a program with a local certificate that stays the same on this Mac, so macOS keeps the privacy permissions after an update.
+# Usage: scripts/sign.sh path
 #
 # The certificate and its keychain stay in one private folder. codesign uses this folder as its HOME,
 # so the script never changes the user's own keychains.
@@ -37,5 +37,6 @@ if [ "$IS_NEW" = yes ]; then
   security set-key-partition-list -S apple-tool:,apple: -s -k local "$KEYCHAIN" >/dev/null 2>&1
 fi
 security unlock-keychain -p local "$KEYCHAIN"
-codesign --force --sign "$HASH" "$APP" 2>/dev/null
+# The hardened runtime stops other code from entering the process.
+codesign --force --options runtime --sign "$HASH" "$APP" 2>/dev/null
 codesign --verify --strict "$APP"

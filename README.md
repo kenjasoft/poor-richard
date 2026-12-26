@@ -5,7 +5,7 @@ A native macOS app that helps you stop using the Mac in the evening and get into
 > "Early to bed and early to rise makes a man healthy, wealthy, and wise."
 > — Benjamin Franklin, as Poor Richard
 
-**Status: in development. There is no app to install yet.** The rules engine is complete. The lock screen, the check-in, borrowing, and the Nights calendar work. The protection daemon is next.
+**Status: in development.** The rules, the lock screen, the check-in, borrowing, the Nights calendar, and the protection daemon work. The wind-down effects and the morning cards are not ready.
 
 ## How it will work
 
@@ -17,14 +17,57 @@ A native macOS app that helps you stop using the Mac in the evening and get into
 
 You can change the settings only in the morning. The tired night self cannot change the rules.
 
+## Install
+
+You need macOS 26 or later and Xcode 26 or later.
+
+```sh
+make install
+```
+
+The command builds the app on your Mac and asks for your administrator password. Then do these steps:
+
+1. Look for the moon in the menu bar.
+2. Open Settings and select your times. **After the first lock time, the settings open only in the morning.**
+3. In Settings › Protection, allow the Accessibility permission. Without it, shortcuts such as Cmd-Shift-5 can interrupt the lock screen.
+
+To update the app, run `make install` again. Your nights and your debt stay.
+
+## Uninstall
+
+Before the first lock time, use Settings › Protection or `make uninstall`.
+After that, request the uninstall in Settings › Protection in one morning, and complete it in a later morning. `make uninstall` obeys the same rule.
+Both ways delete all data of the app, also your notes.
+
+## If a bug locks you out
+
+Restart the Mac in Safe Mode. If the lock screen shows there too, start macOS Recovery and open Terminal from the Utilities menu.
+Find the Data volume with `ls /Volumes`. Its name is often `Data` or `Macintosh HD - Data`. If it is not there, mount it with Disk Utility. Then delete the file that starts the daemon:
+
+```sh
+rm "/Volumes/Data/Library/LaunchDaemons/com.kenjasoft.poorrichard.daemon.plist"
+```
+
+In Safe Mode, use `sudo rm` with the same path, without `/Volumes/Data`. Restart the Mac. The app does not start anymore. Then delete the folder `/Library/Application Support/PoorRichard`.
+
+## What the daemon does
+
+`poorrichardd` runs as root. It owns the schedule, the debt, and the night records, so your user account cannot edit them. The app asks the daemon for each change, and the daemon checks the rules again.
+
+- It starts the app again if the app stops. If the lock screen cannot show, it turns the display off.
+- It ignores a manual clock change until the next wake time. During the night, it also ignores a manual time zone change.
+- It records tamper events, for example a changed clock or deleted files. The night then counts as missed. There is no extra debt.
+- It records sleep, wake, shutdown, and start. A night without you at the Mac is an "away" night.
+
+It makes no network connections.
+
 ## Honest limits
 
 Poor Richard makes a bypass more work than going to bed. It cannot stop a determined user with administrator rights.
+These ways around it stay open: macOS Recovery, another device, a second account, and a false check-in.
 The check-in is an honor system. The app has no accounts and no telemetry.
 
-## Build
-
-You need macOS 26 or later and Xcode 26 or later.
+## Development
 
 ```sh
 make test
@@ -43,13 +86,17 @@ To try a night with the fake clock:
 The lock screen appears after one minute. **To close it in a DEBUG build, press Esc five times.**
 This makes the file `/tmp/poorrichard-unlock`. The lock stays off until you remove this file.
 
+`scripts/test-daemon.sh` tests the parts of the daemon that need root. It needs a person and about 7 minutes.
+
 | Folder | Contents |
 |---|---|
 | `Sources/PoorRichardCore` | All rules: schedule, borrowing, debt, check-in, night status, rewards. No I/O. |
 | `Sources/PoorRichardStore` | Saves the state and the notes to files. |
+| `Sources/PoorRichardSystem` | Power events, system clocks, and the messages between the app and the daemon. |
+| `Sources/PoorRichardDaemon` | The root daemon: trusted time, state, supervision of the app. |
 | `Sources/PoorRichardApp` | The app: lock screen, menu bar item, settings, morning panel. |
-| `Sources/PoorRichard` | The start of the program. |
-| `App`, `scripts` | The app bundle, the signing, and the release check. |
+| `Sources/PoorRichard`, `Sources/poorrichardd` | The start of each program. |
+| `App`, `scripts` | The app bundle, the launchd files, the installation, the signing, and the release check. |
 | `Sources/PoorRichardTestSupport` | A fake clock for tests and DEBUG builds. |
 | `prototypes` | Feasibility tests. Not part of the app. |
 

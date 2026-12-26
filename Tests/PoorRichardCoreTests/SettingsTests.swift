@@ -236,21 +236,21 @@ import PoorRichardTestSupport
         var night = Night()
         try night.cleanNight()
         try night.engine.requestUninstall()
-        #expect(!night.engine.canCompleteUninstall)
+        #expect(!night.engine.canUninstall)
         night.go(2, 15)
-        #expect(!night.engine.canCompleteUninstall)
+        #expect(!night.engine.canUninstall)
         night.go(3, 6, 45)
-        #expect(!night.engine.canCompleteUninstall)
+        #expect(!night.engine.canUninstall)
         night.go(3, 7)
-        #expect(night.engine.canCompleteUninstall)
+        #expect(night.engine.canUninstall)
         night.engine.cancelUninstall()
-        #expect(!night.engine.canCompleteUninstall)
+        #expect(!night.engine.canUninstall)
     }
 
     @Test func itIsImmediateInTheSetupPeriodAndClosedAtNight() throws {
         var night = Night()
         try night.engine.requestUninstall()
-        #expect(night.engine.canCompleteUninstall)
+        #expect(night.engine.canUninstall)
         night.engine.cancelUninstall()
         night.go(1, 22)
         #expect(throws: RuleError.settingsClosed) { try night.engine.requestUninstall() }

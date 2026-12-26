@@ -57,7 +57,10 @@ struct SettingsView: View {
                     }
                 }
                 .disabled(!isOpen)
-                if section == .protection { ProtectionSection() } // A permission is not a rule, so it is always available.
+                if section == .protection {
+                    ProtectionSection() // A permission is not a rule, so it is always available.
+                    if model.isInstalled { UninstallSection(model: model) }
+                }
             }
             .formStyle(.grouped)
             .navigationTitle((section ?? .schedule).rawValue)
@@ -233,6 +236,30 @@ private struct ChecklistEditor: View {
         guard !trimmed.isEmpty, !isFull else { return }
         items.append(trimmed)
         newItem = ""
+    }
+}
+
+private struct UninstallSection: View {
+    let model: AppModel
+    @State private var asks = false
+
+    var body: some View {
+        SwiftUI.Section {
+            if model.canUninstall {
+                Button("Uninstall Poor Richard…", role: .destructive) { asks = true }
+            } else if model.hasUninstallRequest {
+                LabeledContent("You can uninstall the app in the next morning window.") {
+                    Button("Cancel request") { model.cancelUninstall() }
+                }
+            } else {
+                Button("Request to uninstall") { model.requestUninstall() }.disabled(!model.canEditSettings)
+            }
+        } header: { Text("Uninstall") } footer: {
+            if !model.engine.isSetupPeriod { Text("You make the request in one morning, and you uninstall the app in a later morning.") }
+        }
+        .confirmationDialog("Uninstall Poor Richard?", isPresented: $asks) {
+            Button("Uninstall", role: .destructive) { model.uninstall() }
+        } message: { Text("This also deletes your nights, your debt, and your notes. You cannot undo it.") }
     }
 }
 

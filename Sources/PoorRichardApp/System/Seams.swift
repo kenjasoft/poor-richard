@@ -2,12 +2,10 @@ import Foundation
 
 /// The window that covers the screens. A protocol, so tests do not lock the Mac.
 @MainActor public protocol LockPresenting: AnyObject {
+    /// True while the lock covers all displays.
+    var isShowing: Bool { get }
     func show()
     func hide()
-}
-
-@MainActor public protocol DisplaySleeping {
-    func sleepDisplays()
 }
 
 /// What the app must know about the login session before it shows the morning panel.

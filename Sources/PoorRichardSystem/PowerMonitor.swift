@@ -1,6 +1,7 @@
 import Foundation
 import IOKit
 import IOKit.pwr_mgt
+import OSLog
 import PoorRichardCore
 
 /// The facts about one wake. `isUser` holds the rule from the feasibility tests.
@@ -32,9 +33,18 @@ struct DisplayWakeFacts: Equatable {
     var isUser: Bool { idleSeconds < 5 && isLong }
 }
 
+private let powerLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "power")
+
 /// Reports sleep and wake. It separates a wake by a person from a wake by the system.
-@MainActor final class PowerMonitor {
-    private let report: @MainActor (PowerEvent.Kind) -> Void
+@MainActor public final class PowerMonitor {
+    public enum Source: Sendable {
+        /// Sleep and wake of the Mac. The daemon reports these if it is installed.
+        case mac
+        /// A wake of only the displays. Only the app can see it.
+        case displays
+    }
+
+    private let report: @MainActor (PowerEvent.Kind, Source) -> Void
     private var port: io_connect_t = 0
     private var notificationPort: IONotificationPortRef?
     private var notifier: io_object_t = 0
@@ -42,14 +52,19 @@ struct DisplayWakeFacts: Equatable {
     private var lastWake: Double?
     private var darkSince: Double?
 
-    init(report: @escaping @MainActor (PowerEvent.Kind) -> Void) { self.report = report }
+    private var wakeSource = Source.mac
+
+    public init(report: @escaping @MainActor (PowerEvent.Kind, Source) -> Void) { self.report = report }
 
     // Values of the C macros kIOMessageCanSystemSleep, kIOMessageSystemWillSleep, and kIOMessageSystemHasPoweredOn.
     private static let canSleep: UInt32 = 0xE000_0270
     private static let willSleep: UInt32 = 0xE000_0280
     private static let hasPoweredOn: UInt32 = 0xE000_0300
 
-    func start() {
+    /// - Parameter afterBoot: the Mac started now. A person is there only after the first real input,
+    ///   because an update of macOS can also restart the Mac at night.
+    public func start(afterBoot: Bool = false) {
+        if afterBoot { wakeUptime = Self.uptime }
         let context = Unmanaged.passUnretained(self).toOpaque()
         port = IORegisterForSystemPower(context, &notificationPort, { context, _, message, argument in
             // The port uses the main queue, so this callback always runs on the main actor.
@@ -60,7 +75,7 @@ struct DisplayWakeFacts: Equatable {
                     .handle(message, argument)
             }
         }, &notifier)
-        guard port != 0, let notificationPort else { return appLog.error("power events are not available") }
+        guard port != 0, let notificationPort else { return powerLog.error("power events are not available") }
         IONotificationPortSetDispatchQueue(notificationPort, .main)
     }
 
@@ -71,20 +86,21 @@ struct DisplayWakeFacts: Equatable {
         case Self.willSleep:
             wakeUptime = nil
             darkSince = nil // The displays wake before `hasPoweredOn` arrives. Do not count that wake two times.
-            report(.sleep)
+            report(.sleep, .mac)
             IOAllowPowerChange(port, argument) // Without this answer, the Mac waits 30 seconds before it sleeps.
         case Self.hasPoweredOn:
             let facts = facts(awakeSeconds: 0)
-            appLog.info("wake: type \(facts.wakeType, privacy: .public), reason \(facts.wakeReason, privacy: .public)")
+            powerLog.info("wake: type \(facts.wakeType, privacy: .public), reason \(facts.wakeReason, privacy: .public)")
             wakeUptime = facts.isUser ? nil : Self.uptime
             lastWake = Self.uptime
-            report(facts.isUser ? .userWake : .unattendedWake)
+            wakeSource = .mac
+            report(facts.isUser ? .userWake : .unattendedWake, .mac)
         default: break
         }
     }
 
     /// Call this each second. After a wake by the system, the first real input means that a person is there.
-    func checkForUser() {
+    public func checkForUser() {
         guard let start = wakeUptime else { return }
         var facts = facts(awakeSeconds: Self.uptime - start)
         facts.wakeType = "" // The type changes after the wake. It has a meaning only at the wake.
@@ -92,25 +108,28 @@ struct DisplayWakeFacts: Equatable {
         guard facts.isUser else { return }
         wakeUptime = nil
         lastWake = Self.uptime
-        report(.userWake)
+        report(.userWake, wakeSource)
     }
 
-    func displaysSlept() { darkSince = Self.uptime }
+    public func displaysSlept() { darkSince = Self.uptime }
 
-    func displaysWoke() {
+    public func displaysWoke() {
         guard let start = darkSince else { return }
         darkSince = nil
         guard wakeUptime == nil else { return } // `checkForUser` decides about this wake.
         let facts = DisplayWakeFacts(idleSeconds: facts(awakeSeconds: 0).idleSeconds, darkSeconds: Self.uptime - start,
                                      secondsSinceWake: lastWake.map { Self.uptime - $0 } ?? .infinity)
-        appLog.info("display wake: idle \(facts.idleSeconds), dark \(facts.darkSeconds), user \(facts.isUser)")
+        powerLog.info("display wake: idle \(facts.idleSeconds), dark \(facts.darkSeconds), user \(facts.isUser)")
         guard facts.isUser else {
             // The input that wakes the displays can arrive later than this event. `checkForUser` waits for it.
-            if facts.isLong { wakeUptime = Self.uptime }
+            if facts.isLong {
+                wakeUptime = Self.uptime
+                wakeSource = .displays
+            }
             return
         }
         lastWake = Self.uptime
-        report(.userWake)
+        report(.userWake, .displays)
     }
 
     private func facts(awakeSeconds: Double) -> WakeFacts {
@@ -126,5 +145,5 @@ struct DisplayWakeFacts: Equatable {
         return IORegistryEntryCreateCFProperty(object, key as CFString, nil, 0)?.takeRetainedValue()
     }
 
-    private static var uptime: Double { Double(clock_gettime_nsec_np(CLOCK_UPTIME_RAW)) / 1e9 }
+    private static var uptime: Double { MachClock.uptime }
 }

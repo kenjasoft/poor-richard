@@ -1,6 +1,7 @@
 import AppKit
 import PoorRichardCore
 import PoorRichardStore
+import PoorRichardSystem
 import SwiftUI
 #if DEBUG
 import PoorRichardTestSupport
@@ -8,6 +9,8 @@ import PoorRichardTestSupport
 
 @MainActor public final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var model: AppModel!
+    private var client: DaemonClient?
+    private var activity: (any NSObjectProtocol)?
     private var lock: LockController!
     private var power: PowerMonitor!
     private var statusItem: NSStatusItem!
@@ -30,30 +33,52 @@ import PoorRichardTestSupport
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         var folder = URL.applicationSupportDirectory.appending(path: "PoorRichard")
-        var time: any TimeSource = SystemTime()
         #if DEBUG
         let options = DebugOptions(arguments: CommandLine.arguments)
         folder = options.folder ?? folder
-        if let start = options.start { time = ScaledTime(start: start, speed: options.speed) }
         #endif
-
         guard becomeOnlyInstance(folder) else { exit(0) }
-        do {
-            model = try AppModel(time: time, store: FileStateStore(file: folder.appending(path: "state.json")),
-                                 userStore: FileUserDataStore(file: folder.appending(path: "user.json")),
-                                 displays: DisplaySleeper(), session: LoginSession())
-        } catch {
-            return failToStart(error)
+        // Without this, macOS slows the timer of a background app, and the daemon then thinks that the app hangs.
+        activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Poor Richard follows the clock")
+        let userStore = FileUserDataStore(file: folder.appending(path: "user.json"))
+
+        #if DEBUG
+        guard let service = options.service else { // Without the daemon.
+            let time: any TimeSource = options.start.map { ScaledTime(start: $0, speed: options.speed) } ?? SystemTime()
+            do {
+                start(try AppModel(time: time, store: FileStateStore(file: folder.appending(path: "state.json")), userStore: userStore,
+                                   displays: DisplaySleeper(), session: LoginSession()))
+            } catch { failToStart("\(error)") }
+            return
         }
+        connect(XPCDaemonConnection(service: service, isPrivileged: options.isPrivileged), userStore)
+        #else
+        guard FileManager.default.fileExists(atPath: Installation.daemonPlist) else {
+            return stop("Poor Richard is not installed.", "Open the source folder in Terminal and run: make install")
+        }
+        connect(XPCDaemonConnection(service: Installation.service, isPrivileged: true), userStore)
+        #endif
+    }
 
-        NSApp.mainMenu = Self.menu()
-        lock = LockController(model: model)
-        lock.willShow = { [unowned self] in popover.performClose(nil) }
-        model.lock = lock
-        sessionPanel = SessionPanelController(model: model)
-        power = PowerMonitor { [unowned self] in model.record($0) }
-        power.start()
+    /// The daemon owns the state, so the app starts after its first answer.
+    private func connect(_ connection: any DaemonConnecting, _ userStore: any UserDataStore) {
+        let client = DaemonClient(connection: connection)
+        self.client = client
+        client.onDamagedState = { [unowned self] in failToStart("damaged") }
+        client.onState = { [unowned self] state in
+            if let model { return model.adopt(state) }
+            start(AppModel(time: client.time, keeper: client, state: state, userStore: userStore, displays: DisplaySleeper(), session: LoginSession()))
+        }
+        makeStatusItem()
+        Task {
+            while model == nil {
+                client.sync()
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
 
+    private func makeStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.image = NSImage(systemSymbolName: "moon.fill", accessibilityDescription: "Poor Richard")
         statusItem.button?.imagePosition = .imageLeading
@@ -61,7 +86,21 @@ import PoorRichardTestSupport
         statusItem.button?.target = self
         statusItem.button?.action = #selector(togglePopover)
         popover.behavior = .transient
+    }
 
+    private func start(_ model: AppModel) {
+        self.model = model
+        NSApp.mainMenu = Self.menu()
+        lock = LockController(model: model)
+        lock.willShow = { [unowned self] in popover.performClose(nil) }
+        model.lock = lock
+        sessionPanel = SessionPanelController(model: model)
+        power = PowerMonitor { [unowned self] kind, source in
+            if source == .displays || client == nil { model.record(kind) } // The daemon records the other events.
+        }
+        power.start()
+
+        if statusItem == nil { makeStatusItem() }
         update()
         let timer = Timer(timeInterval: 1, target: self, selector: #selector(update), userInfo: nil, repeats: true)
         RunLoop.main.add(timer, forMode: .common) // Also during menus and drags.
@@ -106,6 +145,7 @@ import PoorRichardTestSupport
     // MARK: Windows
 
     @objc private func togglePopover() {
+        guard model != nil else { return showNoAnswer() }
         if popover.isShown { return popover.performClose(nil) }
         guard let button = statusItem.button else { return }
         let view = MenuBarView(model: model, openMain: { [unowned self] in
@@ -198,12 +238,24 @@ import PoorRichardTestSupport
         return instanceLock >= 0 && flock(instanceLock, LOCK_EX | LOCK_NB) == 0
     }
 
-    private func failToStart(_ error: any Error) {
-        appLog.fault("the state cannot be read: \(error)")
+    private func failToStart(_ error: String) {
+        appLog.fault("the state cannot be read: \(error, privacy: .public)")
+        stop("Poor Richard cannot read its data.", "The app stops now, so your debt and your history stay safe. Install the newest version, or see the README for help.")
+    }
+
+    private func showNoAnswer() {
+        let alert = NSAlert()
+        alert.messageText = "Poor Richard waits for its protection service."
+        alert.informativeText = "If this message stays, open the source folder in Terminal and run: make install"
+        NSApp.activate()
+        alert.runModal()
+    }
+
+    private func stop(_ message: String, _ information: String) {
         NSApp.activate()
         let alert = NSAlert()
-        alert.messageText = "Poor Richard cannot read its data."
-        alert.informativeText = "The app stops now, so your debt and your history stay safe. Install the newest version, or see the README for help."
+        alert.messageText = message
+        alert.informativeText = information
         alert.addButton(withTitle: "Quit")
         alert.runModal()
         exit(1)

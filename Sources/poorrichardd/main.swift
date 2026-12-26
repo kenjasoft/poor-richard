@@ -1,0 +1,3 @@
+import PoorRichardDaemon
+
+DaemonMain.main()

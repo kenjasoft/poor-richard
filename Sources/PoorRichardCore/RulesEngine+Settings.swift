@@ -89,9 +89,10 @@ extension RulesEngine {
 
     public mutating func cancelUninstall() { state.uninstallRequest = nil }
 
-    public var canCompleteUninstall: Bool {
-        guard let request = state.uninstallRequest else { return false }
+    /// The user can remove the app now. Before the first lock time, no request is necessary.
+    public var canUninstall: Bool {
         if isSetupPeriod { return true }
+        guard let request = state.uninstallRequest else { return false }
         guard isMorningWindow, let last = state.lastSettledNight else { return false }
         return last.day > request
     }

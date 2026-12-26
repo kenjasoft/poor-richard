@@ -3,10 +3,12 @@ import Observation
 import OSLog
 import PoorRichardCore
 import PoorRichardStore
+import PoorRichardSystem
 
 let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
 
-/// Connects the rules to the user interface. All changes go through this class, and it saves after each one.
+/// Connects the rules to the user interface. Each change is a `RuleCommand`: this class performs it on its own copy of the state,
+/// so the screen changes immediately, and then gives it to the `StateKeeper`.
 @MainActor @Observable public final class AppModel {
     /// What the lock screen shows in front of the clock.
     public enum LockPanel: Equatable { case none, note, checkIn, goodNight, borrow, emergency }
@@ -35,45 +37,64 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     public var selectedNote: SleepDay?
 
     @ObservationIgnored let time: any TimeSource
-    @ObservationIgnored private let store: any StateStore
+    @ObservationIgnored private let keeper: any StateKeeper
     @ObservationIgnored private let userStore: any UserDataStore
     @ObservationIgnored private let displays: any DisplaySleeping
     @ObservationIgnored private let session: any SessionReading
     @ObservationIgnored private let pause: @Sendable (Duration) async -> Void
     @ObservationIgnored weak var lock: (any LockPresenting)?
-    @ObservationIgnored private var savedState: AppState?
     @ObservationIgnored private var savedUserData: UserData
 
-    /// - Throws: `StateStoreError` if the state file is damaged. The app must not continue with an empty state.
-    public init(time: any TimeSource, store: any StateStore, userStore: any UserDataStore, displays: any DisplaySleeping,
-                session: any SessionReading, pause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) throws {
+    public init(time: any TimeSource, keeper: any StateKeeper, state: AppState, userStore: any UserDataStore, displays: any DisplaySleeping,
+                session: any SessionReading, pause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) {
         self.time = time
-        self.store = store
+        self.keeper = keeper
         self.userStore = userStore
         self.displays = displays
         self.session = session
         self.pause = pause
-        let loaded = try store.load()
-        engine = RulesEngine(state: loaded ?? AppState(installedAt: time.now, timeZone: time.timeZone), time: time)
-        savedState = loaded
+        engine = RulesEngine(state: state, time: time)
         let data = userStore.load()
         userData = data
         savedUserData = data
         now = time.now
-        engine.recoverAfterInterruption()
         // A wait continues after a restart of the app.
-        switch engine.state.pendingWait?.kind {
+        switch state.pendingWait?.kind {
         case .borrow: lockPanel = .borrow
         case .emergency: lockPanel = .emergency
         case nil: break
         }
     }
 
+    /// Without the daemon. Tests and DEBUG builds use it.
+    /// - Throws: `StateStoreError` if the state file is damaged. The app must not continue with an empty state.
+    public convenience init(time: any TimeSource, store: any StateStore, userStore: any UserDataStore, displays: any DisplaySleeping,
+                            session: any SessionReading, pause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) throws {
+        let keeper = try FileKeeper(store: store)
+        var engine = RulesEngine(state: keeper.saved ?? AppState(installedAt: time.now, timeZone: time.timeZone), time: time)
+        engine.recoverAfterInterruption()
+        self.init(time: time, keeper: keeper, state: engine.state, userStore: userStore, displays: displays, session: session, pause: pause)
+    }
+
     public var phase: Phase { engine.phase }
     public var text: Phrases { Phrases(timeZone: time.timeZone) }
 
     /// Follows the clock. The app calls this each second and after each event.
-    public func update() {
+    public func update() { finish(.sync) }
+
+    private func finish(_ command: RuleCommand) {
+        refresh()
+        keeper.keep(command, engine.state, isLockShowing: lock?.isShowing ?? false)
+        saveUserData()
+    }
+
+    /// The daemon has a different state, and its state is always correct.
+    func adopt(_ state: AppState) {
+        engine.adopt(state)
+        refresh()
+    }
+
+    private func refresh() {
         now = time.now
         engine.advance()
         if case .locked = phase, !isEscapeOpen {
@@ -84,7 +105,6 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
             lock?.hide()
         }
         showMorningPanelIfNeeded()
-        save()
     }
 
     private var isEscapeOpen: Bool {
@@ -95,29 +115,30 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         #endif
     }
 
-    private func save() {
+    private func saveUserData() {
+        guard userData != savedUserData else { return }
         do {
-            if engine.state != savedState {
-                try store.save(engine.state)
-                savedState = engine.state
-            }
-            if userData != savedUserData {
-                try userStore.save(userData)
-                savedUserData = userData
-            }
+            try userStore.save(userData)
+            savedUserData = userData
         } catch { appLog.error("save failed: \(error)") } // The next update tries again.
     }
 
-    private func perform(_ name: StaticString, _ action: (inout RulesEngine) throws(RuleError) -> Void) {
-        do { try action(&engine) } catch { appLog.notice("\(name, privacy: .public) refused: \(String(describing: error), privacy: .public)") }
-        update()
+    /// Returns nil after a success.
+    @discardableResult private func perform(_ command: RuleCommand) -> RuleError? {
+        do { try engine.perform(command) } catch {
+            appLog.notice("refused: \(String(describing: error), privacy: .public)")
+            update()
+            return error
+        }
+        finish(command)
+        return nil
     }
 
     // MARK: Check-in
 
     /// "Going to bed early": locks the Mac, then opens the check-in.
     public func goToBedEarly() {
-        perform("go to bed early") { engine throws(RuleError) in try engine.goToBedEarly() }
+        perform(.goToBedEarly)
         openCheckIn()
     }
 
@@ -127,7 +148,7 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     }
 
     public func confirmCheckIn(checkedItems: [String]) {
-        perform("check-in") { engine throws(RuleError) in try engine.checkIn(checkedItems: checkedItems) }
+        perform(.checkIn(checkedItems: checkedItems))
         guard phase == .locked(.checkedIn) else { return }
         lockPanel = .goodNight
         Task {
@@ -152,25 +173,25 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
 
     /// Starts the wait. The reason field comes after it.
     public func requestBorrow() {
-        perform("borrow request") { engine throws(RuleError) in _ = try engine.requestBorrow() }
+        perform(.requestBorrow)
         if pendingWait?.kind == .borrow { lockPanel = .borrow }
     }
 
     public func requestEmergency() {
-        perform("emergency request") { engine throws(RuleError) in _ = try engine.requestEmergency() }
+        perform(.requestEmergency)
         if pendingWait?.kind == .emergency { lockPanel = .emergency }
     }
 
     public func cancelWait() {
         lockPanel = .none
-        perform("cancel") { engine throws(RuleError) in engine.cancelWait() }
+        perform(.cancelWait)
     }
 
     /// Opens the Mac after the wait.
     public func startSession(reason: String) {
         switch pendingWait?.kind {
-        case .borrow: perform("borrow") { engine throws(RuleError) in _ = try engine.startBorrow(reason: reason) }
-        case .emergency: perform("emergency") { engine throws(RuleError) in _ = try engine.startEmergency(reason: reason) }
+        case .borrow: perform(.startBorrow(reason: reason))
+        case .emergency: perform(.startEmergency(reason: reason))
         case nil: break
         }
     }
@@ -178,8 +199,8 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     /// "End now".
     public func endSession() {
         switch phase {
-        case .borrowing: perform("end block") { engine throws(RuleError) in try engine.endBorrow() }
-        case .emergencySession: perform("end emergency") { engine throws(RuleError) in try engine.endEmergency() }
+        case .borrowing: perform(.endBorrow)
+        case .emergencySession: perform(.endEmergency)
         default: break
         }
     }
@@ -200,6 +221,7 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         guard !isAllowed else { return }
         lockPanel = .none
         engine.cancelWait()
+        keeper.keep(.cancelWait, engine.state, isLockShowing: lock?.isShowing ?? false)
     }
 
     // MARK: Note
@@ -232,39 +254,32 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         update()
     }
 
-    // MARK: Settings and events
+    // MARK: Settings
 
     // `now` changes each second, so a view that reads these values opens and closes the settings at the correct time.
     public var canEditSettings: Bool { _ = now; return engine.canEditSettings }
     public var settingsOpenAt: Date? { _ = now; return engine.settingsOpenAt }
 
     /// Stricter values apply tonight, and all other values apply from the next night. Returns nil after a success.
-    public func changeSettings(to new: RuleSettings) -> RuleError? {
-        attempt { engine throws(RuleError) in try engine.changeSettings(to: new) }
-    }
+    public func changeSettings(to new: RuleSettings) -> RuleError? { perform(.changeSettings(new)) }
 
-    public func plan(_ plan: PlannedLateNight) -> RuleError? {
-        attempt { engine throws(RuleError) in try engine.planLateNight(plan) }
-    }
+    public func plan(_ plan: PlannedLateNight) -> RuleError? { perform(.plan(plan)) }
 
-    public func cancelPlan(for day: SleepDay) -> RuleError? {
-        attempt { engine throws(RuleError) in try engine.cancelPlan(for: day) }
-    }
+    public func cancelPlan(for day: SleepDay) -> RuleError? { perform(.cancelPlan(day)) }
 
-    private func attempt(_ action: (inout RulesEngine) throws(RuleError) -> Void) -> RuleError? {
-        do { try action(&engine) } catch { return error }
-        update()
-        return nil
-    }
+    // MARK: Uninstall
 
-    /// Phase 4 finds these events.
-    func record(_ kind: TamperEvent.Kind) {
-        engine.record(TamperEvent(time: time.now, kind: kind))
-        update()
-    }
+    /// The daemon is installed, so the app can remove itself.
+    public var isInstalled: Bool { !(keeper is FileKeeper) }
+    public var canUninstall: Bool { _ = now; return engine.canUninstall }
+    public var hasUninstallRequest: Bool { engine.state.uninstallRequest != nil }
+    public func requestUninstall() { perform(.requestUninstall) }
+    public func cancelUninstall() { perform(.cancelUninstall) }
+    /// The daemon removes the app, and this process ends.
+    public func uninstall() { perform(.uninstall) }
 
-    func record(_ kind: PowerEvent.Kind) {
-        engine.record(PowerEvent(time: time.now, kind: kind))
-        update()
-    }
+    // MARK: Events
+
+    func record(_ kind: TamperEvent.Kind) { perform(.tamperEvent(kind)) }
+    func record(_ kind: PowerEvent.Kind) { perform(.powerEvent(kind)) }
 }

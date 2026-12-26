@@ -2,6 +2,7 @@
 import AppKit
 import PoorRichardCore
 import PoorRichardTestSupport
+import PoorRichardSystem
 import SwiftUI
 
 /// The fake clock and the escape hatch. DEBUG builds only.

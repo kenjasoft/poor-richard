@@ -24,7 +24,7 @@ public struct RuleSettings: Equatable, Sendable, Codable {
     public static let maximumChecklistItems = 8
     public static let minimumCategories = 3
 
-    public enum Problem: Error, Equatable, Sendable {
+    public enum Problem: Error, Equatable, Sendable, Codable {
         case windDownLength
         case bedtimeNotAfterLockTime
         case wakeTimeNotAfterBedtime

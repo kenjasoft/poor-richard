@@ -28,7 +28,7 @@ public struct LockScreenOptions: Equatable, Sendable {
     public var canUseEmergency: Bool
 }
 
-public enum RuleError: Error, Equatable, Sendable {
+public enum RuleError: Error, Equatable, Sendable, Codable {
     case notAvailableNow
     case alreadyCheckedIn
     case emergencyAlreadyUsed
@@ -307,6 +307,18 @@ public struct RulesEngine {
     /// Adds a tamper event. It counts only between the start of the wind-down and wake time.
     public mutating func record(_ event: TamperEvent) {
         state.tamperLog.append(event)
+    }
+
+    /// The rules did not run between two moments, and the Mac was on. Each night in this time gets one event.
+    public mutating func recordStop(from start: Date, to end: Date, kind: TamperEvent.Kind) {
+        var day = SleepDay(containing: start, in: zone)
+        while true {
+            let night = schedule(for: day, settings: settings(for: day))
+            guard night.windDownStart <= end else { return }
+            let time = max(start, min(end, night.lockTime))
+            if time < night.wakeTime { record(TamperEvent(time: time, kind: kind)) }
+            day = day.next
+        }
     }
 }
 
