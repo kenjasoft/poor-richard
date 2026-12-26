@@ -5,7 +5,7 @@ A native macOS app that helps you stop using the Mac in the evening and get into
 > "Early to bed and early to rise makes a man healthy, wealthy, and wise."
 > — Benjamin Franklin, as Poor Richard
 
-**Status: in development.** The rules, the lock screen, the check-in, borrowing, the Nights calendar, the protection daemon, and the first wind-down effects work. The wind-down effects for the network and for apps, and the morning cards, are not ready.
+**Status: in development.** The rules, the lock screen, the check-in, borrowing, the Nights calendar, the protection daemon, and the wind-down work. The morning cards are not ready.
 
 ## How it will work
 
@@ -35,11 +35,25 @@ To update the app, run `make install` again. Your nights and your debt stay.
 
 ## Wind-down
 
-In Settings › Wind-Down, you make a list of steps. Each step has a start time before the lock time, and most steps have a level.
-These steps are available: grayscale, brightness limit, warm colors, dark edges, lower refresh rate, volume limit, typed prompt, full-screen pause, and save-work prompt.
-A new installation starts with grayscale and a brightness limit at 60 minutes, and a pause every 5 minutes and a save-work prompt at 15 minutes before the lock time.
+In Settings › Wind-Down, select a preset: Gentle, Standard, or Strict. A new installation uses Standard.
+You can also change the timeline. Drag a step to change its start time, or use the arrow keys. Most steps have a level.
 
-All steps stay active until wake time. Then your own display colors, color filter, refresh rate, and volume come back. This also happens after a crash, when the app starts again.
+| Group | Steps |
+|---|---|
+| Display | Grayscale, brightness limit, warm colors, dark edges, lower refresh rate |
+| Network | Lower speed, delay, block sites, only allowed sites, no network |
+| Apps | Block apps, launch delay, app time limit, quit apps with a warning, one app at a time |
+| Sound and input | Volume limit, slower scrolling |
+| Prompts | Typed prompt, full-screen pause, save-work prompt |
+
+- Slower scrolling needs the Accessibility permission.
+- The app steps never stop Finder, FaceTime, Phone, or the system apps of macOS.
+- "Quit apps" sends a normal quit request 5 minutes after the warning. An app with unsaved work can ask you to save it.
+- When a site list starts, open pages and downloads stop, also those of other sites. With "Block sites", this can occur 6 times in the first 15 minutes.
+- An open Firefox can need about 6 minutes until it obeys "Block sites". Other browsers obey it immediately.
+- With "Max Protection" for secure DNS, Firefox opens no new sites during "Block sites".
+
+All steps stay active until wake time. Then your own display colors, color filter, refresh rate, volume, and network come back, and hidden apps show again. This also happens after a crash, when the app starts again.
 
 ## Uninstall
 
@@ -58,6 +72,7 @@ rm "/Volumes/Data/Library/LaunchDaemons/com.kenjasoft.poorrichard.daemon.plist"
 
 In Safe Mode, use `sudo rm` with the same path, without `/Volumes/Data`. Restart the Mac. The app does not start anymore. Then delete the folder `/Library/Application Support/PoorRichard`.
 If the display stays gray, switch off the color filter in System Settings › Accessibility › Display.
+If some sites stay blocked, delete the lines that end with `# Poor Richard` from the file `/etc/hosts`. A restart removes all other network limits.
 
 ## What the daemon does
 
@@ -68,12 +83,15 @@ If the display stays gray, switch off the color filter in System Settings › Ac
 - It records tamper events, for example a changed clock or deleted files. The night then counts as missed. There is no extra debt.
 - It records sleep, wake, shutdown, and start. A night without you at the Mac is an "away" night.
 
-It makes no network connections.
+- It applies the network steps of the wind-down with the packet filter of macOS (`pf`) and with marked lines in `/etc/hosts`.
+
+It sends nothing about you. For the step "Only allowed sites", it looks up the addresses of your allowed sites. For "Block sites", it looks up the DNS servers of Firefox.
 
 ## Honest limits
 
 Poor Richard makes a bypass more work than going to bed. It cannot stop a determined user with administrator rights.
 These ways around it stay open: macOS Recovery, another device, a second account, and a false check-in.
+A VPN, a proxy, or a custom secure DNS server in Firefox can go around the block list.
 The check-in is an honor system. The app has no accounts and no telemetry.
 
 ## Development
@@ -96,13 +114,14 @@ The lock screen appears after one minute. **To close it in a DEBUG build, press 
 This makes the file `/tmp/poorrichard-unlock`. The lock stays off until you remove this file.
 
 `scripts/test-daemon.sh` tests the parts of the daemon that need root. It needs a person and about 7 minutes.
+`make app && sudo scripts/test-network.sh` tests the network steps. It needs 3 to 10 minutes and interrupts the network for a short time.
 
 | Folder | Contents |
 |---|---|
 | `Sources/PoorRichardCore` | All rules: schedule, borrowing, debt, check-in, night status, rewards. No I/O. |
 | `Sources/PoorRichardStore` | Saves the state and the notes to files. |
 | `Sources/PoorRichardSystem` | Power events, system clocks, and the messages between the app and the daemon. |
-| `Sources/PoorRichardDaemon` | The root daemon: trusted time, state, supervision of the app. |
+| `Sources/PoorRichardDaemon` | The root daemon: trusted time, state, supervision of the app, network limits. |
 | `Sources/PoorRichardApp` | The app: lock screen, menu bar item, settings, morning panel, wind-down effects. |
 | `Sources/PoorRichard`, `Sources/poorrichardd` | The start of each program. |
 | `App`, `scripts` | The app bundle, the launchd files, the installation, the signing, and the release check. |

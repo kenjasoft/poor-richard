@@ -7,6 +7,7 @@ import PoorRichardSystem
 ///
 /// Arguments: `--user 501` is the managed user. `--folder`, `--service`, `--agent`, and `--plist` have the values of a normal installation.
 /// `--check-uninstall` only tells if the rules allow an uninstall now: exit code 0 is yes, 1 is no.
+/// `--revert-network` removes all network restrictions. `uninstall.sh` uses it if the daemon crashed.
 @MainActor public enum DaemonMain {
     private static var keepAlive: [Any] = []
 
@@ -26,6 +27,11 @@ import PoorRichardSystem
         #endif
 
         if arguments.contains("--check-uninstall") { exit(mayUninstall(store, clockStore, reader) ? 0 : 1) }
+        let network = NetworkLimiter(tools: RootNetworkTools(folder: stateFolder), uptime: { MachClock.uptime })
+        if arguments.contains("--revert-network") {
+            network.revert()
+            exit(0)
+        }
         guard let user = value("--user").flatMap(uid_t.init) else {
             print("Usage: poorrichardd --user UID")
             exit(64)
@@ -36,6 +42,7 @@ import PoorRichardSystem
             reader: reader, store: store, clockStore: clockStore,
             supervisor: LaunchdSupervisor(user: user, label: value("--agent") ?? Installation.agent, plist: agentPlist),
             displays: DisplaySleeper(),
+            network: network,
             files: ProtectedFiles(small: [value("--plist") ?? Installation.daemonPlist, agentPlist],
                                   programs: [app.appending(path: "Contents/MacOS/PoorRichard").path, folder.appending(path: "poorrichardd").path]),
             uninstall: { runUninstaller(folder, failed: $0) })

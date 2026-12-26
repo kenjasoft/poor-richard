@@ -6,6 +6,22 @@ public struct UserData: Equatable, Sendable, Codable {
     public var noteBook = NoteBook()
     /// The night of the last morning panel that the user saw.
     public var lastMorningPanel: SleepDay?
+    /// The use of the apps with a session limit in the newest night.
+    public var appUse: AppUse?
+    /// Apps that the single-app mode hides now. After a crash, the next start shows them again.
+    public var hiddenApps: Set<String>?
+
+    public struct AppUse: Equatable, Sendable, Codable {
+        public var night: SleepDay
+        /// The key is the bundle identifier.
+        public var minutes: [String: Int]
+
+        public init(night: SleepDay, minutes: [String: Int]) {
+            self.night = night
+            self.minutes = minutes
+        }
+    }
+
     public init() {}
 }
 

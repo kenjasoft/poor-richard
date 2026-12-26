@@ -30,6 +30,7 @@ let daemonLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "daemon
     private let clockStore: any ClockRecordStore
     private let supervisor: any AppSupervising
     private let displays: any DisplaySleeping
+    private let network: any NetworkLimiting
     private let files: ProtectedFiles?
     /// Starts the script. It calls the closure if the script ends and the daemon still runs, so the uninstall failed.
     typealias Uninstaller = @MainActor (_ failed: @escaping @MainActor () -> Void) -> Void
@@ -56,13 +57,14 @@ let daemonLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "daemon
     private var isUninstalling = false
 
     init(reader: any ClockReader, store: any StateStore, clockStore: any ClockRecordStore, supervisor: any AppSupervising,
-         displays: any DisplaySleeping, files: ProtectedFiles? = nil, uptime: @escaping @MainActor () -> Double = { MachClock.uptime },
+         displays: any DisplaySleeping, network: any NetworkLimiting, files: ProtectedFiles? = nil, uptime: @escaping @MainActor () -> Double = { MachClock.uptime },
          uninstall: @escaping Uninstaller) {
         self.reader = reader
         self.store = store
         self.clockStore = clockStore
         self.supervisor = supervisor
         self.displays = displays
+        self.network = network
         self.files = files
         self.uptime = uptime
         self.uninstall = uninstall
@@ -121,6 +123,8 @@ let daemonLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "daemon
         followClock()
         if files?.check() == true { record(TamperEvent.Kind.filesDeleted) }
         supervise(current)
+        // The network belongs to the Mac, so another user must not have a slow one. After a crash, the first update removes old rules.
+        network.update(supervisor.isUserAtScreen ? engine?.networkPlan ?? NetworkPlan() : NetworkPlan())
         save()
     }
 
@@ -223,6 +227,7 @@ let daemonLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "daemon
 
     /// Call this before a normal end of the process, for example at a shutdown.
     public func stop() {
+        network.revert() // The next start applies the restrictions again.
         savedRecord = nil
         save()
         daemonLog.notice("daemon stopped")
@@ -251,6 +256,7 @@ let daemonLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "daemon
         save()
         if request.command == .uninstall, failure == nil, engine != nil {
             isUninstalling = true
+            network.revert()
             uninstall { [weak self] in
                 daemonLog.error("the uninstall failed; the protection continues")
                 self?.isUninstalling = false

@@ -75,6 +75,8 @@ public struct Phrases {
         case .tooFewCategories: "At least 3 categories must stay on."
         case .duplicateStep: "Two steps of the same type cannot start at the same time."
         case .invalidStep: "A wind-down step has a value that is not possible."
+        case .invalidSite: "A site in a list is not a valid address."
+        case .listTooLong: "A list can have \(RuleSettings.maximumListItems) items at most."
         }
     }
 
@@ -110,7 +112,18 @@ public struct Phrases {
         case .warmth: "Warm colors"
         case .vignette: "Dark edges"
         case .refreshRate: "Lower refresh rate"
+        case .networkSpeed: "Network speed"
+        case .networkDelay: "Network delay"
+        case .blockSites: "Block sites"
+        case .allowSites: "Only allowed sites"
+        case .disconnect: "No network"
+        case .blockApps: "Block apps"
+        case .launchDelay: "Launch delay"
+        case .sessionLimit: "App time limit"
+        case .quitApps: "Quit apps"
+        case .singleApp: "One app at a time"
         case .volume: "Volume limit"
+        case .scrollSpeed: "Slower scrolling"
         case .typedPrompt: "Typed prompt"
         case .pause: "Full-screen pause"
         case .saveWork: "Save-work prompt"
@@ -124,7 +137,18 @@ public struct Phrases {
         case .warmth: "thermometer.sun"
         case .vignette: "circle.dashed.inset.filled"
         case .refreshRate: "display"
+        case .networkSpeed: "tortoise"
+        case .networkDelay: "clock.arrow.2.circlepath"
+        case .blockSites: "hand.raised"
+        case .allowSites: "checklist"
+        case .disconnect: "wifi.slash"
+        case .blockApps: "nosign"
+        case .launchDelay: "hourglass"
+        case .sessionLimit: "timer"
+        case .quitApps: "xmark.app"
+        case .singleApp: "macwindow"
         case .volume: "speaker.wave.1"
+        case .scrollSpeed: "computermouse"
         case .typedPrompt: "keyboard"
         case .pause: "pause.circle"
         case .saveWork: "square.and.arrow.down"
@@ -133,7 +157,12 @@ public struct Phrases {
 
     func level(_ level: Int, of restriction: Restriction) -> String {
         switch restriction {
-        case .grayscale, .saveWork: "On"
+        case .grayscale, .saveWork, .blockSites, .allowSites, .disconnect, .blockApps, .quitApps, .singleApp: "On"
+        case .networkSpeed: "\(level) Mbps"
+        case .networkDelay: "+\(level) ms"
+        case .launchDelay: "\(level) sec"
+        case .sessionLimit: "\(level) min"
+        case .scrollSpeed: "\(level)%"
         case .brightness: "At most \(level)%"
         case .volume: level == 0 ? "Mute" : "At most \(level)%"
         case .warmth, .vignette: "\(level)%"
@@ -142,10 +171,102 @@ public struct Phrases {
         }
     }
 
+    func name(_ category: Restriction.Category) -> String {
+        switch category {
+        case .display: "Display"
+        case .network: "Network"
+        case .apps: "Apps"
+        case .soundAndInput: "Sound and input"
+        case .interruptions: "Interruptions"
+        }
+    }
+
+    func name(_ preset: WindDownPreset) -> String {
+        switch preset {
+        case .gentle: "Gentle"
+        case .standard: "Standard"
+        case .strict: "Strict"
+        }
+    }
+
+    func name(_ group: SiteGroup) -> String {
+        switch group {
+        case .video: "Video"
+        case .social: "Social"
+        case .news: "News"
+        case .shopping: "Shopping"
+        }
+    }
+
+    /// What the restriction does, for the settings.
+    func explanation(_ restriction: Restriction) -> String {
+        switch restriction {
+        case .grayscale: "The display shows no colors."
+        case .brightness: "The display is darker."
+        case .warmth: "The display shows less blue light."
+        case .vignette: "The edges of the display are dark."
+        case .refreshRate: "Movement on the display is less smooth."
+        case .networkSpeed: "Downloads and uploads are slower."
+        case .networkDelay: "Each page needs more time to start."
+        case .blockSites: "The sites in the list below do not open."
+        case .allowSites: "Only the sites in the list below open. Mail, messages, and other network services also stop."
+        case .disconnect: "The Mac has no network. This also stops calls, messages, and downloads."
+        case .blockApps: "The selected apps do not open. An app that is already open stays open."
+        case .launchDelay: "Each app opens after a wait. An app that is already open has no wait."
+        case .sessionLimit: "Each selected app quits after this time in front. It does not open again until wake time."
+        case .quitApps: "The selected apps quit 5 minutes after a warning. An app with unsaved work asks you first."
+        case .singleApp: "When you select an app, all other apps hide."
+        case .volume: "The sound is not louder than this limit."
+        case .scrollSpeed: "Scrolling is slower in all apps."
+        case .typedPrompt: "You type what you are doing before you continue."
+        case .pause: "The screen is covered for 30 seconds."
+        case .saveWork: "A message reminds you to save your work."
+        }
+    }
+
+    // MARK: Other apps
+
+    func title(_ notice: AppLimits.Notice) -> String {
+        switch notice {
+        case .blocked(let app): "\(app) is blocked"
+        case .timeUsed(let app): "No more time for \(app)"
+        case .closing(let apps, _): apps.count == 1 ? "\(apps[0]) quits soon" : "\(apps.count) apps quit soon"
+        }
+    }
+
+    func symbol(_ notice: AppLimits.Notice) -> String {
+        switch notice {
+        case .blocked: symbol(.blockApps)
+        case .timeUsed: symbol(.sessionLimit)
+        case .closing: symbol(.saveWork)
+        }
+    }
+
+    func detail(_ notice: AppLimits.Notice, now: Date, wakeTime: Date) -> String {
+        switch notice {
+        case .blocked, .timeUsed: "You can open it again at \(clock(wakeTime))."
+        case .closing(let apps, let end): (apps.count == 1 ? "" : apps.joined(separator: ", ") + ". ") + "Save your work in the next \(timer(from: now, to: end))."
+        }
+    }
+
+    // MARK: Times of the steps
+
     /// The time of day when a step starts on a night without debt. Example: "Starts at 20:30".
-    func start(_ step: WindDownStep, lockTime: ClockTime) -> String {
+    func start(_ step: WindDownStep, lockTime: ClockTime) -> String { "Starts at \(time(minutesBefore: step.minutesBefore, lockTime: lockTime))" }
+
+    func time(minutesBefore minutes: Int, lockTime: ClockTime) -> String {
         let day = SleepDay(year: 2026, month: 1, day: 1)
-        return "Starts at \(clock(day.date(at: lockTime, in: timeZone).addingTimeInterval(Double(-step.minutesBefore * 60))))"
+        return clock(day.date(at: lockTime, in: timeZone).addingTimeInterval(Double(-minutes * 60)))
+    }
+
+    /// The level in a bar of the timeline.
+    func shortLevel(_ level: Int, of restriction: Restriction) -> String {
+        switch restriction {
+        case .brightness, .volume: level == 0 ? "Mute" : "\(level)%"
+        case .refreshRate: level == Restriction.lowestRate ? "Lowest" : "\(level) Hz"
+        case .typedPrompt, .pause: "\(level) min"
+        default: self.level(level, of: restriction)
+        }
     }
 
     /// Example: "The Mac locks in 15 minutes."

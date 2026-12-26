@@ -18,6 +18,7 @@ import PoorRichardTestSupport
     private var restrictions: RestrictionController!
     private var sessionPanel: FloatingPanelController<SessionPanelView>!
     private var savePanel: FloatingPanelController<SaveWorkView>!
+    private var appPanel: FloatingPanelController<AppLimitView>!
     private var interruptions: InterruptionController!
     private var endSignal: (any DispatchSourceSignal)?
     private var mainWindow: NSWindow?
@@ -63,7 +64,7 @@ import PoorRichardTestSupport
             let time: any TimeSource = options.start.map { ScaledTime(start: $0, speed: options.speed) } ?? SystemTime()
             do {
                 start(try AppModel(time: time, store: FileStateStore(file: folder.appending(path: "state.json")), userStore: userStore,
-                                   displays: DisplaySleeper(), session: LoginSession()))
+                                   displays: DisplaySleeper(), session: LoginSession(), apps: WorkspaceApps()))
             } catch { failToStart("\(error)") }
             return
         }
@@ -83,7 +84,7 @@ import PoorRichardTestSupport
         client.onDamagedState = { [unowned self] in failToStart("damaged") }
         client.onState = { [unowned self] state in
             if let model { return model.adopt(state) }
-            start(AppModel(time: client.time, keeper: client, state: state, userStore: userStore, displays: DisplaySleeper(), session: LoginSession()))
+            start(AppModel(time: client.time, keeper: client, state: state, userStore: userStore, displays: DisplaySleeper(), session: LoginSession(), apps: WorkspaceApps()))
         }
         makeStatusItem()
         Task {
@@ -113,6 +114,8 @@ import PoorRichardTestSupport
         model.restrictions = restrictions
         sessionPanel = FloatingPanelController { model.activeSession != nil } content: { SessionPanelView(model: model) }
         savePanel = FloatingPanelController { model.showsSaveNotice } content: { SaveWorkView(model: model) }
+        appPanel = FloatingPanelController(position: .center) { model.appLimits.notice != nil || !model.appLimits.waits.isEmpty } content: { AppLimitView(model: model) }
+        model.appLimits.onChange = { [unowned self] in DispatchQueue.main.async { [self] in appPanel.update() } }
         interruptions = InterruptionController(model: model)
         model.closedInterruption = { [unowned self] in
             DispatchQueue.main.async { [self] in // The button that called this is still in the window.
@@ -152,6 +155,7 @@ import PoorRichardTestSupport
         updateMorningWindow()
         sessionPanel.update()
         savePanel.update()
+        appPanel.update()
         interruptions.update()
         if lock.isShowing {
             settingsWindow?.close()
@@ -209,7 +213,7 @@ import PoorRichardTestSupport
         guard !lock.isShowing else { return }
         if settingsWindow == nil {
             settingsWindow = window("Poor Richard Settings", SettingsView(model: model), [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView])
-            settingsWindow?.setContentSize(NSSize(width: 720, height: 640)) // All of "Schedule" is visible.
+            settingsWindow?.setContentSize(NSSize(width: 720, height: 780)) // The timeline and its inspector are visible.
             settingsWindow?.center()
         }
         NSApp.activate()
@@ -270,14 +274,16 @@ import PoorRichardTestSupport
         signal(SIGTERM, SIG_IGN) // The source below handles it.
         let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
         source.setEventHandler { [unowned self] in
-            MainActor.assumeIsolated { restrictions.update([:]) }
+            MainActor.assumeIsolated { revert() }
             exit(0)
         }
         source.resume()
         endSignal = source
     }
 
-    public func applicationWillTerminate(_ notification: Notification) { restrictions?.update([:]) }
+    public func applicationWillTerminate(_ notification: Notification) { revert() }
+
+    private func revert() { if let model { model.revert() } else { restrictions?.update([:]) } }
 
     private func failToStart(_ error: String) {
         appLog.fault("the state cannot be read: \(error, privacy: .public)")

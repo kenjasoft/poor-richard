@@ -36,6 +36,8 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     public private(set) var interruption: Interruption?
     /// The save-work prompt is open.
     public private(set) var showsSaveNotice = false
+    /// The restrictions for other apps.
+    public let appLimits: AppLimits
     /// The night that the morning panel shows. Nil if the panel is closed.
     public private(set) var morningPanel: NightRecord?
     /// The view that the main window shows, and the note that it scrolls to.
@@ -57,7 +59,7 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     @ObservationIgnored private var savedUserData: UserData
 
     public init(time: any TimeSource, keeper: any StateKeeper, state: AppState, userStore: any UserDataStore, displays: any DisplaySleeping,
-                session: any SessionReading, pause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) {
+                session: any SessionReading, apps: any AppControlling, pause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) {
         self.time = time
         self.keeper = keeper
         self.userStore = userStore
@@ -68,6 +70,7 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         let data = userStore.load()
         userData = data
         savedUserData = data
+        appLimits = AppLimits(apps: apps, use: data.appUse, hidden: data.hiddenApps ?? [])
         now = time.now
         // A wait continues after a restart of the app.
         switch state.pendingWait?.kind {
@@ -80,11 +83,11 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     /// Without the daemon. Tests and DEBUG builds use it.
     /// - Throws: `StateStoreError` if the state file is damaged. The app must not continue with an empty state.
     public convenience init(time: any TimeSource, store: any StateStore, userStore: any UserDataStore, displays: any DisplaySleeping,
-                            session: any SessionReading, pause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) throws {
+                            session: any SessionReading, apps: any AppControlling, pause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) throws {
         let keeper = try FileKeeper(store: store)
         var engine = RulesEngine(state: keeper.saved ?? AppState(installedAt: time.now, timeZone: time.timeZone), time: time)
         engine.recoverAfterInterruption()
-        self.init(time: time, keeper: keeper, state: engine.state, userStore: userStore, displays: displays, session: session, pause: pause)
+        self.init(time: time, keeper: keeper, state: engine.state, userStore: userStore, displays: displays, session: session, apps: apps, pause: pause)
     }
 
     public var phase: Phase { engine.phase }
@@ -116,9 +119,26 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
             lock?.hide()
         }
         // The brightness and the volume belong to the Mac, so they must not stay limited for another user.
-        restrictions?.update(session.isActive ? engine.activeSteps.mapValues(\.level) : [:])
+        let levels = session.isActive ? engine.activeSteps.mapValues(\.level) : [:]
+        restrictions?.update(levels)
+        appLimits.update(levels, selected: engine.state.settings.limitedApps, night: engine.state.currentDay, now: now, isPresent: canInterrupt && session.isUserPresent)
+        if engine.activeSteps[.sessionLimit] != nil { userData.appUse = appLimits.use }
+        keepHiddenApps()
         updateInterruption()
         showMorningPanelIfNeeded()
+    }
+
+    private func keepHiddenApps() {
+        let hidden = appLimits.hidden.isEmpty ? nil : appLimits.hidden
+        if userData.hiddenApps != hidden { userData.hiddenApps = hidden }
+    }
+
+    /// Call this before the end of the app.
+    func revert() {
+        restrictions?.update([:])
+        appLimits.showHidden()
+        keepHiddenApps()
+        saveUserData()
     }
 
     private var isEscapeOpen: Bool {
@@ -150,6 +170,14 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
 
     // MARK: Wind-down
 
+    /// The user works on the Mac in the evening.
+    private var canInterrupt: Bool {
+        switch phase {
+        case .windDown, .borrowing, .emergencySession: !isEscapeOpen
+        case .open, .locked: false
+        }
+    }
+
     private func updateInterruption() {
         let due = { [engine] in engine.lastDue($0) }
         switch interruption {
@@ -157,12 +185,7 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         case .prompt where due(.typedPrompt) == nil: interruption = nil
         default: break
         }
-        let canInterrupt = switch phase {
-        case .windDown: true
-        case .borrowing, .emergencySession: true
-        case .open, .locked: false
-        }
-        guard canInterrupt, !isEscapeOpen else {
+        guard canInterrupt else {
             interruption = nil
             showsSaveNotice = false
             for restriction in [Restriction.pause, .typedPrompt, .saveWork] { handled[restriction] = due(restriction) }
@@ -195,7 +218,9 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         closedInterruption()
     }
 
-    public func isAvailable(_ restriction: Restriction) -> Bool { restrictions?.isAvailable(restriction) ?? true }
+    public func isAvailable(_ restriction: Restriction) -> Bool {
+        restriction.category == .network ? isInstalled : restrictions?.isAvailable(restriction) ?? true // Only the root daemon can limit the network.
+    }
 
     // MARK: Check-in
 

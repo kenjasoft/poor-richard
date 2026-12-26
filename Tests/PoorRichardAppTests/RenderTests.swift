@@ -70,9 +70,22 @@ struct RenderTests {
         settings.windDownSteps = Restriction.allCases.map { WindDownStep($0, minutesBefore: 60) }.inOrder
         let bench = try Bench(settings: settings)
         let model = bench.model!
-        try await render("settings-wind-down", SettingsView(model: model, section: .windDown), width: 720, height: 860)
-        try await render("settings-wind-down-dark", SettingsView(model: model, section: .windDown, draft: { var new = $0; new.windDownSteps[1] = new.windDownSteps[0]; return new }),
-                         width: 720, height: 640, dark: true)
+        func editor(_ name: String, _ step: WindDownStep.Key?, height: CGFloat, dark: Bool = false, _ draft: @escaping (inout RuleSettings) -> Void) async throws {
+            try await render(name, SettingsView(model: model, section: .windDown, step: step, draft: { var new = $0; draft(&new); return new }), width: 720, height: height, dark: dark)
+        }
+        try await editor("editor-standard", .init(.networkSpeed, 45), height: 900) { WindDownPreset.standard.apply(to: &$0) }
+        try await editor("editor-strict", .init(.networkSpeed, 30), height: 900, dark: true) { WindDownPreset.strict.apply(to: &$0) }
+        try await editor("editor-lists", nil, height: 1250) {
+            $0.windDownSteps = [WindDownStep(.blockSites, minutesBefore: 60), WindDownStep(.allowSites, minutesBefore: 30), WindDownStep(.quitApps, minutesBefore: 20), WindDownStep(.sessionLimit, minutesBefore: 60)]
+            $0.blockedSites = ["example.com"]
+            $0.allowedSites = ["wikipedia.org"]
+            $0.limitedApps = ["com.apple.Chess", "com.apple.Music", "com.example.missing"]
+        }
+        try await editor("editor-all", .init(.scrollSpeed, 60), height: 1100) { _ in }
+        let evening = try Bench(settings: settings)
+        evening.go(1, 21)
+        evening.apps.use("com.apple.Chess")
+        try await render("launch-wait", AppLimitView(model: evening.model).padding(14), width: 288, height: 130)
         bench.go(1, 20, 30)
         try await render("pause", InterruptionView(model: model, isMain: true), width: 1000, height: 640, dark: true)
         try await render("save-work", SaveWorkView(model: model).padding(14), width: 260, height: 130)

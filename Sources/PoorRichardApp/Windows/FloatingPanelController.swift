@@ -1,13 +1,17 @@
 import AppKit
 import SwiftUI
 
-/// A small floating panel in the corner, for borrowed time and for the save-work prompt. It stays above all windows and never takes the keyboard.
+/// A small floating panel, for example for borrowed time and for the save-work prompt. It stays above all windows and never takes the keyboard.
 @MainActor final class FloatingPanelController<Content: View> {
+    enum Position { case corner, center }
+
+    private let position: Position
     private let isWanted: () -> Bool
     private let content: () -> Content
     private var panel: NSPanel?
 
-    init(when isWanted: @escaping () -> Bool, @ViewBuilder content: @escaping () -> Content) {
+    init(position: Position = .corner, when isWanted: @escaping () -> Bool, @ViewBuilder content: @escaping () -> Content) {
+        self.position = position
         self.isWanted = isWanted
         self.content = content
     }
@@ -16,7 +20,11 @@ import SwiftUI
         if !isWanted() {
             panel?.orderOut(nil)
             panel = nil
-        } else if panel == nil {
+        } else if let panel {
+            if let size = panel.contentView?.fittingSize, abs(size.height - panel.frame.height) > 1 { // The content changed.
+                panel.setFrame(NSRect(x: panel.frame.minX, y: panel.frame.maxY - size.height, width: size.width, height: size.height), display: true)
+            }
+        } else {
             show()
         }
     }
@@ -35,7 +43,10 @@ import SwiftUI
         panel.hidesOnDeactivate = false
         panel.isMovableByWindowBackground = true
         if let area = NSScreen.screens.first?.visibleFrame {
-            panel.setFrameTopLeftPoint(NSPoint(x: area.maxX - host.fittingSize.width - 16, y: area.maxY - 16))
+            let size = host.fittingSize
+            panel.setFrameTopLeftPoint(position == .corner
+                ? NSPoint(x: area.maxX - size.width - 16, y: area.maxY - 16)
+                : NSPoint(x: area.midX - size.width / 2, y: area.midY + area.height / 6 + size.height / 2)) // Above the center, like an alert.
         }
         panel.orderFrontRegardless()
         self.panel = panel

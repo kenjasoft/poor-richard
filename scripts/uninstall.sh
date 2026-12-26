@@ -33,6 +33,9 @@ main() {
   # If the daemon started this script, it must run until the last step.
   [ $approved = yes ] || launchctl bootout "system/$id.daemon" 2>/dev/null
 
+  # The daemon does this when it ends. It also helps if the daemon crashed.
+  "$folder/poorrichardd" --revert-network ${arguments[@]+"${arguments[@]}"} >/dev/null 2>&1
+
   if [ -n "$user" ] && [ "$user" != 0 ]; then
     [ "$data" = PoorRichard ] || revert=(--folder "/private/tmp/$data-$user") # The folder of the test copy.
     launchctl bootout "gui/$user/$id.agent" 2>/dev/null

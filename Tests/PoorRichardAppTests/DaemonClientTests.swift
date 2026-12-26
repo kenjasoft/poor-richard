@@ -58,7 +58,7 @@ import PoorRichardTestSupport
         var first: AppState?
         client.onState = { first = $0 }
         daemon.answer()
-        model = AppModel(time: client.time, keeper: client, state: first!, userStore: MemoryUserStore(), displays: FakeDisplays(), session: FakeSession(), pause: { _ in })
+        model = AppModel(time: client.time, keeper: client, state: first!, userStore: MemoryUserStore(), displays: FakeDisplays(), session: FakeSession(), apps: FakeApps(), pause: { _ in })
         model.lock = lock
         client.onState = { [model] in model.adopt($0) }
     }

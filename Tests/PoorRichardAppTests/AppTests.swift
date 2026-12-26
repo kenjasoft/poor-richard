@@ -46,11 +46,49 @@ final class MemoryUserStore: UserDataStore, @unchecked Sendable {
     func isAvailable(_ restriction: Restriction) -> Bool { true }
 }
 
+@MainActor final class FakeApps: AppControlling {
+    var onLaunch: (AppInfo) -> Void = { _ in }
+    var onActivate: (AppInfo) -> Void = { _ in }
+    var running: [AppInfo] = []
+    var front: AppInfo?
+    var log: [String] = []
+    /// Apps that show a save dialog and stay open.
+    var stubborn: Set<String> = []
+    private var lastPID: pid_t = 100
+
+    /// The user opens an app, or selects it if it is already open.
+    func use(_ id: String) {
+        if let app = running.first(where: { $0.id == id }) {
+            front = app
+            onActivate(app)
+        } else {
+            lastPID += 1
+            let app = AppInfo(id: id, name: id.capitalized, pid: lastPID)
+            running.append(app)
+            front = app
+            onLaunch(app)
+            if running.contains(app) { onActivate(app) }
+        }
+    }
+
+    private func remove(_ app: AppInfo) {
+        running.removeAll { $0 == app }
+        if front == app { front = nil }
+    }
+
+    func quit(_ app: AppInfo) { log.append("quit \(app.id)"); if !stubborn.contains(app.id) { remove(app) } }
+    func quitNewApp(_ app: AppInfo) { log.append("stop \(app.id)"); remove(app) }
+    func open(_ id: String) { log.append("open \(id)"); use(id) }
+    var hidden: Set<String> = []
+    func hide(_ app: AppInfo) -> Bool { log.append("hide \(app.id)"); return hidden.insert(app.id).inserted }
+    func unhide(_ app: AppInfo) { log.append("unhide \(app.id)"); hidden.remove(app.id) }
+}
+
 /// The app without windows. It starts on November 1, 2026, at noon.
 @MainActor final class Bench {
     let time = FakeTime(now: nov(1, 12), timeZone: tokyo)
     let store = MemoryStore(), userStore = MemoryUserStore()
-    let lock = FakeLock(), displays = FakeDisplays(), session = FakeSession(), restrictions = FakeRestrictions()
+    let lock = FakeLock(), displays = FakeDisplays(), session = FakeSession(), restrictions = FakeRestrictions(), apps = FakeApps()
     var model: AppModel!
 
     init(settings: RuleSettings = RuleSettings()) throws {
@@ -61,7 +99,7 @@ final class MemoryUserStore: UserDataStore, @unchecked Sendable {
     /// Simulates a crash and a new start: only the stores survive.
     func restart() throws {
         lock.isShowing = false
-        model = try AppModel(time: time, store: store, userStore: userStore, displays: displays, session: session, pause: { _ in })
+        model = try AppModel(time: time, store: store, userStore: userStore, displays: displays, session: session, apps: apps, pause: { _ in })
         model.lock = lock
         model.restrictions = restrictions
         model.update()
@@ -207,7 +245,7 @@ final class MemoryUserStore: UserDataStore, @unchecked Sendable {
         }
         #expect(throws: StateStoreError.damaged) {
             try AppModel(time: FakeTime(now: nov(1, 12), timeZone: tokyo), store: Damaged(), userStore: MemoryUserStore(),
-                         displays: FakeDisplays(), session: FakeSession())
+                         displays: FakeDisplays(), session: FakeSession(), apps: FakeApps())
         }
     }
 }

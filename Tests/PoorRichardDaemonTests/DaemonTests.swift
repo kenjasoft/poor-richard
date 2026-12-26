@@ -53,8 +53,15 @@ final class MemoryClockStore: ClockRecordStore, @unchecked Sendable {
     func sleepDisplays() { sleeps += 1 }
 }
 
+@MainActor final class FakeNetwork: NetworkLimiting {
+    var plan: NetworkPlan?
+    var reverts = 0
+    func update(_ plan: NetworkPlan) { self.plan = plan }
+    func revert() { plan = nil; reverts += 1 }
+}
+
 @MainActor final class Bench {
-    let mac = FakeMac(), store = MemoryStore(), clocks = MemoryClockStore(), supervisor = FakeSupervisor(), displays = FakeDisplays()
+    let mac = FakeMac(), store = MemoryStore(), clocks = MemoryClockStore(), supervisor = FakeSupervisor(), displays = FakeDisplays(), network = FakeNetwork()
     var core: DaemonCore!
     var uninstalls = 0
     var failUninstall: (@MainActor () -> Void)?
@@ -64,7 +71,7 @@ final class MemoryClockStore: ClockRecordStore, @unchecked Sendable {
     init() { start() }
 
     func start() {
-        core = DaemonCore(reader: mac, store: store, clockStore: clocks, supervisor: supervisor, displays: displays,
+        core = DaemonCore(reader: mac, store: store, clockStore: clocks, supervisor: supervisor, displays: displays, network: network,
                           uptime: { [mac] in mac.uptime }, uninstall: { [unowned self] failed in
             uninstalls += 1
             failUninstall = failed

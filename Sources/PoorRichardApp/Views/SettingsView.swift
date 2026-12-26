@@ -21,11 +21,13 @@ struct SettingsView: View {
     @State private var section: Section?
     @State private var draft: RuleSettings
     @State private var refused: [String] = []
+    @State private var step: WindDownStep.Key?
 
     /// - Parameter draft: changes the values that the window shows first. Only the render tests use it.
-    init(model: AppModel, section: Section = .schedule, draft: (RuleSettings) -> RuleSettings = { $0 }) {
+    init(model: AppModel, section: Section = .schedule, step: WindDownStep.Key? = nil, draft: (RuleSettings) -> RuleSettings = { $0 }) {
         self.model = model
         _section = State(initialValue: section)
+        _step = State(initialValue: step)
         _draft = State(initialValue: draft(model.engine.newestSettings))
     }
 
@@ -52,7 +54,7 @@ struct SettingsView: View {
                     case .schedule:
                         schedule
                         PlansSection(model: model)
-                    case .windDown: WindDownEditor(model: model, draft: $draft)
+                    case .windDown: WindDownEditor(model: model, draft: $draft, selection: $step)
                     case .borrowing: borrowSection
                     case .checkIn: ChecklistEditor(items: $draft.checklist)
                     case .protection: EmptyView()
@@ -282,7 +284,7 @@ private struct ProtectionSection: View {
                 }
             }
         } footer: {
-            Text("With this permission, system shortcuts such as Cmd-Shift-5 cannot interrupt the lock screen.")
+            Text("With this permission, system shortcuts such as Cmd-Shift-5 cannot interrupt the lock screen. The step \u{201C}Slower scrolling\u{201D} also needs it.")
         }
         .task {
             while !Task.isCancelled {

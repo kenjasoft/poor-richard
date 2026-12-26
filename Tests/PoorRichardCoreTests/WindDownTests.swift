@@ -39,7 +39,7 @@ import PoorRichardTestSupport
         night.go(1, 21, 30)
         night.time.now = try night.engine.requestBorrow()
         _ = try night.engine.startBorrow(reason: reason)
-        #expect(levels(night) == [.grayscale: 1, .brightness: 60, .pause: 5, .saveWork: 1])
+        #expect(levels(night) == [.grayscale: 1, .brightness: 60, .networkSpeed: 2, .blockSites: 1, .launchDelay: 30, .scrollSpeed: 50, .pause: 5, .saveWork: 1])
         night.go(1, 23)
         night.time.now = try night.engine.requestEmergency()
         _ = try night.engine.startEmergency(reason: reason)
@@ -115,7 +115,7 @@ import PoorRichardTestSupport
     @Test func eachRestrictionHasItsLevelsFromMildToStrict() {
         let pairs: [(Restriction, mild: Int, strict: Int)] = [
             (.brightness, 80, 40), (.warmth, 20, 80), (.vignette, 20, 80), (.refreshRate, 60, Restriction.lowestRate), (.volume, 50, 0),
-            (.typedPrompt, 30, 5), (.pause, 30, 5),
+            (.typedPrompt, 30, 5), (.pause, 30, 5), (.networkSpeed, 10, 1), (.networkDelay, 100, 500), (.launchDelay, 10, 60), (.sessionLimit, 60, 5), (.scrollSpeed, 80, 20),
         ]
         for (restriction, mild, strict) in pairs {
             #expect(restriction.isStricter(strict, than: mild))
@@ -157,7 +157,7 @@ import PoorRichardTestSupport
         let data = try JSONEncoder().encode(settings([]))
         #expect(try JSONDecoder().decode(RuleSettings.self, from: data) == settings([]))
         var old = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        old["windDownSteps"] = nil
+        for key in ["windDownSteps", "siteGroups", "blockedSites", "allowedSites", "limitedApps"] { old[key] = nil }
         #expect(try JSONDecoder().decode(RuleSettings.self, from: JSONSerialization.data(withJSONObject: old)) == RuleSettings())
         old["interestRate"] = nil
         #expect(throws: DecodingError.self) { try JSONDecoder().decode(RuleSettings.self, from: JSONSerialization.data(withJSONObject: old)) }

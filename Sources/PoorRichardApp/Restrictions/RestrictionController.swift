@@ -16,7 +16,8 @@ import PoorRichardCore
     func revert()
 }
 
-/// The effects that change the Mac. `InterruptionController` shows the pauses and the prompts.
+/// The effects that change the Mac. `InterruptionController` shows the pauses and the prompts, `AppLimits` controls other apps,
+/// and the daemon limits the network.
 @MainActor final class RestrictionController: RestrictionApplying {
     private let drivers: [Restriction: any RestrictionDriver]
 
@@ -30,6 +31,7 @@ import PoorRichardCore
             .vignette: Vignette(),
             .refreshRate: RefreshRateLimit(),
             .volume: VolumeLimit(backup: backup),
+            .scrollSpeed: ScrollLimit(),
         ]
     }
 
