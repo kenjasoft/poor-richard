@@ -91,9 +91,9 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     /// Without the daemon. Tests and DEBUG builds use it.
     /// - Throws: `StateStoreError` if the state file is damaged. The app must not continue with an empty state.
     public convenience init(time: any TimeSource, store: any StateStore, userStore: any UserDataStore, displays: any DisplaySleeping,
-                            session: any SessionReading, apps: any AppControlling, deck: CardDeck, pause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) throws {
+                            session: any SessionReading, apps: any AppControlling, deck: CardDeck, needsSetup: Bool = false, pause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) throws {
         let keeper = try FileKeeper(store: store)
-        var engine = RulesEngine(state: keeper.saved ?? AppState(installedAt: time.now, timeZone: time.timeZone), time: time)
+        var engine = RulesEngine(state: keeper.saved ?? AppState(installedAt: time.now, timeZone: time.timeZone, needsSetup: needsSetup), time: time)
         engine.recoverAfterInterruption()
         self.init(time: time, keeper: keeper, state: engine.state, userStore: userStore, displays: displays, session: session, apps: apps, deck: deck, pause: pause)
     }
@@ -389,6 +389,21 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
             .first(where: \.isWallpaper).map(deck.library.file(of:))
     }
 
+    // MARK: Setup guide
+
+    /// The user did not agree to the rules yet, so the app never locks the Mac.
+    public var needsSetup: Bool { engine.state.needsSetup == true }
+
+    /// The user agrees to the rules. Returns nil after a success.
+    public func finishSetup(with settings: RuleSettings) -> RuleError? {
+        let command = RuleCommand.finishSetup(settings)
+        do { try engine.perform(command) } catch { return error }
+        // In the evening, the first pause comes after one interval, and not at the moment of the agreement.
+        for restriction in [Restriction.pause, .typedPrompt] { handled[restriction] = engine.lastDue(restriction) }
+        finish(command)
+        return nil
+    }
+
     // MARK: Settings
 
     // `now` changes each second, so a view that reads these values opens and closes the settings at the correct time.
@@ -405,7 +420,9 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     // MARK: Uninstall
 
     /// The daemon is installed, so the app can remove itself.
-    public var isInstalled: Bool { !(keeper is FileKeeper) }
+    public var isInstalled: Bool { keeper.isAnswering != nil }
+    /// The daemon answers now. Nil without a daemon.
+    public var isProtected: Bool? { _ = now; return keeper.isAnswering }
     public var canUninstall: Bool { _ = now; return engine.canUninstall }
     public var hasUninstallRequest: Bool { engine.state.uninstallRequest != nil }
     public func requestUninstall() { perform(.requestUninstall) }

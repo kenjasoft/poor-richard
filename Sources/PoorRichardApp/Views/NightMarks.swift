@@ -10,10 +10,9 @@ struct MacMark: View {
         case .onTime: Image(systemName: "desktopcomputer").symbolVariant(.fill).foregroundStyle(.green)
         case .borrowed(let minutes):
             HStack(spacing: 2) {
-                Image(systemName: "desktopcomputer").symbolVariant(.fill)
+                Image(systemName: "desktopcomputer").symbolVariant(.fill).foregroundStyle(.orange)
                 Text("\(minutes)").font(.caption2.bold().monospacedDigit())
             }
-            .foregroundStyle(.orange)
         case .emergency: Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.red)
         }
     }

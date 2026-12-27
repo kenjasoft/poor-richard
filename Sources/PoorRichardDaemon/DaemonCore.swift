@@ -57,7 +57,7 @@ let daemonLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "daemon
     private var isUninstalling = false
 
     init(reader: any ClockReader, store: any StateStore, clockStore: any ClockRecordStore, supervisor: any AppSupervising,
-         displays: any DisplaySleeping, network: any NetworkLimiting, files: ProtectedFiles? = nil, uptime: @escaping @MainActor () -> Double = { MachClock.uptime },
+         displays: any DisplaySleeping, network: any NetworkLimiting, files: ProtectedFiles? = nil, needsSetup: Bool = true, uptime: @escaping @MainActor () -> Double = { MachClock.uptime },
          uninstall: @escaping Uninstaller) {
         self.reader = reader
         self.store = store
@@ -82,7 +82,9 @@ let daemonLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "daemon
         do {
             let loaded = try store.load()
             savedState = loaded
-            var engine = RulesEngine(state: loaded ?? AppState(installedAt: time.now, timeZone: time.timeZone), time: time)
+            // Without the clock record, this is a new installation. With it, the state file was deleted, and the rules must continue.
+            let new = AppState(installedAt: time.now, timeZone: time.timeZone, needsSetup: needsSetup && record == nil)
+            var engine = RulesEngine(state: loaded ?? new, time: time)
             if let record { Self.recordStops(in: &engine, since: record, reading, now: time.now) }
             if loaded == nil, record != nil {
                 daemonLog.error("the state file is missing")
@@ -130,6 +132,12 @@ let daemonLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "daemon
 
     private func followClock() {
         let reading = reader.read()
+        if engine?.state.needsSetup == true { // There is no lock to protect yet, so a corrected clock applies at once.
+            time.change { $0.adopt(reading) }
+            time.timeZone = reading.timeZone
+            engine?.advance()
+            return
+        }
         let oldHeld = time.clock.held
         if let change = time.change({ $0.follow(reading) }) {
             daemonLog.notice("manual clock change of \(change) seconds; it waits until the next wake time")

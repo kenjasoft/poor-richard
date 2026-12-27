@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.." || exit 1
 LOG=build/test-daemon.log
 ID=com.kenjasoft.poorrichard.test
 FOLDER="/Library/Application Support/PoorRichardTest"
+INSTALL="Poor Richard.app/Contents/Resources/Install/install.sh"; DEBUG_INSTALL="build/debug/$INSTALL"
 
 if [ "${1:-}" != --root ]; then
   [ "$(id -u)" != 0 ] || { echo "Run this script without sudo."; exit 1; }
@@ -49,9 +50,9 @@ copy() { # Installs a new test copy. $1 = start of the fake clock, $2 = speed, $
   rm -rf "/Library/Application Support/PoorRichardTest/state"
   # The name of the clock is different in Python, but the value is the same.
   values=$(py 'import time; print(time.clock_gettime(time.CLOCK_MONOTONIC_RAW), time.time())')
-  if [ $# = 0 ]; then scripts/install.sh "$U" --test > /dev/null
-  elif [ "${3:-}" = wall ]; then scripts/install.sh "$U" --test --start "$1" --speed "$2" --base "${values% *}" --wall "${values#* }" > /dev/null
-  else scripts/install.sh "$U" --test --start "$1" --speed "$2" --base "${values% *}" > /dev/null; fi
+  if [ $# = 0 ]; then "$DEBUG_INSTALL" "$U" --test --skip-setup > /dev/null
+  elif [ "${3:-}" = wall ]; then "$DEBUG_INSTALL" "$U" --test --skip-setup --start "$1" --speed "$2" --base "${values% *}" --wall "${values#* }" > /dev/null
+  else "$DEBUG_INSTALL" "$U" --test --skip-setup --start "$1" --speed "$2" --base "${values% *}" > /dev/null; fi
 }
 reboot_mac() { # Simulates a restart of the Mac: launchd stops and starts everything, and the DEBUG clock reports a new boot.
   local old; old=$(app)
@@ -83,7 +84,7 @@ fi
 say "== 1. release app: install and remove"
 KEEP_SIGNING=$(mktemp -d); HOME_FOLDER=$(eval echo "~$UNAME"); DATA="$HOME_FOLDER/Library/Application Support/PoorRichard"
 [ -d "$DATA" ] && ditto "$DATA" "$KEEP_SIGNING/data"
-say "$(scripts/install.sh "$U" 2>&1)"; sleep 4
+say "$("build/release/$INSTALL" "$U" 2>&1)"; sleep 4
 say "daemon: $([ -n "$(pid system/com.kenjasoft.poorrichard.daemon)" ] && echo PASS || echo FAIL), app: $([ -n "$(pid "gui/$U/com.kenjasoft.poorrichard.agent")" ] && echo PASS || echo FAIL)"
 say "connected: $(/usr/bin/log show --last 15s --style compact --predicate 'subsystem == "com.kenjasoft.poorrichard" AND eventMessage == "the app is connected"' 2>/dev/null | grep -c connected)"
 say "$(scripts/uninstall.sh 2>&1)"

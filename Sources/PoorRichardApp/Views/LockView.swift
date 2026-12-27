@@ -6,6 +6,7 @@ struct LockView: View {
     let isMain: Bool
     let wallpaper: NSImage?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
 
     private var panel: AppModel.LockPanel { isMain ? model.lockPanel : .none }
     /// The clock is small while a card is open, so both fit on a small display.
@@ -34,6 +35,9 @@ struct LockView: View {
         .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: panel)
     }
 
+    /// White text then has a contrast of 4.7 to 1 or more, also in front of a white wallpaper.
+    private static let shade = 0.55
+
     private var background: some View {
         GeometryReader { area in
             ZStack {
@@ -41,7 +45,7 @@ struct LockView: View {
                 if let wallpaper {
                     Image(nsImage: wallpaper).resizable().scaledToFill().frame(width: area.size.width, height: area.size.height).clipped()
                 }
-                Color.black.opacity(panel == .goodNight ? 0.75 : 0.35)
+                Color.black.opacity(panel == .goodNight || contrast == .increased ? 0.75 : Self.shade)
             }
         }
         .ignoresSafeArea()
@@ -58,7 +62,7 @@ struct LockView: View {
                 Text(model.text.lockSentence(stage: stage, night: night, now: model.now))
                     .font(.title2)
                     .padding(.top, 10)
-                if !isCompact { Text(model.text.cardLine(night, categories: model.engine.state.cards?.categories ?? [], now: model.now)).font(.title3).opacity(0.85) }
+                if !isCompact { Text(model.text.cardLine(night, categories: model.engine.state.cards?.categories ?? [], now: model.now)).font(.title3) }
             }
         }
         .foregroundStyle(.white)
@@ -82,7 +86,7 @@ struct LockView: View {
     private func textLink(_ title: String, _ cost: String, _ action: @escaping () -> Void) -> some View {
         VStack(spacing: 3) {
             Button(action: action) { Text(title).underline() }.buttonStyle(.plain)
-            Text(cost).font(.caption).opacity(0.75)
+            Text(cost).font(.caption)
         }
         .foregroundStyle(.white)
     }
@@ -134,6 +138,13 @@ struct NoteEditor: View {
                 .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 10))
                 .accessibilityLabel("Note for the morning")
                 .takesFocus($isFocused, if: takesFocus)
+                .onKeyPress(keys: [.tab]) { press in // A note needs no tabs, and the keyboard must have a way out of the field.
+                    let window = NSApp.keyWindow, field = window?.firstResponder
+                    if press.modifiers.contains(.shift) { window?.selectPreviousKeyView(nil) } else { window?.selectNextKeyView(nil) }
+                    // Without "Keyboard navigation" in System Settings, there is no other view. Return then goes to the main button.
+                    if window?.firstResponder === field { window?.makeFirstResponder(nil) }
+                    return .handled
+                }
             if text.count > MorningNote.maximumLength - 100 {
                 Text("\(MorningNote.maximumLength - text.count) characters left").font(.caption).foregroundStyle(.secondary)
             }

@@ -72,11 +72,13 @@ import PoorRichardCore
     private func select(_ selection: CategorySelection, from free: [Card], owned: Set<String>, texts: Set<WisdomText>, _ maker: CardMaker, canReplace: Bool) -> PreparedCards? {
         var used: [Card] = []
         func take(_ category: CardCategory) -> Card? { free.first { card in card.category == category && !used.contains { $0.id == card.id } } }
-        for category in selection.offered {
+        for (position, category) in selection.offered.enumerated() {
             if let card = take(category) { used.append(card); continue }
             guard canReplace else { return nil }
-            let isOffered = { (category: CardCategory) in selection.offered.contains(category) || used.contains { $0.category == category } }
-            let order = CardCategory.bundled.filter { !isOffered($0) } + CardCategory.bundled.filter(isOffered)
+            // First the same category, then the one with fewer cards on this morning.
+            let others = used.map(\.category) + selection.offered.dropFirst(position + 1)
+            func count(_ bundled: CardCategory) -> Int { bundled == category ? -1 : others.filter { $0 == bundled }.count }
+            let order = CardCategory.bundled.sorted { count($0) < count($1) }
             let avoided = owned.union(library.waiting.map(\.id)).union(used.map(\.id))
             guard let card = order.lazy.compactMap({ take($0) ?? maker.bundledCard($0, avoiding: avoided, texts: texts) }).first else { return nil }
             used.append(card)

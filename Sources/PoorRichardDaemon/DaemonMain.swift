@@ -21,8 +21,9 @@ import PoorRichardSystem
         let stateFolder = folder.appending(path: "state")
         let store = FileStateStore(file: stateFolder.appending(path: "state.json"))
         let clockStore = FileClockRecordStore(file: stateFolder.appending(path: "clock.json"))
-        var reader: any ClockReader = SystemClockReader()
+        var reader: any ClockReader = SystemClockReader(), needsSetup = true
         #if DEBUG
+        needsSetup = !arguments.contains("--skip-setup")
         if let fake = FakeClockReader(folder: folder, start: value("--start"), base: value("--base"), speed: value("--speed"), wall: value("--wall")) { reader = fake }
         #endif
 
@@ -45,6 +46,7 @@ import PoorRichardSystem
             network: network,
             files: ProtectedFiles(small: [value("--plist") ?? Installation.daemonPlist, agentPlist],
                                   programs: [app.appending(path: "Contents/MacOS/PoorRichard").path, folder.appending(path: "poorrichardd").path]),
+            needsSetup: needsSetup,
             uninstall: { runUninstaller(folder, failed: $0) })
         do {
             keepAlive.append(try DaemonServer(core: core, service: value("--service") ?? Installation.service, user: user, app: app))

@@ -1,6 +1,5 @@
 import Foundation
 import PoorRichardSystem
-import Security
 
 /// Receives the messages of the app.
 final class DaemonServer: NSObject, NSXPCListenerDelegate, DaemonXPC, @unchecked Sendable {
@@ -14,7 +13,7 @@ final class DaemonServer: NSObject, NSXPCListenerDelegate, DaemonXPC, @unchecked
         self.user = user
         listener = NSXPCListener(machServiceName: service)
         super.init()
-        let requirement = "cdhash H\"\(try Self.codeHash(of: app))\""
+        let requirement = try CodeHash.requirement(for: app)
         listener.setConnectionCodeSigningRequirement(requirement)
         listener.delegate = self
         listener.resume()
@@ -38,14 +37,5 @@ final class DaemonServer: NSObject, NSXPCListenerDelegate, DaemonXPC, @unchecked
         DispatchQueue.main.async {
             MainActor.assumeIsolated { reply((try? JSONEncoder().encode(self.core.handle(request))) ?? Data()) }
         }
-    }
-
-    private static func codeHash(of app: URL) throws -> String {
-        var code: SecStaticCode?, information: CFDictionary?
-        let status = SecStaticCodeCreateWithPath(app as CFURL, [], &code)
-        guard status == errSecSuccess, let code, SecCodeCopySigningInformation(code, [], &information) == errSecSuccess,
-              let hash = (information as? [String: Any])?[kSecCodeInfoUnique as String] as? Data
-        else { throw CocoaError(.executableNotLoadable) }
-        return hash.map { String(format: "%02x", $0) }.joined()
     }
 }

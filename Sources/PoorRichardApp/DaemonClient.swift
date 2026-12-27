@@ -77,12 +77,15 @@ final class DaemonTime: TimeSource {
     private var waiting: (id: Int, since: Double)?
     private var lastID = 0
     private var revision: Int?
+    private var lastAnswer: Double?
     private var isLockShowing = false
 
     init(connection: any DaemonConnecting, uptime: @escaping () -> Double = { MachClock.uptime }) {
         self.connection = connection
         self.uptime = uptime
     }
+
+    var isAnswering: Bool? { lastAnswer.map { uptime() - $0 < Self.answerLimit } ?? false }
 
     func keep(_ command: RuleCommand, _ state: AppState, isLockShowing: Bool) {
         self.isLockShowing = isLockShowing
@@ -118,6 +121,7 @@ final class DaemonTime: TimeSource {
         guard id == waiting?.id else { return }
         guard let reply else { return fail() } // The next second tries again.
         waiting = nil
+        lastAnswer = uptime()
         queue.removeFirst()
         time.set(reply.clock)
         if reply.isStateDamaged { return onDamagedState() }

@@ -6,6 +6,7 @@ struct MenuBarView: View {
     let model: AppModel
     let openMain: () -> Void
     let openSettings: () -> Void
+    var openGuide: () -> Void = {}
     @State private var showsNote = false
 
     var body: some View {
@@ -14,44 +15,55 @@ struct MenuBarView: View {
                 SessionPanelView(model: model)
                 Divider()
             }
-            VStack(spacing: 8) {
-                row("Lock time", "lock", model.engine.tonight.lockTime)
-                if model.engine.tonight.isShiftNight {
-                    Text("\(model.text.minutes(model.engine.tonight.shiftMinutes)) earlier, because of debt")
-                        .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .trailing)
-                }
-                row("Bedtime", "bed.double", model.engine.tonight.bedtime)
-                row("Wake time", "sun.max", model.engine.tonight.wakeTime)
-                HStack {
-                    Label("Debt", systemImage: "hourglass")
-                    Spacer()
-                    Text(model.text.minutes(model.engine.state.debt)).monospacedDigit().foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
+            if model.needsSetup {
+                Text("Poor Richard is not active yet.").font(.headline)
+                Text("The setup guide explains the rules. The Mac does not lock before you agree to them.")
+                    .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                wide("Open the setup guide", "list.bullet.rectangle", action: openGuide)
+            } else {
+                tonight
             }
-            .padding(12)
-            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
-
-            WeekMarks(model: model)
-
-            if model.phase == .windDown {
-                if showsNote {
-                    Text("Note for the morning").font(.headline)
-                    NoteEditor(model: model)
-                } else {
-                    wide("Note for the morning", "square.and.pencil") { showsNote = true }
-                }
-                wide("Going to bed early", "bed.double.fill") { model.goToBedEarly() }
-                    .help("Locks the Mac now and opens the check-in")
-            }
-            wide("Open Poor Richard", "calendar", action: openMain)
-            wide("Settings…", "gearshape", action: openSettings)
             #if DEBUG
             DebugControls(model: model)
             #endif
         }
         .padding(14)
         .frame(width: 280)
+    }
+
+    @ViewBuilder private var tonight: some View {
+        VStack(spacing: 8) {
+            row("Lock time", "lock", model.engine.tonight.lockTime)
+            if model.engine.tonight.isShiftNight {
+                Text("\(model.text.minutes(model.engine.tonight.shiftMinutes)) earlier, because of debt")
+                    .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            row("Bedtime", "bed.double", model.engine.tonight.bedtime)
+            row("Wake time", "sun.max", model.engine.tonight.wakeTime)
+            HStack {
+                Label("Debt", systemImage: "hourglass")
+                Spacer()
+                Text(model.text.minutes(model.engine.state.debt)).monospacedDigit().foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        }
+        .padding(12)
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
+
+        WeekMarks(model: model)
+
+        if model.phase == .windDown {
+            if showsNote {
+                Text("Note for the morning").font(.headline)
+                NoteEditor(model: model)
+            } else {
+                wide("Note for the morning", "square.and.pencil") { showsNote = true }
+            }
+            wide("Going to bed early", "bed.double.fill") { model.goToBedEarly() }
+                .help("Locks the Mac now and opens the check-in")
+        }
+        wide("Open Poor Richard", "calendar", action: openMain)
+        wide("Settings…", "gearshape", action: openSettings)
     }
 
     private func row(_ title: LocalizedStringKey, _ symbol: String, _ date: Date) -> some View {

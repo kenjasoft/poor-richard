@@ -68,10 +68,15 @@ final class MemoryClockStore: ClockRecordStore, @unchecked Sendable {
     var isAppRunning = true
     var showsLock = true
 
-    init() { start() }
+    private let needsSetup: Bool
+
+    init(needsSetup: Bool = false) {
+        self.needsSetup = needsSetup
+        start()
+    }
 
     func start() {
-        core = DaemonCore(reader: mac, store: store, clockStore: clocks, supervisor: supervisor, displays: displays, network: network,
+        core = DaemonCore(reader: mac, store: store, clockStore: clocks, supervisor: supervisor, displays: displays, network: network, needsSetup: needsSetup,
                           uptime: { [mac] in mac.uptime }, uninstall: { [unowned self] failed in
             uninstalls += 1
             failUninstall = failed

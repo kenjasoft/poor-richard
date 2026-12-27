@@ -3,6 +3,7 @@ import Foundation
 extension RulesEngine {
     /// Before the first lock time, all settings are open and each change applies immediately.
     public var isSetupPeriod: Bool {
+        if state.needsSetup == true { return true }
         guard state.currentDay == state.firstDay, state.openNight?.earlyLock == nil else { return false }
         return now < tonight.lockTime
     }
@@ -20,6 +21,24 @@ extension RulesEngine {
 
     /// The settings of the current night.
     public var tonightSettings: RuleSettings { settings(for: state.currentDay) }
+
+    /// The end of the setup guide. The first night is the next one whose lock time is in the future.
+    public mutating func finishSetup(with new: RuleSettings) throws(RuleError) {
+        advance()
+        guard state.needsSetup == true else { throw .notAvailableNow }
+        let problems = new.problems
+        guard problems.isEmpty else { throw .invalidSettings(problems) }
+        state.needsSetup = nil
+        state.settings = new
+        state.firstDay = AppState.firstNight(after: now, settings: new, timeZone: zone)
+        state.currentDay = state.firstDay
+        advance()
+    }
+
+    /// The first night after the setup guide, if it ends now with these settings.
+    public func firstNight(with settings: RuleSettings) -> NightSchedule {
+        NightSchedule(day: AppState.firstNight(after: now, settings: settings, timeZone: zone), settings: settings, debt: 0, timeZone: zone)
+    }
 
     /// Applies each stricter value tonight. All other values start on the night after tonight.
     public mutating func changeSettings(to new: RuleSettings) throws(RuleError) {

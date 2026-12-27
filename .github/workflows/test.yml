@@ -22,4 +22,4 @@ jobs:
           persist-credentials: false
       - run: swift --version
       - run: make test
-      - run: make release
+      - run: make zip

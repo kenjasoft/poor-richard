@@ -16,6 +16,8 @@ public struct AppState: Equatable, Sendable, Codable {
     public internal(set) var currentDay: SleepDay
     /// The first managed night. Before its lock time, all settings are open.
     public internal(set) var firstDay: SleepDay
+    /// The user did not agree to the rules in the setup guide yet, so no night starts. Nil after the guide.
+    public internal(set) var needsSetup: Bool?
     public internal(set) var plans: [PlannedLateNight] = []
     public internal(set) var pendingWait: PendingWait?
     public internal(set) var reward = RewardState()
@@ -27,8 +29,9 @@ public struct AppState: Equatable, Sendable, Codable {
     var powerLog: [PowerEvent] = []
     var tamperLog: [TamperEvent] = []
 
-    public init(settings: RuleSettings = RuleSettings(), installedAt now: Date, timeZone: TimeZone) {
+    public init(settings: RuleSettings = RuleSettings(), installedAt now: Date, timeZone: TimeZone, needsSetup: Bool = false) {
         self.settings = settings
+        self.needsSetup = needsSetup ? true : nil
         let first = Self.firstNight(after: now, settings: settings, timeZone: timeZone)
         firstDay = first
         currentDay = first

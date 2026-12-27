@@ -69,6 +69,7 @@ public struct RulesEngine {
     /// Opens, updates, and finishes nights until the state agrees with the clock.
     /// After a long pause, it finishes each night in order, so each night collects its part of the debt.
     public mutating func advance() {
+        guard state.needsSetup != true else { return waitForSetup() }
         while true {
             planCards()
             if state.openNight == nil {
@@ -86,6 +87,15 @@ public struct RulesEngine {
             guard let night = state.openNight, now >= night.schedule.wakeTime else { return }
             settle()
         }
+    }
+
+    /// Without an agreement, the first night moves forward each day.
+    private mutating func waitForSetup() {
+        let first = AppState.firstNight(after: now, settings: state.settings, timeZone: zone)
+        if state.firstDay != first { state.firstDay = first }
+        if state.currentDay != first { state.currentDay = first }
+        if state.powerLog.count > 1 { state.powerLog.removeFirst(state.powerLog.count - 1) } // The last event tells if the Mac is asleep.
+        if !state.tamperLog.isEmpty { state.tamperLog = [] }
     }
 
     /// Tonight: the frozen schedule after the wind-down starts, or a preview before it.

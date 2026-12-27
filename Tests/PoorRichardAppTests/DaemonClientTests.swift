@@ -67,6 +67,15 @@ import PoorRichardTestSupport
     func second() { uptime.value += 1; model.update(); daemon.answer() }
     func go(_ day: Int, _ hour: Int, _ minute: Int = 0) { daemon.time.now = nov(day, hour, minute); second(); second() }
 
+    @Test func theSettingsShowIfTheDaemonAnswers() {
+        second()
+        #expect(model.isInstalled && model.isProtected == true)
+        for _ in 0..<6 { uptime.value += 1; model.update(); daemon.breakConnection() }
+        #expect(model.isInstalled && model.isProtected == false)
+        second(); second()
+        #expect(model.isProtected == true)
+    }
+
     @Test func theAppFollowsTheTimeAndTheStateOfTheDaemon() {
         #expect(abs(model.time.now.timeIntervalSince(nov(1, 12))) < 1) // Not the clock of this Mac.
         go(1, 21, 31)

@@ -94,7 +94,7 @@ struct WindDownEditor: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(model.text.explanation(step.restriction))
                 if !model.isAvailable(step.restriction) {
-                    Label(Self.problem(step.restriction), systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    WarningLabel(Self.problem(step.restriction))
                 }
             }
         }
@@ -274,7 +274,7 @@ private struct SiteList: View {
             Button("Add", action: add).disabled(newSite.isEmpty || isFull)
         }
         .onChange(of: newSite) { isWrong = false }
-        if isWrong { Label("This is not a valid address.", systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+        if isWrong { WarningLabel("This is not a valid address.") }
     }
 
     private func add() {

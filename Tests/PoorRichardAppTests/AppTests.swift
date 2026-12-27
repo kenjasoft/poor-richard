@@ -107,8 +107,8 @@ extension FakeWeb: ContentLoading {
     static let content = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Content").standardizedFileURL
     var model: AppModel!
 
-    init(settings: RuleSettings = RuleSettings()) throws {
-        store.state = AppState(settings: settings, installedAt: time.now, timeZone: tokyo)
+    init(settings: RuleSettings = RuleSettings(), needsSetup: Bool = false) throws {
+        store.state = AppState(settings: settings, installedAt: time.now, timeZone: tokyo, needsSetup: needsSetup)
         try restart()
     }
 

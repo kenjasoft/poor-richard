@@ -58,7 +58,7 @@ json.dump({"version": 1, "currentDay": "2026-11-01", "firstDay": "2026-11-01", "
   "reward": {"morningsSinceBonus": 0, "optionLevel": 3}, "settings": settings}, open(sys.argv[1], "w"))
 P
   local base; base=$(/usr/bin/python3 -I -c 'import time; print(time.clock_gettime(time.CLOCK_MONOTONIC_RAW))')
-  scripts/install.sh "$U" --test --start "${START:-2026-11-01T20:30:00}" --speed "${SPEED:-1}" --base "$base" > /dev/null || say "FAIL  install"
+  "build/debug/Poor Richard.app/Contents/Resources/Install/install.sh" "$U" --test --start "${START:-2026-11-01T20:30:00}" --speed "${SPEED:-1}" --base "$base" > /dev/null || say "FAIL  install"
   sleep "${WAIT:-3}"
 }
 

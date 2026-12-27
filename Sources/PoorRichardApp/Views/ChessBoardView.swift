@@ -30,6 +30,8 @@ struct ChessBoardView: View {
             .frame(height: 22)
         }
         .onChange(of: game.isSolved) { isSolved = game.isSolved }
+        .onChange(of: game.message) { AccessibilityNotification.Announcement(game.message).post() }
+        .onChange(of: game.cursor) { if isFocused { AccessibilityNotification.Announcement(name(game.cursor)).post() } }
     }
 
     private var board: some View {
@@ -57,6 +59,10 @@ struct ChessBoardView: View {
         }
     }
 
+    private func name(_ square: ChessSquare) -> String {
+        square.description + (game.position[square].map { ", \($0.color == .white ? "white" : "black") \($0.kind.name)" } ?? "")
+    }
+
     private func square(_ square: ChessSquare) -> some View {
         let isDark = (square.file + square.rank) % 2 == 0, piece = game.position[square]
         return ZStack {
@@ -71,7 +77,7 @@ struct ChessBoardView: View {
         .contentShape(.rect)
         .onTapGesture { isFocused = true; game.click(square) }
         .accessibilityElement()
-        .accessibilityLabel(square.description + (piece.map { ", \($0.color == .white ? "white" : "black") \($0.kind.name)" } ?? ""))
+        .accessibilityLabel(name(square))
         .accessibilityAddTraits(game.selected == square ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { game.click(square) }
     }

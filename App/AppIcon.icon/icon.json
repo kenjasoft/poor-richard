@@ -1,0 +1,16 @@
+{
+  "fill" : { "linear-gradient" : [ "srgb:0.20000,0.25000,0.52000,1.00000", "srgb:0.05000,0.06000,0.17000,1.00000" ] },
+  "groups" : [
+    {
+      "layers" : [ { "image-name" : "glasses.svg", "name" : "glasses" } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.4 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    },
+    {
+      "layers" : [ { "image-name" : "craters.svg", "name" : "craters" }, { "image-name" : "moon.svg", "name" : "moon" } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    }
+  ],
+  "supported-platforms" : { "squares" : [ "macOS" ] }
+}

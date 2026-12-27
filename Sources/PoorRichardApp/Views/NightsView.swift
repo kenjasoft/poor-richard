@@ -39,6 +39,8 @@ struct NightsView: View {
                     }
                 }
             }
+            .accessibilityElement(children: .contain) // Without this, each day tells VoiceOver that it has the focus.
+            .accessibilityLabel("Nights of \(model.text.month(month))")
             .focusable()
             .focusEffectDisabled()
             .focused($isFocused)
@@ -84,7 +86,7 @@ struct NightsView: View {
             .help(night.flatMap { $0.isSettled ? model.text.result($0.status) : nil } ?? "")
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(model.text.accessibilityLabel(day, night: night, tonight: tonight))
-            .accessibilityAddTraits(.isButton)
+            .accessibilityAddTraits(isFocused && day == selected ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { show(day) }
     }
 
@@ -104,6 +106,8 @@ struct NightsView: View {
         }
         selected = selected.advanced(by: days)
         month = MonthGrid(containing: selected)
+        // The keyboard focus stays on the grid, so VoiceOver does not read the new day by itself.
+        AccessibilityNotification.Announcement(model.text.accessibilityLabel(selected, night: model.engine.state.night(selected), tonight: tonight)).post()
     }
 }
 
@@ -113,6 +117,7 @@ private struct DayCell: View {
     let night: NightRecord?
     let isTonight: Bool
     let isSelected: Bool
+    @Environment(\.colorSchemeContrast) private var contrast
 
     private var status: NightStatus? { night.flatMap { $0.isSettled ? $0.status : nil } }
     private var isClean: Bool { status?.overall == .clean }
@@ -121,7 +126,7 @@ private struct DayCell: View {
         VStack(spacing: 6) {
             Text("\(day.day)")
                 .font(.body.weight(isClean || isTonight ? .semibold : .regular))
-                .foregroundStyle(isClean ? AnyShapeStyle(.white) : AnyShapeStyle(night == nil && !isTonight ? .tertiary : .primary))
+                .foregroundStyle(isClean ? AnyShapeStyle(.white) : AnyShapeStyle(night == nil && !isTonight ? (contrast == .increased ? .secondary : .tertiary) : .primary))
                 .frame(width: 28, height: 28)
                 .background { if isClean { Circle().fill(.tint) } }
                 .overlay { if isTonight { Circle().stroke(.tint, lineWidth: 2) } }
@@ -131,6 +136,7 @@ private struct DayCell: View {
         .padding(.top, 8)
         .frame(maxWidth: .infinity, minHeight: 76, maxHeight: .infinity)
         .background(.quaternary.opacity(night == nil && !isTonight ? 0.15 : 0.4), in: .rect(cornerRadius: 10))
+        .overlay { if contrast == .increased { RoundedRectangle(cornerRadius: 10).stroke(.secondary, lineWidth: 1) } }
         .overlay { if isSelected { RoundedRectangle(cornerRadius: 10).stroke(.tint, lineWidth: 2) } }
         .overlay(alignment: .topTrailing) { corner.font(.caption).padding(6) }
     }

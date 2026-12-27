@@ -190,6 +190,16 @@ public struct Phrases {
         }
     }
 
+    /// The preset in one or two sentences, for the setup guide.
+    func summary(_ preset: WindDownPreset) -> String {
+        let hour = "It starts \(minutes(preset.windDownMinutes)) before lock time. "
+        return switch preset {
+        case .gentle: hour + "The display gets warmer and darker, and it loses its colors in the last 15 minutes."
+        case .standard: hour + "The display loses its colors, the network is slow, video sites do not open, and pauses interrupt you."
+        case .strict: hour + "The same steps as Standard, but earlier and stronger. It also blocks social media, news, and shopping."
+        }
+    }
+
     func name(_ group: SiteGroup) -> String {
         switch group {
         case .video: "Video"

@@ -12,6 +12,8 @@ struct DebugOptions {
     var service: String?
     /// The daemon runs as root.
     var isPrivileged = false
+    /// A new state starts without the setup guide.
+    var skipsSetup = false
 
     init(arguments: [String]) {
         func value(_ name: String) -> String? {
@@ -20,6 +22,7 @@ struct DebugOptions {
         }
         service = value("--service")
         isPrivileged = arguments.contains("--privileged")
+        skipsSetup = arguments.contains("--skip-setup")
         folder = value("--folder").map { URL(filePath: $0) }
         let format = DateFormatter()
         format.locale = Locale(identifier: "en_US_POSIX")

@@ -4,7 +4,7 @@
 set -euo pipefail
 BINARY=$1
 [ -f "$BINARY" ] || { echo "No binary at $BINARY"; exit 1; }
-NAMES='poorrichard-unlock|EscapeHatch|ScaledTime|FakeTime|DebugControls|DebugOptions|FakeClockReader|FakeWeb'
+NAMES='poorrichard-unlock|EscapeHatch|ScaledTime|FakeTime|DebugControls|DebugOptions|FakeClockReader|FakeWeb|--skip-setup|--installer'
 if { strings -a "$BINARY"; nm "$BINARY" 2>/dev/null; } | grep -E "$NAMES" > /dev/null; then
   echo "FAIL: the release binary contains DEBUG code."
   exit 1

@@ -5,7 +5,7 @@ import SwiftUI
 
 struct SettingsView: View {
     enum Section: String, CaseIterable, Identifiable {
-        case schedule = "Schedule", windDown = "Wind-Down", borrowing = "Borrowing", checkIn = "Check-In", rewards = "Rewards", protection = "Protection"
+        case schedule = "Schedule", windDown = "Wind-Down", borrowing = "Borrowing", checkIn = "Check-In", rewards = "Rewards", protection = "Protection", about = "About"
         var id: Self { self }
         var symbol: String {
             switch self {
@@ -15,6 +15,7 @@ struct SettingsView: View {
             case .checkIn: "bed.double"
             case .rewards: "rectangle.stack"
             case .protection: "lock.shield"
+            case .about: "info.circle"
             }
         }
     }
@@ -42,31 +43,34 @@ struct SettingsView: View {
                 .navigationSplitViewColumnWidth(190)
         } detail: {
             Form {
-                if let opening = model.settingsOpenAt {
+                if section == .about {
+                    AboutSection()
+                } else if let opening = model.settingsOpenAt {
                     Label("Settings open at \(model.text.clock(opening)).", systemImage: "lock").foregroundStyle(.secondary)
                 } else if model.engine.isSetupPeriod {
                     Label("You can change all settings until the first lock time. After that, they open only in the morning.", systemImage: "info.circle")
                         .foregroundStyle(.secondary)
                 }
-                if model.engine.state.pending != nil {
+                if model.engine.state.pending != nil, section != .about {
                     Label("Some changes start tomorrow night.", systemImage: "clock").foregroundStyle(.secondary)
                 }
                 Group {
                     switch section ?? .schedule {
                     case .schedule:
-                        schedule
+                        ScheduleSections(draft: $draft)
                         PlansSection(model: model)
                     case .windDown: WindDownEditor(model: model, draft: $draft, selection: $step)
                     case .borrowing: borrowSection
                     case .checkIn: ChecklistEditor(items: $draft.checklist)
                     case .rewards: RewardSettings(draft: $draft, text: model.text)
-                    case .protection: EmptyView()
+                    case .protection, .about: EmptyView()
                     }
                 }
                 .disabled(!isOpen)
                 if section == .rewards { WallpaperSection(model: model) } // It is not a rule, so it is always available.
                 if section == .protection {
-                    ProtectionSection() // A permission is not a rule, so it is always available.
+                    if let isRunning = model.isProtected { ServiceSection(isRunning: isRunning) }
+                    AccessibilitySection() // A permission is not a rule, so it is always available.
                     if model.isInstalled { UninstallSection(model: model) }
                 }
             }
@@ -86,7 +90,7 @@ struct SettingsView: View {
                 if problems.isEmpty {
                     Text(model.engine.isSetupPeriod ? "The changes start tonight." : "Stricter values start tonight. All other changes start tomorrow night.")
                 }
-                ForEach(problems, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+                ForEach(problems, id: \.self) { WarningLabel($0) }
             }
             .font(.callout)
             Spacer()
@@ -102,18 +106,6 @@ struct SettingsView: View {
         .background(.bar)
     }
 
-    @ViewBuilder private var schedule: some View {
-        SwiftUI.Section("Evening") {
-            TimePicker(title: "Lock time", time: $draft.lockTime)
-            TimePicker(title: "Bedtime", time: $draft.bedtime)
-        }
-        SwiftUI.Section("Morning") {
-            TimePicker(title: "Wake time", time: $draft.wakeTime)
-            TimePicker(title: "Morning window starts", time: $draft.morningWindowStart)
-            TimePicker(title: "Morning window ends", time: $draft.morningWindowEnd)
-        }
-    }
-
     private var borrowSection: some View {
         SwiftUI.Section {
             Stepper("Block length: \(draft.blockMinutes) minutes", value: $draft.blockMinutes, in: RuleSettings.blockRange, step: 5)
@@ -125,7 +117,23 @@ struct SettingsView: View {
     }
 }
 
-private struct RewardSettings: View {
+struct ScheduleSections: View {
+    @Binding var draft: RuleSettings
+
+    var body: some View {
+        SwiftUI.Section("Evening") {
+            TimePicker(title: "Lock time", time: $draft.lockTime)
+            TimePicker(title: "Bedtime", time: $draft.bedtime)
+        }
+        SwiftUI.Section {
+            TimePicker(title: "Wake time", time: $draft.wakeTime)
+            TimePicker(title: "Morning window starts", time: $draft.morningWindowStart)
+            TimePicker(title: "Morning window ends", time: $draft.morningWindowEnd)
+        } header: { Text("Morning") } footer: { Text("You can change the settings only in the morning window.") }
+    }
+}
+
+struct CategorySection: View {
     @Binding var draft: RuleSettings
     let text: Phrases
 
@@ -137,6 +145,15 @@ private struct RewardSettings: View {
         } header: { Text("Card categories") } footer: {
             Text("After a clean night, you select a card from up to 3 of these categories. At least \(RuleSettings.minimumCategories) must stay on.")
         }
+    }
+}
+
+private struct RewardSettings: View {
+    @Binding var draft: RuleSettings
+    let text: Phrases
+
+    var body: some View {
+        CategorySection(draft: $draft, text: text)
         SwiftUI.Section {
             ForEach(WisdomText.allCases, id: \.self) { book in
                 Toggle(isOn: $draft.wisdomTexts.contains(book)) {
@@ -233,7 +250,7 @@ struct PlanSheet: View {
                 DatePicker("Night", selection: $date, in: model.now..., displayedComponents: .date)
                 TimePicker(title: "Lock time", time: $lockTime)
                 TimePicker(title: "Bedtime", time: $bedtime)
-                ForEach(problems, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+                ForEach(problems, id: \.self) { WarningLabel($0) }
             }
             .formStyle(.grouped)
             HStack {
@@ -255,7 +272,7 @@ struct PlanSheet: View {
     }
 }
 
-private struct ChecklistEditor: View {
+struct ChecklistEditor: View {
     @Binding var items: [String]
     @State private var newItem = ""
 
@@ -316,14 +333,80 @@ private struct UninstallSection: View {
     }
 }
 
-private struct ProtectionSection: View {
+private struct ServiceSection: View {
+    let isRunning: Bool
+
+    var body: some View {
+        SwiftUI.Section {
+            LabeledContent("Protection service") {
+                if isRunning {
+                    StatusLabel(text: "Running")
+                } else {
+                    WarningLabel("No answer")
+                }
+            }
+        } footer: {
+            Text(isRunning ? "The service keeps the rules, your debt, and your nights. It starts the app again if the app stops."
+                : "The service starts again by itself. If this message stays, install Poor Richard again. Your nights and your debt stay.")
+        }
+    }
+}
+
+/// Green text is hard to read on a light background, so only the symbol has a color.
+private struct StatusLabel: View {
+    let text: LocalizedStringKey
+    var body: some View { Label { Text(text) } icon: { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) } }
+}
+
+private struct AboutSection: View {
+    private static let page = URL(string: "https://github.com/kenjasoft/poor-richard")!, site = URL(string: "https://kenjasoft.com")!
+
+    var body: some View {
+        SwiftUI.Section {
+            HStack(spacing: 16) {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Poor Richard").font(.title2.bold())
+                    Text("Version \(AppVersion.current)").foregroundStyle(.secondary).textSelection(.enabled)
+                }
+            }
+            .padding(.vertical, 4)
+        } footer: { Text("\u{201C}Rather go to bed supperless than rise in debt.\u{201D} \u{2014} Benjamin Franklin, as Poor Richard") }
+        SwiftUI.Section("Links") {
+            LabeledContent("Source code and help") { Link("github.com/kenjasoft/poor-richard", destination: Self.page) }
+            LabeledContent("Website") { Link("kenjasoft.com", destination: Self.site) }
+        }
+        SwiftUI.Section {
+            license("Program", "MIT License", "LICENSE")
+            license("Cards and chess pieces", "Sources and licenses", "CONTENT-LICENSES.md")
+        } header: { Text("Licenses") } footer: { Text("Each card also shows its own source and license.") }
+    }
+
+    private func license(_ title: LocalizedStringKey, _ name: LocalizedStringKey, _ file: String) -> some View {
+        LabeledContent(title) {
+            Button(name) {
+                guard let url = Bundle.main.resourceURL?.appending(path: file) else { return }
+                // A file without a known type has no app, so TextEdit opens both files.
+                NSWorkspace.shared.open([url], withApplicationAt: URL(filePath: "/System/Applications/TextEdit.app"), configuration: NSWorkspace.OpenConfiguration())
+            }
+            .buttonStyle(.link)
+        }
+    }
+}
+
+enum AppVersion {
+    static var current: String { of(.main) }
+    static func of(_ bundle: Bundle) -> String { bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?" }
+}
+
+struct AccessibilitySection: View {
     @State private var isTrusted = AXIsProcessTrusted()
 
     var body: some View {
         SwiftUI.Section {
             LabeledContent("Accessibility permission") {
                 if isTrusted {
-                    Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    StatusLabel(text: "Allowed")
                 } else {
                     Button("Allow…") {
                         // The value of kAXTrustedCheckOptionPrompt. Swift 6 does not accept the global C variable.

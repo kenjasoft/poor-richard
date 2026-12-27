@@ -13,11 +13,11 @@ struct RenderTests {
     let folder = URL(filePath: ProcessInfo.processInfo.environment["RENDER_FOLDER"] ?? "/tmp")
 
     /// The window is real, but behind the desktop picture. So macOS also draws glass and sidebars, and the user sees nothing.
-    func render(_ name: String, _ view: some View, width: CGFloat, height: CGFloat, dark: Bool = false) async throws {
+    func render(_ name: String, _ view: some View, width: CGFloat, height: CGFloat, dark: Bool = false, highContrast: Bool = false) async throws {
         let window = NSWindow(contentRect: NSRect(x: 40, y: 40, width: width, height: height), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
-        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        window.contentView = NSHostingView(rootView: view.frame(width: width, height: height))
+        window.appearance = NSAppearance(named: highContrast ? (dark ? .accessibilityHighContrastDarkAqua : .accessibilityHighContrastAqua) : dark ? .darkAqua : .aqua)
+        window.contentView = NSHostingView(rootView: view.frame(width: width, height: height).environment(\._colorSchemeContrast, highContrast ? .increased : .standard))
         window.level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopWindow)) - 1)
         window.ignoresMouseEvents = true
         window.orderFrontRegardless()
@@ -63,6 +63,27 @@ struct RenderTests {
         try await render("morning-note", MorningPanelView(model: model, night: night, openNights: {}), width: 460, height: 340)
         model.note = ""
         try await render("morning-ledger", MorningPanelView(model: try Bench().model, night: night, openNights: {}), width: 460, height: 340)
+    }
+
+    @Test func setupAndProtection() async throws {
+        _ = NSApplication.shared
+        NSApp.applicationIconImage = NSImage(contentsOf: Bench.content.deletingLastPathComponent().appending(path: "build/debug/Poor Richard.app/Contents/Resources/AppIcon.icns"))
+        let bench = try Bench(needsSetup: true)
+        let model = bench.model!
+        for page in SetupGuideView.Page.allCases {
+            try await render("guide-\(page.rawValue + 1)", SetupGuideView(model: model, page: page) {}, width: 600, height: 650, dark: page == .windDown)
+        }
+        var wrong = RuleSettings()
+        wrong.bedtime = ClockTime(21, 0)
+        try await render("guide-problem", SetupGuideView(model: model, page: .times, draft: wrong) {}, width: 600, height: 650)
+        try await render("menu-setup", MenuBarView(model: model, openMain: {}, openSettings: {}), width: 280, height: 260)
+        for section in [SettingsView.Section.about, .protection, .checkIn] {
+            try await render("settings-\(section)", SettingsView(model: model, section: section), width: 700, height: 560)
+        }
+        let installer = Installer(source: URL(filePath: "/nowhere"), folder: URL(filePath: "/nowhere"))
+        for (name, old, stage) in [("new", nil, .ready), ("update", "0.3.0", .ready), ("working", nil, .working), ("done", nil, .done), ("failed", nil, .failed("launchd did not start the daemon."))] as [(String, String?, InstallerView.Stage)] {
+            try await render("installer-\(name)", InstallerView(installer: installer, old: old, stage: stage), width: 440, height: 380)
+        }
     }
 
     @Test func windDown() async throws {
@@ -135,6 +156,11 @@ struct RenderTests {
         try await render("ledger", MorningPanelView(model: model, night: night, step: .ledger, openNights: {}), width: 460, height: 340)
         try await render("calendar", NightsView(model: model), width: 760, height: 640)
         try await render("calendar-dark", NightsView(model: model), width: 760, height: 640, dark: true)
+        for dark in [false, true] {
+            try await render("contrast-calendar\(dark ? "-dark" : "")", NightsView(model: model), width: 760, height: 640, dark: dark, highContrast: true)
+            try await render("contrast-settings\(dark ? "-dark" : "")", SettingsView(model: model, section: .windDown), width: 720, height: 800, dark: dark, highContrast: true)
+        }
+        try await render("contrast-lock", LockView(model: model, isMain: true, wallpaper: NSImage(size: NSSize(width: 64, height: 40), flipped: false) { NSColor.white.setFill(); $0.fill(); return true }), width: 1000, height: 640, dark: true, highContrast: true)
         try await render("details", DayDetails(model: model, day: SleepDay(year: 2026, month: 11, day: 3)), width: 300, height: 260)
         try await render("main", MainView(model: model), width: 940, height: 680)
         model.mainSection = .notes

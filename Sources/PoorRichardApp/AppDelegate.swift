@@ -24,6 +24,7 @@ import PoorRichardTestSupport
     private var endSignal: (any DispatchSourceSignal)?
     private var mainWindow: NSWindow?
     private var settingsWindow: NSWindow?
+    private var guideWindow: NSWindow?
     private var morningWindow: NSWindow?
     private var timer: Timer?
     private var instanceLock: Int32 = -1
@@ -35,6 +36,7 @@ import PoorRichardTestSupport
             CardWallpaper(folder: folder).update(nil)
             exit(0)
         }
+        if Installer.isWanted { return InstallerDelegate.main() }
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate
@@ -66,14 +68,14 @@ import PoorRichardTestSupport
             let time: any TimeSource = options.start.map { ScaledTime(start: $0, speed: options.speed) } ?? SystemTime()
             do {
                 start(try AppModel(time: time, store: FileStateStore(file: folder.appending(path: "state.json")), userStore: userStore,
-                                   displays: DisplaySleeper(), session: LoginSession(), apps: WorkspaceApps(), deck: Self.deck()))
+                                   displays: DisplaySleeper(), session: LoginSession(), apps: WorkspaceApps(), deck: Self.deck(), needsSetup: !options.skipsSetup))
             } catch { failToStart("\(error)") }
             return
         }
         connect(XPCDaemonConnection(service: service, isPrivileged: options.isPrivileged), userStore)
         #else
         guard FileManager.default.fileExists(atPath: Installation.daemonPlist) else {
-            return stop("Poor Richard is not installed.", "Open the source folder in Terminal and run: make install")
+            return stop("Poor Richard is not installed.", "Download Poor Richard again and open it, or run make install in the source folder.")
         }
         connect(XPCDaemonConnection(service: Installation.service, isPrivileged: true), userStore)
         #endif
@@ -138,6 +140,7 @@ import PoorRichardTestSupport
 
         if statusItem == nil { makeStatusItem() }
         update()
+        if model.needsSetup { openGuide() }
         let timer = Timer(timeInterval: 1, target: self, selector: #selector(update), userInfo: nil, repeats: true)
         RunLoop.main.add(timer, forMode: .common) // Also during menus and drags.
         self.timer = timer
@@ -168,12 +171,13 @@ import PoorRichardTestSupport
         if lock.isShowing {
             settingsWindow?.close()
             mainWindow?.close()
+            guideWindow?.close()
         }
     }
 
     private func updateMenuBar() {
         let tonight = model.engine.tonight
-        let title = if let session = model.activeSession {
+        let title = if model.needsSetup { "" } else if let session = model.activeSession {
             (session.endsAtBedtime ? " Bed in " : " Lock in ") + model.text.countdown(from: model.now, to: session.end)
         } else if model.now < tonight.lockTime {
             " Lock in " + model.text.countdown(from: model.now, to: tonight.lockTime)
@@ -193,6 +197,9 @@ import PoorRichardTestSupport
         }, openSettings: { [unowned self] in
             popover.performClose(nil)
             openSettings()
+        }, openGuide: { [unowned self] in
+            popover.performClose(nil)
+            openGuide()
         })
         let host = NSHostingController(rootView: view) // A new view, so the note starts closed.
         host.sizingOptions = .preferredContentSize // The popover follows the size of the view.
@@ -228,6 +235,25 @@ import PoorRichardTestSupport
         settingsWindow?.makeKeyAndOrderFront(nil)
     }
 
+    /// The window keeps its page and its values if the user closes it and opens it again.
+    private func openGuide() {
+        if guideWindow == nil {
+            let view = SetupGuideView(model: model) { [unowned self] in
+                guideWindow?.close()
+                guideWindow = nil
+                update()
+            }
+            let window = window("Welcome", view, [.titled, .closable, .fullSizeContentView])
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.isMovableByWindowBackground = true
+            guideWindow = window
+        }
+        NSApp.setActivationPolicy(.regular) // With a Dock icon, the user can find the window again.
+        NSApp.activate()
+        guideWindow?.makeKeyAndOrderFront(nil)
+    }
+
     private func updateMorningWindow() {
         if let night = model.morningPanel, morningWindow == nil {
             let window = window("Good Morning", MorningPanelView(model: model, night: night) { [unowned self] in openNights() }, [.titled, .closable, .fullSizeContentView])
@@ -257,10 +283,8 @@ import PoorRichardTestSupport
 
     public func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow else { return }
-        if window === mainWindow {
-            mainWindow = nil
-            if !lock.isShowing { NSApp.setActivationPolicy(.accessory) }
-        }
+        if window === mainWindow || window === guideWindow, !lock.isShowing { NSApp.setActivationPolicy(.accessory) }
+        if window === mainWindow { mainWindow = nil }
         if window === settingsWindow { settingsWindow = nil } // A new window starts with the saved settings.
         if window === morningWindow {
             morningWindow = nil
@@ -301,7 +325,7 @@ import PoorRichardTestSupport
     private func showNoAnswer() {
         let alert = NSAlert()
         alert.messageText = "Poor Richard waits for its protection service."
-        alert.informativeText = "If this message stays, open the source folder in Terminal and run: make install"
+        alert.informativeText = "If this message stays, install Poor Richard again. Your nights and your debt stay."
         NSApp.activate()
         alert.runModal()
     }

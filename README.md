@@ -5,12 +5,10 @@ A native macOS app that helps you stop using the Mac in the evening and get into
 > "Early to bed and early to rise makes a man healthy, wealthy, and wise."
 > — Benjamin Franklin, as Poor Richard
 
-**Status: in development.** All main functions work. The setup guide and the ready-made download are not ready.
-
-## How it will work
+## How it works
 
 - **Wind-down.** Before lock time, the Mac becomes less pleasant in steps, for example grayscale and a slow network.
-- **Lock time.** The Mac locks. You can borrow time until bedtime. Each borrowed minute costs 3 minutes of earlier lock time on later nights.
+- **Lock time.** The Mac locks. Your apps stay open behind the lock screen. You can borrow time until bedtime. Each borrowed minute costs 3 minutes of earlier lock time on later nights.
 - **Check-in.** Before bedtime, you go back to the Mac and confirm "I'm going to bed now".
 - **Morning reward.** After a clean night, you select a short card about art, history, chess, wisdom, space, or science.
 - **Nights calendar.** A calendar shows the result of each night.
@@ -19,19 +17,49 @@ You can change the settings only in the morning. The tired night self cannot cha
 
 ## Install
 
-You need macOS 26 or later and Xcode 26 or later.
+You need macOS 26 or later and an administrator password. Select one of the two ways.
+
+### Download
+
+1. Download `Poor-Richard-….zip` from the [releases](https://github.com/kenjasoft/poor-richard/releases) and open it.
+2. Open "Poor Richard". macOS refuses this the first time, because the app has no Apple Developer signature. Click "Done", and not "Move to Trash".
+3. Open System Settings › Privacy & Security and scroll down. Click "Open Anyway" next to "Poor Richard", and confirm.
+4. In the window of the app, click "Install" and enter your administrator password.
+
+To check the download first, compare the output of `shasum -a 256 Poor-Richard-*.zip` with the `.sha256` file of the release.
+
+### Build it yourself
+
+You also need Xcode 26 or later. This way has no step in System Settings.
 
 ```sh
+git clone https://github.com/kenjasoft/poor-richard.git
+cd poor-richard
 make install
 ```
 
-The command builds the app on your Mac and asks for your administrator password. Then do these steps:
+### After the installation
 
-1. Look for the moon in the menu bar.
-2. Open Settings and select your times. **After the first lock time, the settings open only in the morning.**
-3. In Settings › Protection, allow the Accessibility permission. Without it, shortcuts such as Cmd-Shift-5 can interrupt the lock screen.
+The setup guide opens. It explains the rules, and you select your times. **The Mac does not lock before you agree to the rules in this guide.**
 
-To update the app, run `make install` again. Your nights and your debt stay.
+- The guide asks for the Accessibility permission. Without it, shortcuts such as Cmd-Shift-5 can interrupt the lock screen.
+- You can change all settings until the first lock time. After that, they open only in the morning.
+- Let the Mac sleep at night. Do not shut it down. You need it for the check-in.
+
+To update the app, install the new version in the same way. Your nights, your debt, and your settings stay.
+After an update with a download, allow the Accessibility permission again in Settings › Protection.
+
+## The rules in short
+
+| Rule | Standard value |
+|---|---|
+| Borrow time | Between lock time and bedtime, 15 minutes at a time, after a short wait and a typed reason |
+| Cost | 3 minutes of debt for each minute, for at least 5 minutes |
+| Debt | Moves the lock time earlier, at most 60 minutes each night. On these nights, you cannot borrow. Bedtime and wake time do not change. |
+| Emergency unlock | One time each night, 15 minutes, after a wait of 10 minutes. It costs 180 minutes of debt. |
+| Late or missing check-in | No debt. The night is not clean, so you get no card. |
+| Planned late nights | 2 each month, at least 24 hours before, without debt |
+| Settings | Stricter values start tonight. Other changes start tomorrow night. |
 
 ## Wind-down
 
@@ -92,17 +120,30 @@ If some sites stay blocked, delete the lines that end with `# Poor Richard` from
 - It ignores a manual clock change until the next wake time. During the night, it also ignores a manual time zone change.
 - It records tamper events, for example a changed clock or deleted files. The night then counts as missed. There is no extra debt.
 - It records sleep, wake, shutdown, and start. A night without you at the Mac is an "away" night.
-
 - It applies the network steps of the wind-down with the packet filter of macOS (`pf`) and with marked lines in `/etc/hosts`.
 
 The daemon sends nothing about you. For the step "Only allowed sites", it looks up the addresses of your allowed sites. For "Block sites", it looks up the DNS servers of Firefox.
 
 ## Honest limits
 
-Poor Richard makes a bypass more work than going to bed. It cannot stop a determined user with administrator rights.
-These ways around it stay open: macOS Recovery, another device, a second account, and a false check-in.
-A VPN, a proxy, or a custom secure DNS server in Firefox can go around the block list.
-The check-in is an honor system. The app has no accounts and no telemetry.
+Poor Richard makes a bypass more work than going to bed. It is not a security product, and it cannot stop a determined user. These ways around it stay open:
+
+- **Administrator rights.** A user with the administrator password can stop the daemon or delete its files, for example over a remote login. The app records a stop as a tamper event.
+- **macOS Recovery and Safe Mode.** There, a user can delete the files of the app.
+- **Another account on the same Mac.** The app manages only the account that installed it.
+- **Another device.** The app does not know your phone or a second Mac.
+- **A shutdown before lock time.** The night is then an "away" night. You get no card, but you also do not use the Mac.
+- **A false check-in.** The check-in is an honor system. The app has no sensors.
+- **The network.** A VPN, a proxy, or a custom secure DNS server in Firefox can go around the block list.
+
+More limits:
+
+- The app uses some functions of macOS that Apple does not document, for example for grayscale. A new version of macOS can stop one of them. The other steps then continue.
+- After a flight to the east across the date line, the repeated evening has no lock.
+
+## Privacy
+
+The app has no accounts and no telemetry. All data stays on your Mac.
 For the cards, the app downloads texts and pictures from Wikipedia, Wikimedia Commons, The Metropolitan Museum of Art, and NASA. These sites see your IP address and the name of the app.
 
 ## Development
@@ -111,6 +152,7 @@ For the cards, the app downloads texts and pictures from Wikipedia, Wikimedia Co
 make test
 make app       # The DEBUG app in build/debug, with an escape hatch and a fake clock
 make release   # The release app in build/release, with a check that it contains no DEBUG code
+make zip       # The download for a release: Apple silicon and Intel, with an ad-hoc signature
 swift run BuildContent science   # Makes one card list again: artworks, space, science, chess, or wisdom
 LIVE_CARDS=3 swift test --filter LiveContentTests   # Downloads real cards and checks them
 ```
@@ -120,10 +162,10 @@ LIVE_CARDS=3 swift test --filter LiveContentTests   # Downloads real cards and c
 To try a night with the fake clock:
 
 ```sh
-"build/debug/Poor Richard.app/Contents/MacOS/PoorRichard" --folder /tmp/poor-richard --start 2026-11-01T21:29:00
+"build/debug/Poor Richard.app/Contents/MacOS/PoorRichard" --folder /tmp/poor-richard --start 2026-11-01T21:29:00 --skip-setup
 ```
 
-The lock screen appears after one minute. **To close it in a DEBUG build, press Esc five times.**
+Without `--skip-setup`, the setup guide opens. The lock screen appears after one minute. **To close it in a DEBUG build, press Esc five times.**
 This makes the file `/tmp/poorrichard-unlock`. The lock stays off until you remove this file.
 
 `scripts/test-daemon.sh` tests the parts of the daemon that need root. It needs a person and about 7 minutes.
@@ -138,11 +180,11 @@ This makes the file `/tmp/poorrichard-unlock`. The lock stays off until you remo
 | `Sources/PoorRichardContent` | The cards: downloads, license filter, chess rules, collection. |
 | `Sources/PoorRichardApp` | The app: lock screen, menu bar item, settings, morning panel, collection, wind-down effects. |
 | `Sources/PoorRichard`, `Sources/poorrichardd` | The start of each program. |
-| `App`, `scripts` | The app bundle, the launchd files, the installation, the signing, and the release check. |
+| `App`, `scripts` | The app bundle, the icon, the launchd files, the installation, the signing, and the release check. |
 | `Content`, `tools` | The card lists, and the tool that makes them. |
 | `Sources/PoorRichardTestSupport` | A fake clock and a fake network for tests and DEBUG builds. |
 | `prototypes` | Feasibility tests. Not part of the app. |
 
 ## License
 
-The code has the [MIT license](LICENSE). The license does not cover the content of the reward cards. Each card shows its own source and license. See [CONTENT-LICENSES.md](CONTENT-LICENSES.md).
+The code and the icon have the [MIT license](LICENSE). The license does not cover the content of the reward cards. Each card shows its own source and license. See [CONTENT-LICENSES.md](CONTENT-LICENSES.md).
