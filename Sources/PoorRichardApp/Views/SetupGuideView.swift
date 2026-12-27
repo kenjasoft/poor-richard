@@ -105,10 +105,10 @@ struct SetupGuideView: View {
     private func form(@ViewBuilder _ content: () -> some View) -> some View {
         VStack(spacing: 0) {
             switch page {
-            case .times: header("Your times", "clock", "The Mac locks at lock time. You check in before bedtime.")
-            case .checklist: header("Your checklist", "checklist", "What do you do before you go to bed? This list is optional.")
-            case .cards: header("Your morning cards", "rectangle.stack", "Select the subjects that you like.")
-            default: header("One permission", "accessibility", "It makes the lock screen complete. You can also allow it later in the settings.")
+            case .times: header("Your times", "clock", "The Mac locks at lock time. You go to bed by bedtime. The Mac opens again at wake time.")
+            case .checklist: header("Your checklist", "checklist", "What do you want to do before you go to bed, for example brush your teeth? The app shows this list on the lock screen. You can leave it empty.")
+            case .cards: header("Your morning reward", "rectangle.stack", "After a successful night, you choose a topic and get one card about it. A card is a short text, often with a picture, or a chess puzzle.")
+            default: header("One permission", "accessibility", "Without it, some keyboard shortcuts still work while the Mac is locked. You can also allow it later in the settings.")
             }
             Form {
                 content()
@@ -140,30 +140,31 @@ struct SetupGuideView: View {
             VStack(spacing: 10) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 84, height: 84).accessibilityHidden(true)
                 Text("Welcome to Poor Richard").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                Text("\u{201C}Early to bed and early to rise makes a man healthy, wealthy, and wise.\u{201D}").italic().foregroundStyle(.secondary)
+                Text("This app helps you stop using your Mac in the evening and go to bed on time.").foregroundStyle(.secondary)
             }
             .multilineTextAlignment(.center)
-            .padding(.top, 34)
-            .padding(.bottom, 16)
+            .padding(.top, 30)
+            .padding(.bottom, 20)
+            Text("What happens every evening and morning").font(.title3.bold()).accessibilityAddTraits(.isHeader).frame(width: 470, alignment: .leading)
             facts {
-                fact("sunset", "The evening gets quiet", "Before lock time, the Mac becomes less pleasant in small steps.")
-                fact("lock", "The Mac locks", "Your apps stay open behind the lock screen. The Mac opens again at wake time.")
-                fact("bed.double", "You check in", "Before bedtime, go back to the Mac and confirm that you go to bed. The app trusts your answer.")
-                fact("rectangle.stack", "You get a card in the morning", "After a clean night, you select a short card, for example about art or chess. After missed nights, fewer cards show. Clean nights bring them back.")
+                fact("sunset", "Before lock time, the Mac gets harder to use", "For example, the screen loses its colors and the internet gets slow. This makes it easier to stop. You choose how strong this is.")
+                fact("lock", "At lock time, the Mac locks", "A lock screen covers everything until your wake time. Your apps and documents stay open behind it. You choose both times.")
+                fact("bed.double", "By bedtime, you go to bed", "You confirm this with a button on the lock screen, or you answer a question the next morning. The app cannot check it, so it trusts you.")
+                fact("rectangle.stack", "In the morning, you get something interesting to read", "This is your reward if you used no extra time and went to bed on time. You choose a topic, for example art, history, or chess.")
             }
         }
     }
 
     private var rules: some View {
         VStack(spacing: 0) {
-            header("The rules", "hourglass", "Read them now. In the evening, you cannot change them.")
+            header("The rules", "hourglass", "Read them now. You cannot change them in the evening.")
             facts {
-                fact("plus.circle", "You can borrow time", "Between lock time and bedtime, you can open the Mac for \(draft.blockMinutes) minutes at a time. Each minute costs \(draft.interestRate) minutes of debt.")
-                fact("arrow.left.circle", "You pay with earlier lock times", "Debt moves the lock time earlier on the next nights, up to \(draft.repaymentLimit) minutes each night. You cannot borrow on these nights. Nobody can delete debt.")
-                fact("exclamationmark.circle", "In an emergency", "After bedtime, or on a night with debt, you can open the Mac one time for \(EmergencyRules.sessionMinutes) minutes. You wait \(Int(EmergencyRules.waitSeconds) / 60) minutes, and it costs \(DebtRules.emergencyDebtMinutes) minutes of debt.")
-                fact("gearshape", "Settings open only in the morning", "To remove the app, you request it in one morning and complete it in a later morning.")
+                fact("plus.circle", "You can borrow extra time", "Between lock time and bedtime, you can unlock the Mac for \(draft.blockMinutes) minutes at a time. For each minute that you use, you owe \(draft.interestRate) minutes.")
+                fact("arrow.left.circle", "You pay back the minutes on the next nights", "The Mac locks up to \(draft.repaymentLimit) minutes earlier each night until you owe nothing. You cannot borrow on these nights, and you cannot cancel what you owe.")
+                fact("exclamationmark.circle", "There is an emergency unlock", "When you cannot borrow, you can unlock the Mac one time each night for \(EmergencyRules.sessionMinutes) minutes. You must wait \(Int(EmergencyRules.waitSeconds) / 60) minutes first, and you then owe \(DebtRules.emergencyDebtMinutes) minutes.")
+                fact("gearshape", "You can change the settings only in the morning", "To remove the app, you make a request one morning and uninstall it on a later morning.")
             }
-            Text("Example: you borrow 20 minutes. You owe \(20 * draft.interestRate) minutes. The next night, the Mac locks at \(exampleTime) and not at \(text.time(minutesBefore: 0, lockTime: draft.lockTime)).")
+            Text("Example: you borrow 20 minutes. You then owe \(20 * draft.interestRate) minutes. The next night, the Mac locks at \(exampleTime) and not at \(text.time(minutesBefore: 0, lockTime: draft.lockTime)).")
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(12)
                 .frame(width: 470, alignment: .leading)
@@ -178,7 +179,7 @@ struct SetupGuideView: View {
 
     private var windDown: some View {
         VStack(spacing: 0) {
-            header("Your wind-down", "sunset", "How does the Mac tell you that the evening ends? You can change each step later.")
+            header("Before lock time", "sunset", "The Mac gets harder to use in steps, so it is easier to stop. This is called the wind-down. How strong do you want it? You can change each step later.")
             VStack(spacing: 10) {
                 ForEach(WindDownPreset.allCases, id: \.self) { preset in
                     PresetRow(name: text.name(preset), detail: text.summary(preset), isSelected: WindDownPreset(draft) == preset) { preset.apply(to: &draft) }
@@ -194,9 +195,9 @@ struct SetupGuideView: View {
         return VStack(spacing: 0) {
             header("Ready", "moon.stars", "The first lock is on \(text.date(night.lockTime)) at \(text.clock(night.lockTime)).")
             facts {
-                fact("laptopcomputer", "Let the Mac sleep at night", "Do not shut it down. You need it for the check-in.")
+                fact("laptopcomputer", "You can close the Mac early", "If the Mac is off or asleep at lock time, the app asks you in the morning if you went to bed on time.")
                 fact("moon.fill", "Look for the moon in the menu bar", "It shows the time until the lock.")
-                fact("gearshape", "You can still change everything", "The settings are open until the first lock time. After that, they open each morning from \(text.time(minutesBefore: 0, lockTime: draft.morningWindowStart)) to \(text.time(minutesBefore: 0, lockTime: draft.morningWindowEnd)).")
+                fact("gearshape", "You can still change everything", "You can change the settings until the first lock time. After that, you can change them each morning from \(text.time(minutesBefore: 0, lockTime: draft.morningWindowStart)) to \(text.time(minutesBefore: 0, lockTime: draft.morningWindowEnd)).")
             }
         }
     }

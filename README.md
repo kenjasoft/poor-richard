@@ -7,13 +7,15 @@ A native macOS app that helps you stop using the Mac in the evening and get into
 
 ## How it works
 
-- **Wind-down.** Before lock time, the Mac becomes less pleasant in steps, for example grayscale and a slow network.
-- **Lock time.** The Mac locks. Your apps stay open behind the lock screen. You can borrow time until bedtime. Each borrowed minute costs 3 minutes of earlier lock time on later nights.
-- **Check-in.** Before bedtime, you go back to the Mac and confirm "I'm going to bed now".
-- **Morning reward.** After a clean night, you select a short card about art, history, chess, wisdom, space, or science.
-- **Nights calendar.** A calendar shows the result of each night.
+- **Before lock time,** the Mac gets harder to use in steps, so it is easier to stop. For example, the screen loses its colors and the internet gets slow. This is the wind-down.
+- **At lock time,** the Mac locks until your wake time. Your apps stay open behind the lock screen. You can borrow extra time until bedtime. For each minute that you use, the Mac locks 3 minutes earlier on later nights.
+- **By bedtime,** you go to bed. You confirm this with a button on the lock screen, or you answer "Were you in bed by 22:30?" the next morning. The app cannot check your answer, so it trusts you.
+- **In the morning,** you get a reward if the night was successful. You choose a topic: art, history, chess, wisdom, space, or science. The app then shows a card: a short text, often with a picture, or a chess puzzle.
+- **A calendar** shows the result of each night.
 
-You can change the settings only in the morning. The tired night self cannot change the rules.
+A night is **successful** if you use no extra time and go to bed by bedtime.
+
+You can change the settings only in the morning. So you cannot make the rules weaker when you are tired.
 
 ## Install
 
@@ -44,9 +46,9 @@ The setup guide opens. It explains the rules, and you select your times. **The M
 
 - The guide asks for the Accessibility permission. Without it, shortcuts such as Cmd-Shift-5 can interrupt the lock screen.
 - You can change all settings until the first lock time. After that, they open only in the morning.
-- Let the Mac sleep at night. Do not shut it down. You need it for the check-in.
+- You can close the Mac early. If it is off or asleep at lock time, the app asks you in the morning if you went to bed on time.
 
-To update the app, install the new version in the same way. Your nights, your debt, and your settings stay.
+To update the app, install the new version in the same way. Your history and your settings stay.
 After an update with a download, allow the Accessibility permission again in Settings › Protection.
 
 ## The rules in short
@@ -54,11 +56,11 @@ After an update with a download, allow the Accessibility permission again in Set
 | Rule | Standard value |
 |---|---|
 | Borrow time | Between lock time and bedtime, 15 minutes at a time, after a short wait and a typed reason |
-| Cost | 3 minutes of debt for each minute, for at least 5 minutes |
-| Debt | Moves the lock time earlier, at most 60 minutes each night. On these nights, you cannot borrow. Bedtime and wake time do not change. |
-| Emergency unlock | One time each night, 15 minutes, after a wait of 10 minutes. It costs 180 minutes of debt. |
-| Late or missing check-in | No debt. The night is not clean, so you get no card. |
-| Planned late nights | 2 each month, at least 24 hours before, without debt |
+| Cost | You owe 3 minutes for each minute that you use. At least 5 minutes count. |
+| Minutes that you owe | The Mac locks earlier until you owe nothing, at most 60 minutes each night. On these nights, you cannot borrow. Bedtime and wake time do not change. |
+| Emergency unlock | One time each night, 15 minutes, after a wait of 10 minutes. You then owe 180 minutes. |
+| You go to bed late, or you do not confirm | You owe nothing. The night is not successful, so you get no card. |
+| Planned late nights | 2 each month, at least 24 hours before, and only when you owe nothing |
 | Settings | Stricter values start tonight. Other changes start tomorrow night. |
 
 ## Wind-down
@@ -70,9 +72,9 @@ You can also change the timeline. Drag a step to change its start time, or use t
 |---|---|
 | Display | Grayscale, brightness limit, warm colors, dark edges, lower refresh rate |
 | Network | Lower speed, delay, block sites, only allowed sites, no network |
-| Apps | Block apps, launch delay, app time limit, quit apps with a warning, one app at a time |
+| Apps | Block apps, wait to open apps, app time limit, quit apps with a warning, one app at a time |
 | Sound and input | Volume limit, slower scrolling |
-| Prompts | Typed prompt, full-screen pause, save-work prompt |
+| Interruptions | A question that you must answer, full-screen pause, reminder to save your work |
 
 - Slower scrolling needs the Accessibility permission.
 - The app steps never stop Finder, FaceTime, Phone, or the system apps of macOS.
@@ -85,13 +87,13 @@ All steps stay active until wake time. Then your own display colors, color filte
 
 ## Morning cards
 
-After a clean night, the morning panel shows up to 3 categories. Select one to see the card. It goes into your collection.
-After missed nights, fewer categories show. Clean nights bring them back. On some mornings you get a second card.
+After a successful night, the app shows up to 3 topics. Choose one to see the card. The card goes into your collection.
+After nights that are not successful, you get fewer topics. Successful nights bring them back. On some mornings you get a second card.
 
 - The app prepares the cards during the day. The morning needs no network. If a download fails, a chess or wisdom card replaces the card.
 - On a chess card, you find the move on the board. Click a piece and then its square, or use the arrow keys and Space.
-- If you select no card in the morning, open Collection later that day.
-- In Settings › Rewards, select the categories and the wisdom texts. You can also use the card picture as wallpaper for the day.
+- If you choose no card in the morning, open Collection later that day.
+- In Settings › Rewards, choose the topics and the wisdom texts. You can also use the card picture as wallpaper for the day.
 
 ## Uninstall
 
@@ -114,12 +116,12 @@ If some sites stay blocked, delete the lines that end with `# Poor Richard` from
 
 ## What the daemon does
 
-`poorrichardd` runs as root. It owns the schedule, the debt, and the night records, so your user account cannot edit them. The app asks the daemon for each change, and the daemon checks the rules again.
+`poorrichardd` runs as root. It owns the schedule, the minutes that you owe, and the history, so your user account cannot edit them. The app asks the daemon for each change, and the daemon checks the rules again.
 
 - It starts the app again if the app stops. If the lock screen cannot show, it turns the display off.
 - It ignores a manual clock change until the next wake time. During the night, it also ignores a manual time zone change.
-- It records tamper events, for example a changed clock or deleted files. The night then counts as missed. There is no extra debt.
-- It records sleep, wake, shutdown, and start. A night without you at the Mac is an "away" night.
+- It records tamper events, for example a changed clock or deleted files. The night is then not successful. You owe no extra minutes.
+- It records sleep, wake, shutdown, and start. A night without you at the Mac does not count, except if you say in the morning that you went to bed on time.
 - It applies the network steps of the wind-down with the packet filter of macOS (`pf`) and with marked lines in `/etc/hosts`.
 
 The daemon sends nothing about you. For the step "Only allowed sites", it looks up the addresses of your allowed sites. For "Block sites", it looks up the DNS servers of Firefox.
@@ -132,8 +134,8 @@ Poor Richard makes a bypass more work than going to bed. It is not a security pr
 - **macOS Recovery and Safe Mode.** There, a user can delete the files of the app.
 - **Another account on the same Mac.** The app manages only the account that installed it.
 - **Another device.** The app does not know your phone or a second Mac.
-- **A shutdown before lock time.** The night is then an "away" night. You get no card, but you also do not use the Mac.
-- **A false check-in.** The check-in is an honor system. The app has no sensors.
+- **A shutdown before lock time.** The Mac then does not lock, but you also do not use it.
+- **A false answer.** You can say that you went to bed on time when you did not. The app cannot check this.
 - **The network.** A VPN, a proxy, or a custom secure DNS server in Firefox can go around the block list.
 
 More limits:

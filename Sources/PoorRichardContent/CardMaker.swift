@@ -156,7 +156,7 @@ public struct CardMaker: Sendable {
 
     static func chess(_ puzzle: ContentIndex.Chess.Puzzle, _ theme: ContentIndex.Chess.Theme) -> Card {
         let page = URL(string: "https://lichess.org/training/\(puzzle.id)")
-        return Card(id: "chess/\(puzzle.id)", category: .chess, title: theme.title, subtitle: "Puzzle with rating \(puzzle.rating)", text: theme.story,
+        return Card(id: "chess/\(puzzle.id)", category: .chess, title: theme.title, subtitle: "Puzzle, difficulty rating \(puzzle.rating)", text: theme.story,
                     credits: [Credit("Puzzle \(puzzle.id): Lichess", license: .cc0, source: page), Credit("Text: Poor Richard", license: .cc0, source: nil)],
                     readMore: page, puzzle: ChessPuzzle(fen: puzzle.fen, solution: puzzle.solution))
     }

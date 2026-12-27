@@ -347,6 +347,10 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         morningPanel = night
     }
 
+    /// The last night, while the user can still answer "Were you in bed by bedtime?"
+    public var morningQuestion: NightRecord? { engine.morningQuestion }
+    public func answerMorningQuestion(_ wasInBed: Bool) { perform(.answerMorningQuestion(wasInBed)) }
+
     public func closeMorningPanel() {
         guard let night = morningPanel else { return }
         userData.lastMorningPanel = night.day

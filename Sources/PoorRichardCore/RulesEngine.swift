@@ -81,6 +81,7 @@ public struct RulesEngine {
                 var night = NightRecord(schedule: schedule)
                 night.isUnobserved = now >= schedule.wakeTime
                 state.nights.append(night)
+                state.rewardBeforeAnswer = nil // The question about the last night ends here.
             }
             collectEvents()
             finishExpiredSessions()
@@ -139,7 +140,7 @@ public struct RulesEngine {
         return state.settings
     }
 
-    /// Changes the open night. Call it only when a night is open.
+    /// Changes the newest night. Call it only when a night exists.
     mutating func updateNight<T>(_ change: (inout NightRecord) throws -> T) rethrows -> T {
         try change(&state.nights[state.nights.count - 1])
     }
@@ -172,11 +173,12 @@ public struct RulesEngine {
     private mutating func settle() {
         guard let night = state.openNight else { return }
         state.debt = max(0, state.debt - night.schedule.shiftMinutes)
-        let cards = state.cards?.prepared
+        let cards = state.cards?.prepared, isQuestion = night.needsMorningAnswer
+        state.rewardBeforeAnswer = isQuestion ? state.reward : nil // Without an answer, the night stays missed or away.
         let offer = state.reward.morning(after: night.status.overall, debt: state.debt, using: &random)
         updateNight {
             $0.reward = offer
-            $0.cards = offer == nil ? nil : cards
+            $0.cards = offer != nil || isQuestion && $0.canEarnCard ? cards : nil
             $0.isSettled = true
         }
         state.pendingWait = nil
@@ -306,6 +308,23 @@ public struct RulesEngine {
         let time = now
         updateNight { $0.checkIn = CheckIn(time: time, checkedItems: checkedItems) }
         state.pendingWait = nil
+    }
+
+    /// The last night, if the app must ask: "Were you in bed by bedtime?" The question ends at the next wind-down.
+    public var morningQuestion: NightRecord? { state.rewardBeforeAnswer == nil ? nil : state.nights.last }
+
+    /// "Yes" has the same effect as an on-time check-in. "No" has the same effect as a late one, but an away night stays away.
+    public mutating func answerMorningQuestion(_ wasInBed: Bool) throws(RuleError) {
+        advance()
+        guard let before = state.rewardBeforeAnswer else { throw .notAvailableNow }
+        state.rewardBeforeAnswer = nil
+        updateNight { $0.morningAnswer = wasInBed }
+        guard let night = state.nights.last, night.status.overall == .clean else { return updateNight { $0.cards = nil } }
+        state.reward = before
+        let offer = state.reward.morning(after: .clean, debt: state.debt, using: &random)
+        updateNight { $0.reward = offer }
+        state.cards = nil // The option level is different now, so the next morning needs a new selection.
+        planCards()
     }
 
     // MARK: Events

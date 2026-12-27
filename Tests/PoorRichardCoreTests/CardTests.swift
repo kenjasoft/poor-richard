@@ -100,25 +100,27 @@ extension Night {
         var night = Night()
         try night.prepare()
         night.missedNight()
-        #expect(night.record(1).cards == nil && night.record(1).cardChoices.isEmpty)
+        #expect(night.record(1).cardChoices.isEmpty) // The cards only wait for the answer in the morning.
         #expect(throws: RuleError.cardNotAvailable) { try night.engine.selectCard("wisdom/1") }
     }
 
     @Test func theLockScreenKnowsIfACardIsPossible() throws {
         var night = Night()
         night.go(1, 21, 30)
-        #expect(night.state.openNight!.canEarnCard(at: night.time.now))
+        #expect(night.state.openNight!.canEarnCard)
         night.go(1, 22, 31)
-        #expect(!night.state.openNight!.canEarnCard(at: night.time.now)) // Too late.
+        #expect(night.state.openNight!.canEarnCard) // The user can still answer in the morning.
+        try night.engine.checkIn()
+        #expect(!night.state.openNight!.canEarnCard) // Too late.
         night.goToMorning()
         night.go(2, 22, 0)
         try night.engine.checkIn()
         night.go(3, 2, 0)
-        #expect(night.state.openNight!.canEarnCard(at: night.time.now)) // On time.
+        #expect(night.state.openNight!.canEarnCard) // On time.
         night.goToMorning()
         night.go(3, 21, 30)
         try night.borrow(minutes: 1)
-        #expect(!night.state.openNight!.canEarnCard(at: night.time.now))
+        #expect(!night.state.openNight!.canEarnCard)
     }
 
     @Test func aChangeOfTheCategoriesStartsTheSelectionAgain() throws {

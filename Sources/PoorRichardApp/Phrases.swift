@@ -37,17 +37,24 @@ public struct Phrases {
         switch stage {
         case .early, .beforeBedtime: return "Bedtime is \(bedtime)."
         case .beforeBedtimeOnShiftNight:
-            return "Debt moved the lock time \(minutes(night.schedule.shiftMinutes)) earlier. Bedtime is \(bedtime)."
-        case .afterBedtime: return now > night.schedule.bedtime ? "Bedtime was \(bedtime). A check-in now is late." : "Bedtime is now."
-        case .checkedIn: return "Good night. Checked in at \(clock(night.checkIn?.time ?? now))."
+            return "The Mac locked \(minutes(night.schedule.shiftMinutes)) earlier, because you owed time. Bedtime is \(bedtime)."
+        case .afterBedtime: return now > night.schedule.bedtime ? "Bedtime was \(bedtime). If you go to bed now, it counts as late." : "Bedtime is now."
+        case .checkedIn: return "Good night. You confirmed at \(clock(night.checkIn?.time ?? now)) that you are going to bed."
         }
     }
 
     public func checkInResult(_ night: NightRecord) -> String {
         if night.status.isAway { return "The Mac was off or asleep." }
-        guard let checkIn = night.checkIn else { return "No check-in" }
+        guard let checkIn = night.checkIn else {
+            let bedtime = clock(night.schedule.bedtime)
+            return switch night.morningAnswer {
+            case true?: "In bed by \(bedtime) — confirmed in the morning"
+            case false?: "In bed after \(bedtime) — confirmed in the morning"
+            case nil: "You did not confirm that you went to bed"
+            }
+        }
         switch night.status.bed {
-        case .late(let late): return "Checked in \(clock(checkIn.time)) — \(minutes(late)) late"
+        case .late(let late?): return "Went to bed at \(clock(checkIn.time)) — \(minutes(late)) late"
         default: return "In bed by \(clock(checkIn.time)) — on time"
         }
     }
@@ -55,24 +62,24 @@ public struct Phrases {
     public func wakes(_ night: NightRecord) -> String? {
         let times = night.wakesAfterCheckIn.map(clock)
         guard !times.isEmpty else { return nil }
-        return "Mac woken at \(times.formatted(.list(type: .and).locale(locale)))"
+        return "The Mac was used again at \(times.formatted(.list(type: .and).locale(locale)))"
     }
 
     public func problem(_ problem: RuleSettings.Problem) -> String {
         switch problem {
-        case .windDownLength: "The wind-down must be 30 to 240 minutes."
+        case .windDownLength: "The wind-down before lock time must be 30 to 240 minutes."
         case .bedtimeNotAfterLockTime: "Bedtime must be 15 minutes to 3 hours after lock time."
         case .wakeTimeNotAfterBedtime: "Wake time must be after bedtime."
         case .wakeTimeAfterNoon: "Wake time must be before noon."
-        case .morningWindowBeforeWakeTime: "The morning window must start at wake time or later."
-        case .morningWindowEmptyOrAfterNoon: "The morning window must end after its start, and not after noon."
-        case .blockLength: "A block must be 5 to 30 minutes."
-        case .interestRate: "The interest rate must be 2 to 5."
-        case .repaymentLimit: "The repayment limit must be 30 to 120 minutes."
-        case .nightStartsBeforeNoon: "This lock time is too early. With a debt shift, the wind-down would start before noon."
+        case .morningWindowBeforeWakeTime: "The settings must open at wake time or later."
+        case .morningWindowEmptyOrAfterNoon: "The settings must close after they open, and not after noon."
+        case .blockLength: "You can borrow 5 to 30 minutes at a time."
+        case .interestRate: "Each borrowed minute must cost 2 to 5 minutes."
+        case .repaymentLimit: "The Mac must lock at most 30 to 120 minutes earlier each night."
+        case .nightStartsBeforeNoon: "This lock time is too early. If you owe time, the wind-down would start before noon."
         case .tooManyChecklistItems: "The checklist can have 8 items at most."
         case .emptyChecklistItem: "A checklist item cannot be empty."
-        case .tooFewCategories: "At least 3 categories must stay on."
+        case .tooFewCategories: "At least 3 topics must stay on."
         case .noWisdomText: "At least 1 wisdom text must stay on."
         case .duplicateStep: "Two steps of the same type cannot start at the same time."
         case .invalidStep: "A wind-down step has a value that is not possible."
@@ -97,8 +104,8 @@ public struct Phrases {
 
     public func summary(_ month: MonthSummary) -> String {
         let parts: [(Int, String)] = [
-            (month.clean, "clean"), (month.borrowed, "borrowed"), (month.emergency, "emergency"), (month.lateToBed, "late to bed"),
-            (month.noCheckIn, "no check-in"), (month.away, "away"),
+            (month.clean, "successful"), (month.borrowed, "with borrowed time"), (month.emergency, "with an emergency unlock"), (month.lateToBed, "late to bed"),
+            (month.noCheckIn, "not confirmed"), (month.away, "without the Mac"),
         ]
         let text = parts.filter { $0.0 > 0 }.map { "\($0.0) \($0.1)" }.joined(separator: " · ")
         return text.isEmpty ? "No finished nights" : text
@@ -113,21 +120,21 @@ public struct Phrases {
         case .warmth: "Warm colors"
         case .vignette: "Dark edges"
         case .refreshRate: "Lower refresh rate"
-        case .networkSpeed: "Network speed"
-        case .networkDelay: "Network delay"
+        case .networkSpeed: "Slow network"
+        case .networkDelay: "Slow page start"
         case .blockSites: "Block sites"
         case .allowSites: "Only allowed sites"
         case .disconnect: "No network"
         case .blockApps: "Block apps"
-        case .launchDelay: "Launch delay"
+        case .launchDelay: "Wait to open apps"
         case .sessionLimit: "App time limit"
         case .quitApps: "Quit apps"
         case .singleApp: "One app at a time"
         case .volume: "Volume limit"
         case .scrollSpeed: "Slower scrolling"
-        case .typedPrompt: "Typed prompt"
+        case .typedPrompt: "Typed question"
         case .pause: "Full-screen pause"
-        case .saveWork: "Save-work prompt"
+        case .saveWork: "Save reminder"
         }
     }
 
@@ -194,8 +201,8 @@ public struct Phrases {
     func summary(_ preset: WindDownPreset) -> String {
         let hour = "It starts \(minutes(preset.windDownMinutes)) before lock time. "
         return switch preset {
-        case .gentle: hour + "The display gets warmer and darker, and it loses its colors in the last 15 minutes."
-        case .standard: hour + "The display loses its colors, the network is slow, video sites do not open, and pauses interrupt you."
+        case .gentle: hour + "The screen gets warmer and darker, and it loses its colors in the last 15 minutes."
+        case .standard: hour + "The screen loses its colors, the internet gets slow, video sites do not open, and short pauses cover the screen."
         case .strict: hour + "The same steps as Standard, but earlier and stronger. It also blocks social media, news, and shopping."
         }
     }
@@ -218,18 +225,18 @@ public struct Phrases {
         case .vignette: "The edges of the display are dark."
         case .refreshRate: "Movement on the display is less smooth."
         case .networkSpeed: "Downloads and uploads are slower."
-        case .networkDelay: "Each page needs more time to start."
+        case .networkDelay: "Each web page needs more time before it starts to load."
         case .blockSites: "The sites in the list below do not open."
         case .allowSites: "Only the sites in the list below open. Mail, messages, and other network services also stop."
         case .disconnect: "The Mac has no network. This also stops calls, messages, and downloads."
         case .blockApps: "The selected apps do not open. An app that is already open stays open."
         case .launchDelay: "Each app opens after a wait. An app that is already open has no wait."
-        case .sessionLimit: "Each selected app quits after this time in front. It does not open again until wake time."
+        case .sessionLimit: "Each selected app quits after you use it for this time. It does not open again until wake time."
         case .quitApps: "The selected apps quit 5 minutes after a warning. An app with unsaved work asks you first."
         case .singleApp: "When you select an app, all other apps hide."
         case .volume: "The sound is not louder than this limit."
         case .scrollSpeed: "Scrolling is slower in all apps."
-        case .typedPrompt: "You type what you are doing before you continue."
+        case .typedPrompt: "A question covers the screen. You type what you are doing before you continue."
         case .pause: "The screen is covered for 30 seconds."
         case .saveWork: "A message reminds you to save your work."
         }
@@ -288,11 +295,11 @@ public struct Phrases {
 
     // MARK: Ledger
 
-    /// Example: "You borrowed 30 minutes. You owe 90. The Mac locks at 20:30 tonight."
+    /// Example: "You borrowed 30 minutes. You now owe 90 minutes. The Mac locks at 20:30 tonight."
     public func ledger(_ night: NightRecord, debt: Int, tonight: NightSchedule) -> String {
         let borrowed = night.borrowBlocks.reduce(0) { $0 + ($1.minutesCharged ?? 0) }
         var text = borrowed > 0 ? "You borrowed \(minutes(borrowed)). " : ""
-        if debt > 0 { text += borrowed > 0 ? "You owe \(debt). " : "You owe \(minutes(debt)). " }
+        if debt > 0 { text += borrowed > 0 ? "You now owe \(minutes(debt)). " : "You owe \(minutes(debt)). " }
         return text + "The Mac locks at \(clock(tonight.lockTime)) tonight."
     }
 
@@ -306,7 +313,7 @@ public struct Phrases {
     func events(_ night: NightRecord) -> [Line] {
         var lines = night.borrowBlocks.map { block in
             let used = block.minutesCharged.map { "Borrowed \(minutes($0))" } ?? "Borrowed time"
-            let full = block.endType == .abnormal ? " (full block, the app stopped)" : ""
+            let full = block.endType == .abnormal ? " (all of it counts, because the app was stopped)" : ""
             return Line(symbol: "desktopcomputer", text: "\(clock(block.start)) — \(used)\(full)", detail: block.reason)
         }
         if let unlock = night.emergency {
@@ -332,8 +339,8 @@ public struct Phrases {
 
     /// The result in words, for VoiceOver and tooltips.
     public func result(_ status: NightStatus) -> String {
-        if status.isAway { return "Away" }
-        var parts = status.overall == .clean ? ["Clean night"] : []
+        if status.isAway { return "The Mac was off or asleep" }
+        var parts = status.overall == .clean ? ["Successful night"] : []
         switch status.mac {
         case .onTime: break
         case .borrowed(let count): parts.append("Borrowed \(minutes(count))")
@@ -341,15 +348,15 @@ public struct Phrases {
         }
         switch status.bed {
         case .onTime: break
-        case .late(let late): parts.append("\(minutes(late)) late to bed")
-        case .none: parts.append("No check-in")
+        case .late(let late): parts.append(late.map { "\(minutes($0)) late to bed" } ?? "Late to bed")
+        case .none: parts.append("Bedtime not confirmed")
         }
-        if status.hasTamper { parts.append("Tamper event") }
+        if status.hasTamper { parts.append("The app, its files, or the clock was changed") }
         if status.isPlanned { parts.append("Planned late night") }
         return parts.joined(separator: ". ")
     }
 
-    /// Example: "November 3. Clean night. Locked at 21:30. In bed at 22:05."
+    /// Example: "November 3. Successful night. Locked at 21:30. In bed at 22:05."
     public func accessibilityLabel(_ day: SleepDay, night: NightRecord?, tonight: NightSchedule) -> String {
         if let night, night.isSettled {
             var text = "\(self.day(day)). \(result(night.status))."
@@ -396,12 +403,18 @@ public struct Phrases {
         }
     }
 
-    /// The line about tomorrow's card on the lock screen. Example: "Check in by 22:30 for a card tomorrow: Artworks · Chess · History".
+    /// The question for a night without a confirmation.
+    public func morningQuestion(_ night: NightRecord) -> String { "Were you in bed by \(clock(night.schedule.bedtime))?" }
+
+    /// The line about tomorrow's card on the lock screen. Example: "Go to bed by 22:30. Then you can choose a card tomorrow morning: Artworks · Chess".
     public func cardLine(_ night: NightRecord, categories: [CardCategory], now: Date) -> String {
-        guard night.canEarnCard(at: now) else { return "No card tomorrow." }
+        guard night.canEarnCard else { return "You get no card tomorrow morning." }
+        let bedtime = clock(night.schedule.bedtime)
+        if night.checkIn == nil, now > night.schedule.bedtime { return "If you were already in bed by \(bedtime), do not confirm now. The app asks you in the morning." }
         var seen = Set<CardCategory>()
         let names = categories.filter { seen.insert($0).inserted }.map(shortName).joined(separator: " · ")
-        return (night.checkIn == nil ? "Check in by \(clock(night.schedule.bedtime)) for a card tomorrow" : "Your card tomorrow") + (names.isEmpty ? "" : ": \(names)")
+        return (night.checkIn == nil ? "Go to bed by \(bedtime). Then you can" : "You can")
+            + " choose a card tomorrow morning" + (names.isEmpty ? "." : ": \(names)")
     }
 
     // MARK: Errors
@@ -410,7 +423,7 @@ public struct Phrases {
     public func problems(_ error: RuleError) -> [String] {
         switch error {
         case .invalidSettings(let list): list.map(problem)
-        case .settingsClosed: ["The settings are closed now."]
+        case .settingsClosed: ["You cannot change the settings now."]
         case .planNeedsZeroDebt: ["You can plan a late night only when you owe no minutes."]
         case .planNeedsMoreNotice: ["Plan a late night at least 24 hours before its lock time."]
         case .planLimitReached: ["You can plan 2 late nights in each month."]

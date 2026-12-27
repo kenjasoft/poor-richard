@@ -175,7 +175,7 @@ extension FakeWeb: ContentLoading {
         #expect(night.checkIn?.checkedItems == ["Teeth"])
         let text = Phrases(timeZone: tokyo, locale: Locale(identifier: "en_GB"))
         #expect(text.checkInResult(night) == "In bed by 22:04 — on time")
-        #expect(text.wakes(night) == "Mac woken at 23:40")
+        #expect(text.wakes(night) == "The Mac was used again at 23:40")
         bench.model.closeMorningPanel()
         #expect(bench.model.morningPanel == nil)
         bench.go(2, 7, 16)
@@ -191,11 +191,11 @@ extension FakeWeb: ContentLoading {
         bench.model.openCheckIn()
         bench.model.confirmCheckIn(checkedItems: [])
         bench.go(2, 8)
-        #expect(text.checkInResult(try #require(bench.model.morningPanel)) == "Checked in 23:10 — 40 minutes late")
+        #expect(text.checkInResult(try #require(bench.model.morningPanel)) == "Went to bed at 23:10 — 40 minutes late")
         bench.model.closeMorningPanel()
         bench.go(2, 22)
         bench.go(3, 8)
-        #expect(text.checkInResult(try #require(bench.model.morningPanel)) == "No check-in")
+        #expect(text.checkInResult(try #require(bench.model.morningPanel)) == "You did not confirm that you went to bed")
         #expect(bench.model.engine.state.debt == 0)
     }
 
@@ -434,7 +434,7 @@ let reason = "I must finish the tax form"
         checkIn(2, 22, 20)
         bench.go(3, 8)
         #expect(text.ledger(model.morningPanel!, debt: model.engine.state.debt, tonight: model.engine.tonight)
-            == "You borrowed 30 minutes. You owe 90. The Mac locks at 20:30 tonight.")
+            == "You borrowed 30 minutes. You now owe 90 minutes. The Mac locks at 20:30 tonight.")
         #expect(text.events(model.morningPanel!).map(\.text) == ["21:31 — Borrowed 15 minutes", "21:48 — Borrowed 15 minutes", "In bed by 22:20 — on time"])
         #expect(text.events(model.morningPanel!)[0].detail == reason)
         model.closeMorningPanel()
@@ -476,13 +476,13 @@ let reason = "I must finish the tax form"
         #expect(model.engine.tonight.lockTime == nov(7, 20, 30))
 
         #expect((1...6).map { status($0).map(text.result) } == [
-            "Clean night", "Borrowed 30 minutes", "No check-in", "40 minutes late to bed", "Away", "Emergency unlock. No check-in",
+            "Successful night", "Borrowed 30 minutes", "Bedtime not confirmed", "40 minutes late to bed", "The Mac was off or asleep", "Emergency unlock. Bedtime not confirmed",
         ])
         #expect((1...6).map { status($0).map(NightMark.init) } == [.clean, .missedByMac, .missedByBed, .missedByBed, .away, .missedByMac])
         let summary = MonthSummary(year: 2026, month: 11, nights: model.engine.state.nights)
-        #expect(text.summary(summary) == "1 clean · 1 borrowed · 1 emergency · 1 late to bed · 2 no check-in · 1 away")
+        #expect(text.summary(summary) == "1 successful · 1 with borrowed time · 1 with an emergency unlock · 1 late to bed · 2 not confirmed · 1 without the Mac")
         #expect(text.accessibilityLabel(SleepDay(year: 2026, month: 11, day: 1), night: model.engine.state.nights[0], tonight: model.engine.tonight)
-            == "Sunday 1 November. Clean night. Locked at 21:30. In bed at 22:05.")
+            == "Sunday 1 November. Successful night. Locked at 21:30. In bed at 22:05.")
     }
 }
 

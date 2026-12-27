@@ -33,7 +33,7 @@ import PoorRichardCore
         let morning = plan.night.next, isDay = engine.phase == .open
         let owned = engine.ownedCards.union(library.collection.map(\.id))
         // These cards belong to the last morning or to the next one, so they are not free.
-        let last = engine.state.lastSettledNight.flatMap { $0.cardChoices.isEmpty ? nil : $0.cards?.all } ?? []
+        let last = engine.state.lastSettledNight.flatMap { $0.cardChoices.isEmpty && engine.morningQuestion == nil ? nil : $0.cards?.all } ?? []
         let reserved = Set(last + (plan.prepared?.all ?? []))
         do { try library.removeOld(before: morning, except: reserved) } catch { appLog.error("the old cards stay: \(error)") }
         let free = library.waiting.filter { !reserved.contains($0.id) && !owned.contains($0.id) && ($0.date == nil || $0.date == morning) }

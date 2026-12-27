@@ -28,17 +28,17 @@ struct RewardView: View {
                 if night.cardChoices.isEmpty {
                     PanelButton("Done", action: done)
                 } else {
-                    PanelButton("Select a second card") { shown = nil }
+                    PanelButton("Choose a second card") { shown = nil }
                 }
             }
         } else {
             Label(isBonus ? "A second card" : "Your card", systemImage: "rectangle.stack").font(.title2.bold())
-            Text(isBonus ? "Today you get one more card. Select a category." : "You had a clean night. Select a category.").font(.title3).foregroundStyle(.secondary)
+            Text(isBonus ? "Today you get one more card. Choose a topic." : "Last night was successful. Choose a topic to read about.").font(.title3).foregroundStyle(.secondary)
             Spacer()
             HStack(spacing: 14) { ForEach(night.cardChoices, id: \.self, content: tile) }.frame(maxWidth: .infinity)
             Spacer()
             HStack {
-                Text("You can also select it later, in the collection.").font(.callout).foregroundStyle(.secondary)
+                Text("You can also choose later. Open Poor Richard, and then Collection.").font(.callout).foregroundStyle(.secondary)
                 Spacer()
                 Button("Later", action: done).controlSize(.large)
             }

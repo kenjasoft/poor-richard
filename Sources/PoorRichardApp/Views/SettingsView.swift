@@ -5,7 +5,7 @@ import SwiftUI
 
 struct SettingsView: View {
     enum Section: String, CaseIterable, Identifiable {
-        case schedule = "Schedule", windDown = "Wind-Down", borrowing = "Borrowing", checkIn = "Check-In", rewards = "Rewards", protection = "Protection", about = "About"
+        case schedule = "Schedule", windDown = "Wind-Down", borrowing = "Borrowing", checkIn = "Bedtime Checklist", rewards = "Rewards", protection = "Protection", about = "About"
         var id: Self { self }
         var symbol: String {
             switch self {
@@ -46,9 +46,9 @@ struct SettingsView: View {
                 if section == .about {
                     AboutSection()
                 } else if let opening = model.settingsOpenAt {
-                    Label("Settings open at \(model.text.clock(opening)).", systemImage: "lock").foregroundStyle(.secondary)
+                    Label("You can change the settings again at \(model.text.clock(opening)).", systemImage: "lock").foregroundStyle(.secondary)
                 } else if model.engine.isSetupPeriod {
-                    Label("You can change all settings until the first lock time. After that, they open only in the morning.", systemImage: "info.circle")
+                    Label("You can change all settings until the first lock time. After that, you can change them only in the morning.", systemImage: "info.circle")
                         .foregroundStyle(.secondary)
                 }
                 if model.engine.state.pending != nil, section != .about {
@@ -88,7 +88,7 @@ struct SettingsView: View {
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
                 if problems.isEmpty {
-                    Text(model.engine.isSetupPeriod ? "The changes start tonight." : "Stricter values start tonight. All other changes start tomorrow night.")
+                    Text(model.engine.isSetupPeriod ? "The changes start tonight." : "Changes that make the rules stricter start tonight. All other changes start tomorrow night.")
                 }
                 ForEach(problems, id: \.self) { WarningLabel($0) }
             }
@@ -108,11 +108,11 @@ struct SettingsView: View {
 
     private var borrowSection: some View {
         SwiftUI.Section {
-            Stepper("Block length: \(draft.blockMinutes) minutes", value: $draft.blockMinutes, in: RuleSettings.blockRange, step: 5)
+            Stepper("Borrow \(draft.blockMinutes) minutes at a time", value: $draft.blockMinutes, in: RuleSettings.blockRange, step: 5)
             Stepper("Each borrowed minute costs \(draft.interestRate) minutes", value: $draft.interestRate, in: RuleSettings.interestRange)
-            Stepper("Repay at most \(draft.repaymentLimit) minutes each night", value: $draft.repaymentLimit, in: RuleSettings.repaymentRange, step: 15)
+            Stepper("Lock at most \(draft.repaymentLimit) minutes earlier each night", value: $draft.repaymentLimit, in: RuleSettings.repaymentRange, step: 15)
         } footer: {
-            Text("Debt moves the lock time earlier on later nights. Bedtime and wake time do not change. You cannot borrow on these nights.")
+            Text("After you borrow time, the Mac locks earlier on the next nights until you owe nothing. You cannot borrow on these nights. Bedtime and wake time do not change.")
         }
     }
 }
@@ -127,9 +127,9 @@ struct ScheduleSections: View {
         }
         SwiftUI.Section {
             TimePicker(title: "Wake time", time: $draft.wakeTime)
-            TimePicker(title: "Morning window starts", time: $draft.morningWindowStart)
-            TimePicker(title: "Morning window ends", time: $draft.morningWindowEnd)
-        } header: { Text("Morning") } footer: { Text("You can change the settings only in the morning window.") }
+            TimePicker(title: "Change settings from", time: $draft.morningWindowStart)
+            TimePicker(title: "Change settings until", time: $draft.morningWindowEnd)
+        } header: { Text("Morning") } footer: { Text("You can change the settings only between these two times. So you cannot make the rules weaker in the evening.") }
     }
 }
 
@@ -142,8 +142,8 @@ struct CategorySection: View {
             ForEach(CardCategory.allCases, id: \.self) { category in
                 Toggle(isOn: $draft.enabledCategories.contains(category)) { Label(text.name(category), systemImage: text.symbol(category)) }
             }
-        } header: { Text("Card categories") } footer: {
-            Text("After a clean night, you select a card from up to 3 of these categories. At least \(RuleSettings.minimumCategories) must stay on.")
+        } header: { Text("Topics") } footer: {
+            Text("A night is successful if you use no extra time and go to bed by bedtime. You can then choose from up to 3 of these topics. After other nights, you get fewer topics for some time. At least \(RuleSettings.minimumCategories) topics must stay on.")
         }
     }
 }
@@ -162,7 +162,7 @@ private struct RewardSettings: View {
                 }
             }
         } header: { Text("Wisdom texts") } footer: {
-            Text("Without a network, a wisdom text or a chess moment can replace another card.")
+            Text("Without an internet connection, the app can show a wisdom text or a chess card in place of another topic.")
         }
     }
 }
@@ -298,7 +298,7 @@ struct ChecklistEditor: View {
                 Button("Add", action: add).disabled(trimmed.isEmpty || isFull)
             }
         } header: { Text("Checklist") } footer: {
-            Text(isFull ? "The checklist is full." : "You see these items when you go to bed. You can confirm with items that are not checked.")
+            Text(isFull ? "The checklist is full." : "The lock screen shows these items when you confirm that you are going to bed. You do not have to check all of them.")
         }
     }
 
@@ -318,7 +318,7 @@ private struct UninstallSection: View {
             if model.canUninstall {
                 Button("Uninstall Poor Richard…", role: .destructive) { asks = true }
             } else if model.hasUninstallRequest {
-                LabeledContent("You can uninstall the app in the next morning window.") {
+                LabeledContent("You can uninstall the app the next morning, when the settings open.") {
                     Button("Cancel request") { model.cancelUninstall() }
                 }
             } else {
@@ -329,7 +329,7 @@ private struct UninstallSection: View {
         }
         .confirmationDialog("Uninstall Poor Richard?", isPresented: $asks) {
             Button("Uninstall", role: .destructive) { model.uninstall() }
-        } message: { Text("This also deletes your nights, your debt, and your notes. You cannot undo it.") }
+        } message: { Text("This also deletes your history, your notes, and your cards. You cannot undo it.") }
     }
 }
 
@@ -346,8 +346,8 @@ private struct ServiceSection: View {
                 }
             }
         } footer: {
-            Text(isRunning ? "The service keeps the rules, your debt, and your nights. It starts the app again if the app stops."
-                : "The service starts again by itself. If this message stays, install Poor Richard again. Your nights and your debt stay.")
+            Text(isRunning ? "This background service locks the Mac on time and stores your history. It starts the app again if the app stops."
+                : "The service starts again by itself. If this message stays, install Poor Richard again. Your history and your settings stay.")
         }
     }
 }
@@ -415,7 +415,7 @@ struct AccessibilitySection: View {
                 }
             }
         } footer: {
-            Text("With this permission, system shortcuts such as Cmd-Shift-5 cannot interrupt the lock screen. The step \u{201C}Slower scrolling\u{201D} also needs it.")
+            Text("With this permission, keyboard shortcuts such as Cmd-Shift-5 (screenshots) do not work while the Mac is locked. The step \u{201C}Slower scrolling\u{201D} also needs it.")
         }
         .task {
             while !Task.isCancelled {

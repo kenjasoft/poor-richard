@@ -62,7 +62,17 @@ struct RenderTests {
         let night = try #require(model.morningPanel)
         try await render("morning-note", MorningPanelView(model: model, night: night, openNights: {}), width: 460, height: 340)
         model.note = ""
-        try await render("morning-ledger", MorningPanelView(model: try Bench().model, night: night, openNights: {}), width: 460, height: 340)
+        let closed = try Bench()
+        closed.go(2, 7)
+        try await render("away-question", MorningPanelView(model: closed.model, night: try #require(closed.model.morningPanel), openNights: {}), width: 460, height: 340)
+        let forgotten = try Bench()
+        forgotten.go(1, 21, 30)
+        forgotten.go(2, 7)
+        let last = try #require(forgotten.model.morningPanel)
+        try await render("morning-question", MorningPanelView(model: forgotten.model, night: last, openNights: {}), width: 460, height: 340)
+        try await render("details-question", DayDetails(model: forgotten.model, day: last.day), width: 300, height: 360)
+        forgotten.model.answerMorningQuestion(true)
+        try await render("morning-ledger", MorningPanelView(model: forgotten.model, night: last, openNights: {}), width: 460, height: 340)
     }
 
     @Test func setupAndProtection() async throws {

@@ -40,8 +40,8 @@ struct WaitPanel: View {
 
     private func cost(_ kind: PendingWait.Kind) -> String {
         switch kind {
-        case .borrow: "Each minute costs \(model.engine.state.settings.interestRate) minutes of lock time on later nights. The minimum charge is \(BorrowRules.minimumChargeMinutes) minutes."
-        case .emergency: "This costs \(DebtRules.emergencyDebtMinutes) minutes of lock time on later nights. You can do this one time each night."
+        case .borrow: "For each minute that you use, the Mac locks \(model.engine.state.settings.interestRate) minutes earlier on later nights. At least \(BorrowRules.minimumChargeMinutes) minutes count."
+        case .emergency: "The Mac then locks earlier on later nights, \(DebtRules.emergencyDebtMinutes) minutes in total. You can do this one time each night."
         }
     }
 
@@ -70,7 +70,7 @@ private struct ReasonField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Why do you need the Mac now?").font(.headline)
-            TextField("Reason", text: $reason, prompt: Text("You see this reason tomorrow morning"))
+            TextField("Reason", text: $reason, prompt: Text("The app shows you this reason tomorrow morning"))
                 .textFieldStyle(.roundedBorder)
                 .controlSize(.large)
                 .labelsHidden()

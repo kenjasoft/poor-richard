@@ -46,10 +46,9 @@ extension NightRecord {
         return reward.hasBonus && bonusCardID == nil ? cards.all.filter { $0 != cardID } : []
     }
 
-    /// True if this night can still bring a card at a moment before wake time.
-    public func canEarnCard(at now: Date) -> Bool {
+    /// True if this night can still bring a card. Without a check-in, the user can still answer in the morning.
+    public var canEarnCard: Bool {
         let status = status
-        guard status.mac == .onTime, !status.hasTamper else { return false }
-        return checkIn == nil ? now <= schedule.bedtime : status.bed == .onTime
+        return status.mac == .onTime && !status.hasTamper && (status.bed == .onTime || status.bed == .none)
     }
 }

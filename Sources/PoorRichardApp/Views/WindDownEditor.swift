@@ -23,7 +23,7 @@ struct WindDownEditor: View {
             }
             Stepper("Starts \(draft.windDownMinutes) minutes before lock time", value: $draft.windDownMinutes, in: RuleSettings.windDownRange, step: 15)
         } header: { Text("Wind-down") } footer: {
-            Text("Debt moves the wind-down and all steps earlier, together with the lock time.")
+            Text("The wind-down is the time before the Mac locks. The Mac gets harder to use in steps, so it is easier to stop. If you owe minutes, the wind-down also starts earlier.")
         }
         .onChange(of: draft.windDownMinutes) { _, longest in
             guard draft.windDownSteps.contains(where: { $0.minutesBefore > longest }) else { return }
@@ -44,7 +44,7 @@ struct WindDownEditor: View {
             }
             .fixedSize()
         } header: { Text("Timeline") } footer: {
-            Text("Drag a step to change its start. It stays active until wake time, also during borrowed time. A later step of the same type replaces it.")
+            Text("Drag a step to change when it starts. Each step stays on until wake time, also while you use borrowed time. A later step of the same type replaces it.")
         }
         if let key = selection, let index = draft.windDownSteps.firstIndex(where: { $0.key == key }) { inspector(draft.windDownSteps[index], index) }
         if uses([.blockSites]) {
@@ -65,7 +65,7 @@ struct WindDownEditor: View {
             SwiftUI.Section {
                 AppList(apps: $draft.limitedApps)
             } header: { Text("Selected apps") } footer: {
-                Text("\u{201C}Block apps\u{201D}, \u{201C}App time limit\u{201D}, and \u{201C}Quit apps\u{201D} have an effect only on these apps.")
+                Text("\u{201C}Block apps\u{201D}, \u{201C}App time limit\u{201D}, and \u{201C}Quit apps\u{201D} affect only these apps.")
             }
         }
     }

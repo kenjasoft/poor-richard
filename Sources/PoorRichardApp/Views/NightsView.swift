@@ -64,12 +64,9 @@ struct NightsView: View {
                 Button("Next month", systemImage: "chevron.right") { month = month.moved(by: 1) }.labelStyle(.iconOnly)
             }
             let row = CleanRow(nights: model.engine.state.nights)
-            HStack {
-                Text(model.text.summary(MonthSummary(year: month.year, month: month.month, nights: model.engine.state.nights)))
-                Spacer()
-                Text("Clean nights in a row: \(row.current) · Best: \(row.best)")
-            }
-            .foregroundStyle(.secondary)
+            Text(model.text.summary(MonthSummary(year: month.year, month: month.month, nights: model.engine.state.nights)))
+            Text("Successful nights in a row: \(row.current) · Best: \(row.best)")
+            Text("A night is successful if you use no extra time and go to bed by bedtime. You confirm this in the evening or the next morning.").font(.callout).foregroundStyle(.secondary)
         }
     }
 
@@ -179,9 +176,10 @@ struct DayDetails: View {
             Text(model.text.day(day)).font(.headline)
             EventLines(lines: [
                 .init(symbol: "lock", text: "Lock time \(model.text.clock(schedule.lockTime))",
-                      detail: schedule.isShiftNight ? "\(model.text.minutes(schedule.shiftMinutes)) earlier, because of debt" : schedule.isPlanned ? "Planned late night" : nil),
+                      detail: schedule.isShiftNight ? "\(model.text.minutes(schedule.shiftMinutes)) earlier, because you owed time" : schedule.isPlanned ? "Planned late night" : nil),
                 .init(symbol: "moon", text: "Bedtime \(model.text.clock(schedule.bedtime))"),
             ] + (night.map(model.text.events) ?? []))
+            if let night, model.morningQuestion?.day == day { MorningQuestion(model: model, night: night) }
             ForEach([night?.cardID, night?.bonusCardID].compactMap { $0 }.compactMap(model.deck.library.card)) { card in
                 Button(card.title, systemImage: model.text.symbol(card.category)) {
                     model.selectedCard = card.id

@@ -67,6 +67,17 @@ import PoorRichardTestSupport
     func second() { uptime.value += 1; model.update(); daemon.answer() }
     func go(_ day: Int, _ hour: Int, _ minute: Int = 0) { daemon.time.now = nov(day, hour, minute); second(); second() }
 
+    @Test func theDaemonGetsTheAnswerInTheMorning() {
+        second()
+        go(1, 21, 30)
+        go(2, 8)
+        #expect(model.morningQuestion != nil && daemon.engine.morningQuestion != nil)
+        model.answerMorningQuestion(true)
+        second()
+        #expect(daemon.engine.state.lastSettledNight?.morningAnswer == true)
+        #expect(model.engine.state == daemon.engine.state && model.morningQuestion == nil)
+    }
+
     @Test func theSettingsShowIfTheDaemonAnswers() {
         second()
         #expect(model.isInstalled && model.isProtected == true)

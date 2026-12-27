@@ -71,6 +71,8 @@ public struct NightRecord: Equatable, Sendable, Codable {
     /// The time of "Going to bed early". The Mac locks at this time, before the lock time.
     public var earlyLock: Date?
     public var checkIn: CheckIn?
+    /// The answer to "Were you in bed by bedtime?" on the next morning. Only for a night without a check-in.
+    public var morningAnswer: Bool?
     /// The last event before the wind-down, and all events until wake time.
     public var powerEvents: [PowerEvent] = []
     public var tamperEvents: [TamperEvent] = []
@@ -80,7 +82,7 @@ public struct NightRecord: Equatable, Sendable, Codable {
     /// True after wake time, when the debt and the reward are final.
     public var isSettled = false
     public var reward: RewardOffer?
-    /// The cards for this morning. Only after a clean night.
+    /// The cards for this morning. Only after a clean night, or if the answer in the morning can make it clean.
     public var cards: PreparedCards?
     public var cardID: String?
     public var bonusCardID: String?

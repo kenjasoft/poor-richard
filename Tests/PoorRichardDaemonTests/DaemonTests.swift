@@ -419,6 +419,17 @@ final class MemoryClockStore: ClockRecordStore, @unchecked Sendable {
         #expect(bench.night.tamperEvents.isEmpty)
     }
 
+    @Test func theAnswerInTheMorning() {
+        let bench = Bench()
+        bench.run(until: nov(1, 22))
+        #expect(bench.send(.answerMorningQuestion(true)).error == .notAvailableNow)
+        bench.run(until: nov(2, 7))
+        let night = bench.send(.answerMorningQuestion(true)).state?.lastSettledNight
+        #expect(night?.morningAnswer == true && night?.status.overall == .clean && night?.reward != nil)
+        #expect(bench.store.state?.lastSettledNight == night)
+        #expect(bench.send(.answerMorningQuestion(false)).error == .notAvailableNow)
+    }
+
     @Test func uninstallInTheMorning() {
         let bench = Bench()
         #expect(bench.engine.canUninstall)
@@ -449,7 +460,7 @@ final class MemoryClockStore: ClockRecordStore, @unchecked Sendable {
     @Test func messagesSurviveJSON() throws {
         let day = SleepDay(year: 2026, month: 11, day: 3)
         let commands: [RuleCommand] = [
-            .sync, .startBorrow(reason: "x"), .checkIn(checkedItems: ["Teeth"]), .changeSettings(RuleSettings()), .cancelPlan(day),
+            .sync, .answerMorningQuestion(true), .startBorrow(reason: "x"), .checkIn(checkedItems: ["Teeth"]), .changeSettings(RuleSettings()), .cancelPlan(day),
             .plan(PlannedLateNight(day: day, lockTime: ClockTime(23), bedtime: ClockTime(0, 30))), .powerEvent(.userWake), .uninstall,
         ]
         for command in commands {

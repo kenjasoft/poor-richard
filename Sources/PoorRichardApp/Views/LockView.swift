@@ -71,15 +71,15 @@ struct LockView: View {
     }
 
     /// The user can still lose tomorrow's card.
-    private var cardCost: String { model.engine.state.openNight?.canEarnCard(at: model.now) == true ? " No card tomorrow." : "" }
+    private var cardCost: String { model.engine.state.openNight?.canEarnCard == true ? " You also get no card tomorrow morning." : "" }
 
     /// Small, because borrowing is never the best choice.
     @ViewBuilder private var link: some View {
         if model.engine.borrowWaitSeconds != nil {
             textLink("Borrow \(model.engine.state.settings.blockMinutes) minutes",
-                     "Each minute costs \(model.engine.state.settings.interestRate) minutes of lock time on later nights.\(cardCost)", model.requestBorrow)
+                     "For each minute that you use, the Mac locks \(model.engine.state.settings.interestRate) minutes earlier on later nights.\(cardCost)", model.requestBorrow)
         } else if model.engine.lockScreenOptions?.canUseEmergency == true {
-            textLink("Emergency unlock", "10 minutes to wait, and \(DebtRules.emergencyDebtMinutes) minutes of debt.\(cardCost)", model.requestEmergency)
+            textLink("Emergency unlock", "You wait 10 minutes first. The Mac then locks earlier on later nights, \(DebtRules.emergencyDebtMinutes) minutes in total.\(cardCost)", model.requestEmergency)
         }
     }
 
@@ -163,7 +163,7 @@ private struct NotePanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Note for the morning").font(.title2.bold())
-            Text("You see this note first when you wake up.").foregroundStyle(.secondary)
+            Text("The app shows you this note tomorrow morning.").foregroundStyle(.secondary)
             NoteEditor(model: model, height: 180)
             HStack {
                 Spacer()
@@ -185,6 +185,7 @@ struct CheckInPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text("Going to bed").font(.title2.bold())
+            Text("Confirm that you are going to bed now. The display then turns off." + (model.engine.lockScreenOptions?.isCheckInLate == false ? " You can also confirm tomorrow morning." : "")).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 8) {
                 Text("Note for the morning").font(.headline)
                 NoteEditor(model: model, height: 90, takesFocus: false)

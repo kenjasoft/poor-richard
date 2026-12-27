@@ -8,6 +8,8 @@ public enum RuleCommand: Equatable, Sendable, Codable {
     case requestEmergency, startEmergency(reason: String), endEmergency
     case cancelWait
     case goToBedEarly, checkIn(checkedItems: [String])
+    /// "Were you in bed by bedtime?"
+    case answerMorningQuestion(Bool)
     /// The user agrees to the rules, with the settings of the setup guide.
     case finishSetup(RuleSettings)
     case changeSettings(RuleSettings)
@@ -33,6 +35,7 @@ extension RulesEngine {
         case .cancelWait: cancelWait()
         case .goToBedEarly: try goToBedEarly()
         case .checkIn(let items): try checkIn(checkedItems: items)
+        case .answerMorningQuestion(let wasInBed): try answerMorningQuestion(wasInBed)
         case .finishSetup(let new): try finishSetup(with: new)
         case .changeSettings(let new): try changeSettings(to: new)
         case .plan(let plan): try planLateNight(plan)

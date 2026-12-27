@@ -319,13 +319,13 @@ import PoorRichardTestSupport
 
     private func failToStart(_ error: String) {
         appLog.fault("the state cannot be read: \(error, privacy: .public)")
-        stop("Poor Richard cannot read its data.", "The app stops now, so your debt and your history stay safe. Install the newest version, or see the README for help.")
+        stop("Poor Richard cannot read its data.", "The app stops now, so your history stays safe. Install the newest version, or see the README for help.")
     }
 
     private func showNoAnswer() {
         let alert = NSAlert()
         alert.messageText = "Poor Richard waits for its protection service."
-        alert.informativeText = "If this message stays, install Poor Richard again. Your nights and your debt stay."
+        alert.informativeText = "If this message stays, install Poor Richard again. Your history and your settings stay."
         NSApp.activate()
         alert.runModal()
     }

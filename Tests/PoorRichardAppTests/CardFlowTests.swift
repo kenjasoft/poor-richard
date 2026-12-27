@@ -42,7 +42,7 @@ extension Bench {
         bench.go(1, 21, 30)
         let night = try #require(bench.state.openNight)
         let names = selection.offered.map(text.shortName).joined(separator: " · ")
-        #expect(text.cardLine(night, categories: bench.state.cards!.categories, now: bench.time.now) == "Check in by 22:30 for a card tomorrow: \(names)")
+        #expect(text.cardLine(night, categories: bench.state.cards!.categories, now: bench.time.now) == "Go to bed by 22:30. Then you can choose a card tomorrow morning: \(names)")
         bench.cleanNight(1)
         #expect(bench.model.morningPanel != nil)
         #expect(bench.model.openReward?.cardChoices == prepared.offered)
@@ -118,6 +118,39 @@ extension Bench {
         #expect(bench.deck.library.collection.map(\.id) == [offered[2]])
     }
 
+    @Test func theAnswerInTheMorningGivesTheCard() async throws {
+        let bench = try Bench()
+        await bench.prepare()
+        let prepared = try #require(bench.state.cards?.prepared)
+        bench.go(1, 21, 30)
+        bench.go(2, 8)
+        let question = try #require(bench.model.morningQuestion)
+        #expect(bench.model.morningPanel?.day == question.day && bench.model.openReward == nil)
+        #expect(text.morningQuestion(question) == "Were you in bed by 22:30?")
+        #expect(text.checkInResult(question) == "You did not confirm that you went to bed")
+        await bench.prepare() // The cards of the next morning must not take the cards that wait for the answer.
+        #expect(Set(bench.state.cards!.prepared!.all).isDisjoint(with: prepared.all))
+        for id in prepared.all { #expect(bench.deck.library.card(id) != nil) }
+        try bench.restart()
+
+        bench.model.answerMorningQuestion(true)
+        #expect(bench.model.morningQuestion == nil && bench.model.openReward?.cardChoices == prepared.offered)
+        #expect(text.checkInResult(bench.state.lastSettledNight!) == "In bed by 22:30 — confirmed in the morning")
+        #expect(text.result(bench.state.lastSettledNight!.status) == "Successful night")
+        bench.model.selectCard(prepared.offered[0])
+        #expect(bench.deck.library.collection.map(\.id) == [prepared.offered[0]])
+        await bench.prepare() // This download still has the topics of the old selection.
+        await bench.prepare()
+        #expect(bench.state.cards?.prepared?.offered.count == 3)
+
+        bench.go(2, 21, 30)
+        bench.go(3, 8)
+        bench.model.answerMorningQuestion(false)
+        #expect(bench.model.openReward == nil)
+        #expect(text.checkInResult(bench.state.lastSettledNight!) == "In bed after 22:30 — confirmed in the morning")
+        #expect(text.result(bench.state.lastSettledNight!.status) == "Late to bed")
+    }
+
     @Test func theLockScreenDoesNotPromiseALostCard() async throws {
         let bench = try Bench()
         await bench.prepare()
@@ -125,10 +158,13 @@ extension Bench {
         bench.model.openCheckIn()
         bench.model.confirmCheckIn(checkedItems: [])
         func line() -> String { text.cardLine(bench.state.openNight!, categories: [.chess, .wisdom, .chess], now: bench.time.now) }
-        #expect(line() == "Your card tomorrow: Chess · Wisdom")
+        #expect(line() == "You can choose a card tomorrow morning: Chess · Wisdom")
         bench.go(2, 8)
         bench.go(2, 23)
-        #expect(line() == "No card tomorrow.")
+        #expect(line() == "If you were already in bed by 22:30, do not confirm now. The app asks you in the morning.")
+        bench.model.openCheckIn()
+        bench.model.confirmCheckIn(checkedItems: [])
+        #expect(line() == "You get no card tomorrow morning.")
     }
 
     @Test func theWallpaperIsForOneDay() async throws {

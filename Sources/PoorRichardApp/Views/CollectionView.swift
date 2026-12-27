@@ -18,9 +18,9 @@ struct CollectionView: View {
             VStack(alignment: .leading, spacing: 16) {
                 if model.openReward != nil {
                     HStack {
-                        Label("A card waits for you.", systemImage: "rectangle.stack.badge.plus").font(.headline)
+                        Label("You can choose a new card.", systemImage: "rectangle.stack.badge.plus").font(.headline)
                         Spacer()
-                        Button("Select a card") { showsReward = true }.buttonStyle(.borderedProminent)
+                        Button("Choose a card") { showsReward = true }.buttonStyle(.borderedProminent)
                     }
                     .padding(14)
                     .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
@@ -35,12 +35,12 @@ struct CollectionView: View {
         }
         .overlay {
             if cards.isEmpty, model.openReward == nil {
-                ContentUnavailableView("No cards", systemImage: "rectangle.stack", description: Text(filter == nil ? "After a clean night, you select a card in the morning." : "You have no cards in this category."))
+                ContentUnavailableView("No cards", systemImage: "rectangle.stack", description: Text(filter == nil ? "After a successful night, you choose a card in the morning. The app keeps it here." : "You have no cards about this topic."))
             }
         }
         .toolbar {
-            Picker("Category", selection: $filter) {
-                Text("All categories").tag(CardCategory?.none)
+            Picker("Topic", selection: $filter) {
+                Text("All topics").tag(CardCategory?.none)
                 Divider()
                 ForEach(CardCategory.allCases, id: \.self) { Text(model.text.name($0)).tag(CardCategory?.some($0)) }
             }

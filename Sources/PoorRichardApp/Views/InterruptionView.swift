@@ -39,7 +39,7 @@ struct InterruptionView: View {
     }
 
     @ViewBuilder private var prompt: some View {
-        Text("Why are you still here?").font(.largeTitle.bold())
+        Text("Why are you still using the Mac?").font(.largeTitle.bold())
         status
         TextField("Answer", text: $answer, prompt: Text("What are you doing now?"))
             .textFieldStyle(.roundedBorder)

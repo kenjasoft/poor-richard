@@ -186,14 +186,14 @@ struct InstallerView: View {
         switch stage {
         case .ready:
             old == nil
-                ? "The app needs a service that keeps the rules, so macOS asks for an administrator password. The Mac does not lock before you agree to the rules."
-                : "Version \(old ?? "?") is on this Mac. This is version \(new). Your nights, your debt, and your settings stay."
+                ? "The app installs a background service that locks the Mac in the evening, so macOS asks for an administrator password. Nothing locks until you finish the setup guide."
+                : "Version \(old ?? "?") is on this Mac. This is version \(new). Your history and your settings stay."
         case .working: "This takes a few seconds."
         case .done:
             old == nil
                 ? "Look for the moon in the menu bar. You can delete the downloaded app."
                 : "Look at Settings \u{203A} Protection. macOS can remove the Accessibility permission after an update. You can delete the downloaded app."
-        case .failed: "You can try again. Your nights, your debt, and your settings stay."
+        case .failed: "You can try again. Your history and your settings stay."
         }
     }
 

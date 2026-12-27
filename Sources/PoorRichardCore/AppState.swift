@@ -21,6 +21,8 @@ public struct AppState: Equatable, Sendable, Codable {
     public internal(set) var plans: [PlannedLateNight] = []
     public internal(set) var pendingWait: PendingWait?
     public internal(set) var reward = RewardState()
+    /// The reward state before the last night, while the user can still say that they were in bed on time. Nil if there is no question.
+    var rewardBeforeAnswer: RewardState?
     /// The cards for the morning after the current night.
     public internal(set) var cards: CardPlan?
     /// The night whose morning contained the uninstall request.
