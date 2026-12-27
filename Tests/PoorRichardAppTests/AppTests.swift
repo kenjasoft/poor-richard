@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import PoorRichardContent
 import PoorRichardCore
 import PoorRichardStore
 import PoorRichardSystem
@@ -84,11 +85,26 @@ final class MemoryUserStore: UserDataStore, @unchecked Sendable {
     func unhide(_ app: AppInfo) { log.append("unhide \(app.id)"); hidden.remove(app.id) }
 }
 
+extension FakeWeb: ContentLoading {
+    public func data(from url: URL) async throws -> Data {
+        guard let data = try answer(url) else { throw ContentError.status(404) }
+        return data
+    }
+}
+
+@MainActor final class FakeWallpaper: WallpaperChanging {
+    var picture: URL?
+    func update(_ picture: URL?) { self.picture = picture }
+}
+
 /// The app without windows. It starts on November 1, 2026, at noon.
 @MainActor final class Bench {
     let time = FakeTime(now: nov(1, 12), timeZone: tokyo)
     let store = MemoryStore(), userStore = MemoryUserStore()
     let lock = FakeLock(), displays = FakeDisplays(), session = FakeSession(), restrictions = FakeRestrictions(), apps = FakeApps()
+    let web = FakeWeb(), wallpaper = FakeWallpaper()
+    let cards = FileManager.default.temporaryDirectory.appending(path: "bench-\(UUID())")
+    static let content = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Content").standardizedFileURL
     var model: AppModel!
 
     init(settings: RuleSettings = RuleSettings()) throws {
@@ -99,8 +115,10 @@ final class MemoryUserStore: UserDataStore, @unchecked Sendable {
     /// Simulates a crash and a new start: only the stores survive.
     func restart() throws {
         lock.isShowing = false
-        model = try AppModel(time: time, store: store, userStore: userStore, displays: displays, session: session, apps: apps, pause: { _ in })
+        model = try AppModel(time: time, store: store, userStore: userStore, displays: displays, session: session, apps: apps,
+                             deck: CardDeck(content: Self.content, loader: web, folder: cards), pause: { _ in })
         model.lock = lock
+        model.wallpaper = wallpaper
         model.restrictions = restrictions
         model.update()
     }
@@ -245,7 +263,7 @@ final class MemoryUserStore: UserDataStore, @unchecked Sendable {
         }
         #expect(throws: StateStoreError.damaged) {
             try AppModel(time: FakeTime(now: nov(1, 12), timeZone: tokyo), store: Damaged(), userStore: MemoryUserStore(),
-                         displays: FakeDisplays(), session: FakeSession(), apps: FakeApps())
+                         displays: FakeDisplays(), session: FakeSession(), apps: FakeApps(), deck: CardDeck(content: nil, loader: FakeWeb(), folder: FileManager.default.temporaryDirectory))
         }
     }
 }

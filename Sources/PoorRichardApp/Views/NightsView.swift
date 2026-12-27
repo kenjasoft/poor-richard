@@ -176,6 +176,13 @@ struct DayDetails: View {
                       detail: schedule.isShiftNight ? "\(model.text.minutes(schedule.shiftMinutes)) earlier, because of debt" : schedule.isPlanned ? "Planned late night" : nil),
                 .init(symbol: "moon", text: "Bedtime \(model.text.clock(schedule.bedtime))"),
             ] + (night.map(model.text.events) ?? []))
+            ForEach([night?.cardID, night?.bonusCardID].compactMap { $0 }.compactMap(model.deck.library.card)) { card in
+                Button(card.title, systemImage: model.text.symbol(card.category)) {
+                    model.selectedCard = card.id
+                    model.mainSection = .collection
+                }
+                .help("Opens the card in the collection")
+            }
             if model.userData.noteBook.text(for: day) != nil {
                 Button("Open note", systemImage: "square.and.pencil") {
                     model.selectedNote = day

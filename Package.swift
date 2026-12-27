@@ -13,6 +13,10 @@ let package = Package(
     targets: [
         // Pure rules. No I/O, no system clock reads outside `SystemTime`.
         .target(name: "PoorRichardCore"),
+        // The reward cards: index, downloads, license checks, chess rules, and the collection.
+        .target(name: "PoorRichardContent", dependencies: ["PoorRichardCore"]),
+        // Makes the files in `Content`. It is not part of the app.
+        .executableTarget(name: "BuildContent", dependencies: ["PoorRichardContent"], path: "tools/BuildContent"),
         // Saves the state and the notes to files.
         .target(name: "PoorRichardStore", dependencies: ["PoorRichardCore"]),
         // System access that the app and the daemon share: power events, clocks, messages.
@@ -23,9 +27,10 @@ let package = Package(
         .target(name: "PoorRichardDaemon", dependencies: ["PoorRichardCore", "PoorRichardStore", "PoorRichardSystem"]),
         .executableTarget(name: "poorrichardd", dependencies: ["PoorRichardDaemon"]),
         // The user interface and the user-level system access. It is a library, so tests can use it.
-        .target(name: "PoorRichardApp", dependencies: ["PoorRichardCore", "PoorRichardStore", "PoorRichardSystem", "PoorRichardTestSupport"]),
+        .target(name: "PoorRichardApp", dependencies: ["PoorRichardCore", "PoorRichardContent", "PoorRichardStore", "PoorRichardSystem", "PoorRichardTestSupport"]),
         .executableTarget(name: "PoorRichard", dependencies: ["PoorRichardApp"]),
         .testTarget(name: "PoorRichardCoreTests", dependencies: ["PoorRichardCore", "PoorRichardTestSupport"]),
+        .testTarget(name: "PoorRichardContentTests", dependencies: ["PoorRichardContent", "PoorRichardTestSupport"]),
         .testTarget(name: "PoorRichardStoreTests", dependencies: ["PoorRichardStore", "PoorRichardTestSupport"]),
         .testTarget(name: "PoorRichardDaemonTests", dependencies: ["PoorRichardDaemon", "PoorRichardTestSupport"]),
         .testTarget(name: "PoorRichardAppTests", dependencies: ["PoorRichardApp", "PoorRichardTestSupport"]),

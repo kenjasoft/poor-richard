@@ -1,44 +1,76 @@
 import PoorRichardCore
 import SwiftUI
 
-/// The first thing that the user sees in the morning: the note, then the ledger. Phase 7 adds the reward.
+/// The first thing that the user sees in the morning: the note, the ledger, and the reward.
 struct MorningPanelView: View {
-    let model: AppModel
-    let night: NightRecord
-    @State var showsLedger = false
-    let openNights: () -> Void
+    enum Step { case note, ledger, reward }
 
-    private var note: String? { model.userData.noteBook.text(for: night.day) }
+    let model: AppModel
+    let openNights: () -> Void
+    private let day: SleepDay
+    @State private var step: Step
+
+    init(model: AppModel, night: NightRecord, step: Step? = nil, openNights: @escaping () -> Void) {
+        self.model = model
+        self.openNights = openNights
+        day = night.day
+        _step = State(initialValue: step ?? (model.userData.noteBook.text(for: night.day) == nil ? .ledger : .note))
+    }
+
+    /// The selection of a card changes the night, so this always reads the newest state.
+    private var night: NightRecord? { model.engine.state.night(day) }
+    private var hasReward: Bool { night?.reward != nil && night?.cards != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if let note, !showsLedger {
-                Label("Your note from last night", systemImage: "square.and.pencil").font(.title2.bold())
-                ScrollView {
-                    Text(note).font(.title3).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-                }
-                Spacer(minLength: 0)
-                button("Continue") { showsLedger = true }
-            } else {
-                Label("Last night", systemImage: "moon.stars").font(.title2.bold())
-                Text(model.text.ledger(night, debt: model.engine.state.debt, tonight: model.engine.tonight))
-                    .font(.title3).fixedSize(horizontal: false, vertical: true)
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) { EventLines(lines: model.text.events(night)) }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                HStack {
-                    Button("Open Nights") { model.closeMorningPanel(); openNights() }.buttonStyle(.link)
-                    button("Done") { model.closeMorningPanel() }
-                }
+            switch step {
+            case .note: note
+            case .ledger: ledger
+            case .reward: if let night { RewardView(model: model, night: night) { model.closeMorningPanel() } }
             }
         }
         .padding(28)
-        .frame(width: 460, height: 340)
+        .frame(width: step == .reward ? 560 : 460, height: step == .reward ? 640 : 340)
     }
 
-    private func button(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    @ViewBuilder private var note: some View {
+        Label("Your note from last night", systemImage: "square.and.pencil").font(.title2.bold())
+        ScrollView {
+            Text(model.userData.noteBook.text(for: day) ?? "").font(.title3).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        Spacer(minLength: 0)
+        PanelButton("Continue") { step = .ledger }
+    }
+
+    @ViewBuilder private var ledger: some View {
+        if let night {
+            Label("Last night", systemImage: "moon.stars").font(.title2.bold())
+            Text(model.text.ledger(night, debt: model.engine.state.debt, tonight: model.engine.tonight))
+                .font(.title3).fixedSize(horizontal: false, vertical: true)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) { EventLines(lines: model.text.events(night)) }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            HStack {
+                Button("Open Nights") { model.closeMorningPanel(); openNights() }.buttonStyle(.link)
+                if hasReward { PanelButton("Continue") { step = .reward } } else { PanelButton("Done") { model.closeMorningPanel() } }
+            }
+        }
+    }
+}
+
+/// The main button of a panel, at the right side.
+struct PanelButton: View {
+    let title: LocalizedStringKey
+    let action: () -> Void
+
+    init(_ title: LocalizedStringKey, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+
+    var body: some View {
         HStack {
             Spacer()
             Button(title, action: action).buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)

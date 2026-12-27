@@ -22,6 +22,7 @@ public struct RuleSettings: Equatable, Sendable, Codable {
     public var repaymentLimit = 60
     public var checklist: [String] = []
     public var enabledCategories = Set(CardCategory.allCases)
+    public var wisdomTexts = Set(WisdomText.allCases)
 
     public init() {}
 
@@ -49,6 +50,7 @@ public struct RuleSettings: Equatable, Sendable, Codable {
         case tooManyChecklistItems
         case emptyChecklistItem
         case tooFewCategories
+        case noWisdomText
         case duplicateStep
         case invalidStep
         case invalidSite
@@ -73,6 +75,7 @@ public struct RuleSettings: Equatable, Sendable, Codable {
         check(checklist.count <= Self.maximumChecklistItems, .tooManyChecklistItems)
         check(checklist.allSatisfy { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }, .emptyChecklistItem)
         check(enabledCategories.count >= Self.minimumCategories, .tooFewCategories)
+        check(!wisdomTexts.isEmpty, .noWisdomText) // These texts also replace a card that did not download.
         check(!windDownSteps.hasDuplicates, .duplicateStep)
         check(windDownSteps.allSatisfy(\.isValid), .invalidStep)
         check((blockedSites + allowedSites).allSatisfy { Sites.normalized($0) == $0 }, .invalidSite)
@@ -135,6 +138,7 @@ extension RuleSettings {
         repaymentLimit = try values.decode(Int.self, forKey: .repaymentLimit)
         checklist = try values.decode([String].self, forKey: .checklist)
         enabledCategories = try values.decode(Set<CardCategory>.self, forKey: .enabledCategories)
+        wisdomTexts = try values.decodeIfPresent(Set<WisdomText>.self, forKey: .wisdomTexts) ?? Set(WisdomText.allCases)
     }
 }
 

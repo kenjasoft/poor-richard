@@ -10,6 +10,7 @@ public enum RuleCommand: Equatable, Sendable, Codable {
     case goToBedEarly, checkIn(checkedItems: [String])
     case changeSettings(RuleSettings)
     case plan(PlannedLateNight), cancelPlan(SleepDay)
+    case prepareCards(PreparedCards, for: SleepDay), selectCard(String)
     case requestUninstall, cancelUninstall
     /// Only checks the rule. The daemon then removes the app.
     case uninstall
@@ -33,6 +34,8 @@ extension RulesEngine {
         case .changeSettings(let new): try changeSettings(to: new)
         case .plan(let plan): try planLateNight(plan)
         case .cancelPlan(let day): try cancelPlan(for: day)
+        case .prepareCards(let cards, let night): try prepareCards(cards, for: night)
+        case .selectCard(let id): try selectCard(id)
         case .requestUninstall: try requestUninstall()
         case .cancelUninstall: cancelUninstall()
         case .uninstall:

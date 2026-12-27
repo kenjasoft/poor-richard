@@ -2,6 +2,20 @@ import Foundation
 
 public enum CardCategory: String, CaseIterable, Sendable, Codable {
     case artworks, history, chess, wisdom, space, science
+
+    /// The cards of these categories are part of the app, so they are always available.
+    public static let bundled: [CardCategory] = [.wisdom, .chess]
+
+    /// A card identifier starts with its category. Example: "artworks/436535".
+    public init?(cardID: String) {
+        guard let name = cardID.split(separator: "/", maxSplits: 1).first, let category = CardCategory(rawValue: String(name)) else { return nil }
+        self = category
+    }
+}
+
+/// The works for the category "wisdom". The user can select each one.
+public enum WisdomText: String, CaseIterable, Sendable, Codable {
+    case dhammapada, taoTeChing, meditations, enchiridion
 }
 
 /// What the user gets on one morning.
@@ -52,6 +66,8 @@ public struct CategorySelection: Equatable, Sendable, Codable {
     /// A fourth category for a possible bonus, if one is enabled.
     public var extra: CardCategory?
 
+    public var all: [CardCategory] { offered + (extra.map { [$0] } ?? []) }
+
     /// Selects `count` different categories at random.
     public static func random(from enabled: Set<CardCategory>, count: Int, withExtra: Bool,
                               using random: inout some RandomNumberGenerator) -> CategorySelection {
@@ -59,4 +75,29 @@ public struct CategorySelection: Equatable, Sendable, Codable {
         let shuffled = enabled.sorted { $0.rawValue < $1.rawValue }.shuffled(using: &random)
         return CategorySelection(offered: Array(shuffled.prefix(count)), extra: withExtra ? shuffled.dropFirst(count).first : nil)
     }
+}
+
+/// The identifiers of the cards for one morning.
+public struct PreparedCards: Equatable, Sendable, Codable {
+    public var offered: [String]
+    /// Only for the second selection of a bonus morning.
+    public var extra: String?
+
+    public init(offered: [String], extra: String?) {
+        self.offered = offered
+        self.extra = extra
+    }
+
+    public var all: [String] { offered + (extra.map { [$0] } ?? []) }
+}
+
+/// The cards for the morning after one night.
+public struct CardPlan: Equatable, Sendable, Codable {
+    public var night: SleepDay
+    public var selection: CategorySelection
+    /// Nil until the app has all cards.
+    public var prepared: PreparedCards?
+
+    /// The categories that the lock screen shows. If a download failed, a card can have a different category than the selection.
+    public var categories: [CardCategory] { prepared.map { $0.offered.compactMap(CardCategory.init(cardID:)) } ?? selection.offered }
 }

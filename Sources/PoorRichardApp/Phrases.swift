@@ -73,6 +73,7 @@ public struct Phrases {
         case .tooManyChecklistItems: "The checklist can have 8 items at most."
         case .emptyChecklistItem: "A checklist item cannot be empty."
         case .tooFewCategories: "At least 3 categories must stay on."
+        case .noWisdomText: "At least 1 wisdom text must stay on."
         case .duplicateStep: "Two steps of the same type cannot start at the same time."
         case .invalidStep: "A wind-down step has a value that is not possible."
         case .invalidSite: "A site in a list is not a valid address."
@@ -348,6 +349,49 @@ public struct Phrases {
         }
         if day == tonight.day { return "\(self.day(day)). Tonight. Lock time \(clock(tonight.lockTime)). Bedtime \(clock(tonight.bedtime))." }
         return self.day(day)
+    }
+
+    // MARK: Cards
+
+    func name(_ category: CardCategory) -> String {
+        switch category {
+        case .artworks: "Great artworks"
+        case .history: "This day in history"
+        case .chess: "Famous chess moments"
+        case .wisdom: "Wisdom texts"
+        case .space: "Space and astronomy"
+        case .science: "Ideas in science"
+        }
+    }
+
+    func shortName(_ category: CardCategory) -> String {
+        switch category {
+        case .artworks: "Artworks"
+        case .history: "History"
+        case .chess: "Chess"
+        case .wisdom: "Wisdom"
+        case .space: "Space"
+        case .science: "Science"
+        }
+    }
+
+    func symbol(_ category: CardCategory) -> String {
+        switch category {
+        case .artworks: "paintpalette"
+        case .history: "clock.arrow.circlepath"
+        case .chess: "checkerboard.rectangle"
+        case .wisdom: "text.book.closed"
+        case .space: "moon.stars"
+        case .science: "atom"
+        }
+    }
+
+    /// The line about tomorrow's card on the lock screen. Example: "Check in by 22:30 for a card tomorrow: Artworks · Chess · History".
+    public func cardLine(_ night: NightRecord, categories: [CardCategory], now: Date) -> String {
+        guard night.canEarnCard(at: now) else { return "No card tomorrow." }
+        var seen = Set<CardCategory>()
+        let names = categories.filter { seen.insert($0).inserted }.map(shortName).joined(separator: " · ")
+        return (night.checkIn == nil ? "Check in by \(clock(night.schedule.bedtime)) for a card tomorrow" : "Your card tomorrow") + (names.isEmpty ? "" : ": \(names)")
     }
 
     // MARK: Errors

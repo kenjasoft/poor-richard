@@ -46,7 +46,7 @@ import PoorRichardTestSupport
 
 @MainActor @Suite struct DaemonClientTests {
     let daemon = FakeDaemon(), lock = FakeLock()
-    let uptime = FakeUptime()
+    let uptime = FakeUptime(), web = FakeWeb()
     let client: DaemonClient
     let model: AppModel
 
@@ -58,7 +58,7 @@ import PoorRichardTestSupport
         var first: AppState?
         client.onState = { first = $0 }
         daemon.answer()
-        model = AppModel(time: client.time, keeper: client, state: first!, userStore: MemoryUserStore(), displays: FakeDisplays(), session: FakeSession(), apps: FakeApps(), pause: { _ in })
+        model = AppModel(time: client.time, keeper: client, state: first!, userStore: MemoryUserStore(), displays: FakeDisplays(), session: FakeSession(), apps: FakeApps(), deck: CardDeck(content: Bench.content, loader: web, folder: FileManager.default.temporaryDirectory.appending(path: "client-\(UUID())")), pause: { _ in })
         model.lock = lock
         client.onState = { [model] in model.adopt($0) }
     }
@@ -103,6 +103,34 @@ import PoorRichardTestSupport
         daemon.answer()
         #expect(!lock.isShowing)
         #expect(daemon.engine.state.openNight?.borrowBlocks.count == 1)
+    }
+
+    /// The daemon and the app have different random numbers. The selection of the daemon wins, also for the bonus.
+    @Test func cards() async throws {
+        for day in 1...8 {
+            for _ in 0..<3 { second(); await model.deck.task?.value }
+            second()
+            let plan = try #require(daemon.engine.state.cards)
+            #expect(plan.prepared != nil && model.engine.state == daemon.engine.state)
+            go(day, 21, 40)
+            model.openCheckIn()
+            model.confirmCheckIn(checkedItems: [])
+            daemon.answer()
+            go(day + 1, 8)
+            var count = 0
+            while let id = model.openReward?.cardChoices.first {
+                #expect(model.deck.library.card(id) != nil)
+                model.selectCard(id)
+                daemon.answer()
+                second()
+                count += 1
+            }
+            let night = try #require(daemon.engine.state.lastSettledNight)
+            #expect(count == (night.reward?.hasBonus == true ? 2 : 1))
+            #expect(night.cardID != nil && model.engine.state == daemon.engine.state)
+        }
+        #expect(Set(model.deck.library.collection.map(\.id)) == daemon.engine.ownedCards)
+        #expect(daemon.engine.state.nights.contains { $0.bonusCardID != nil }) // At the latest after 7 mornings.
     }
 
     @Test func theDaemonCorrectsTheApp() {

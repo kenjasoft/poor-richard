@@ -18,6 +18,9 @@ extension RulesEngine {
     /// The settings that the editor shows: with the changes that did not start yet.
     public var newestSettings: RuleSettings { state.pending?.settings ?? state.settings }
 
+    /// The settings of the current night.
+    public var tonightSettings: RuleSettings { settings(for: state.currentDay) }
+
     /// Applies each stricter value tonight. All other values start on the night after tonight.
     public mutating func changeSettings(to new: RuleSettings) throws(RuleError) {
         advance()
@@ -29,6 +32,7 @@ extension RulesEngine {
             if state.openNight != nil { state.nights.removeLast() } // The wind-down started, but the schedule can still move.
             state.settings = new
             state.pending = nil
+            state.cards = nil // The enabled categories can be different.
             state.firstDay = AppState.firstNight(after: now, settings: new, timeZone: zone)
             state.currentDay = state.firstDay
             advance()

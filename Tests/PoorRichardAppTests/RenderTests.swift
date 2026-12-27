@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
+import PoorRichardContent
 import PoorRichardCore
 import PoorRichardStore
 @testable import PoorRichardApp
@@ -131,7 +132,7 @@ struct RenderTests {
         bench.go(9, 8)
         let night = try #require(model.morningPanel)
         #expect(night.day.day == 8)
-        try await render("ledger", MorningPanelView(model: model, night: night, showsLedger: true, openNights: {}), width: 460, height: 340)
+        try await render("ledger", MorningPanelView(model: model, night: night, step: .ledger, openNights: {}), width: 460, height: 340)
         try await render("calendar", NightsView(model: model), width: 760, height: 640)
         try await render("calendar-dark", NightsView(model: model), width: 760, height: 640, dark: true)
         try await render("details", DayDetails(model: model, day: SleepDay(year: 2026, month: 11, day: 3)), width: 300, height: 260)
@@ -146,5 +147,45 @@ struct RenderTests {
         try await render("settings-closed", SettingsView(model: model), width: 700, height: 560)
         try FileStateStore(file: folder.appending(path: "week/state.json")).save(model.engine.state)
         try FileUserDataStore(file: folder.appending(path: "week/user.json")).save(model.userData)
+    }
+
+    /// The reward with real cards. It needs a network.
+    @Test func cards() async throws {
+        _ = NSApplication.shared
+        let bench = try Bench()
+        let maker = CardMaker(index: try ContentIndex(folder: Bench.content), loader: WebLoader(cache: nil), folder: bench.cards)
+        let deck = CardDeck(content: Bench.content, loader: WebLoader(cache: nil), folder: bench.cards)
+        let model = try AppModel(time: bench.time, store: bench.store, userStore: bench.userStore, displays: bench.displays, session: bench.session, apps: bench.apps, deck: deck, pause: { _ in })
+        func shot(_ name: String, _ view: some View, width: CGFloat = 560, height: CGFloat = 640, dark: Bool = false) async throws { try await render(name, view, width: width, height: height, dark: dark) }
+        let cards = await withTaskGroup(of: Card?.self) { group in // Each category at the same time.
+            for category in CardCategory.allCases {
+                group.addTask { try? await maker.card(category, on: SleepDay(year: 2026, month: 11, day: 3), avoiding: [], texts: Set(WisdomText.allCases)) }
+            }
+            var cards: [Card] = []
+            for await card in group { if let card { cards.append(card) } }
+            return cards
+        }
+        #expect(cards.count == CardCategory.allCases.count)
+        for card in cards {
+            let view = CardView(card: card, library: deck.library, text: model.text).padding(28)
+            try await shot("card-\(card.category.rawValue)", view, dark: card.category == .space)
+            if card.puzzle != nil { try await shot("card-chess-open", CardView(card: card, library: deck.library, text: model.text, isOpen: true).padding(28)) }
+        }
+        model.update()
+        await deck.task?.value
+        model.update()
+        bench.time.now = nov(1, 21, 30); model.update()
+        try await shot("lock-card-line", LockView(model: model, isMain: true, wallpaper: nil), width: 1000, height: 640, dark: true)
+        bench.time.now = nov(1, 21, 40); model.update(); model.openCheckIn(); model.confirmCheckIn(checkedItems: [])
+        bench.time.now = nov(2, 8); model.update()
+        let night = try #require(model.openReward)
+        try await shot("reward-tiles", MorningPanelView(model: model, night: night, step: .reward, openNights: {}))
+        model.mainSection = .collection
+        try await shot("collection-waiting", MainView(model: model), width: 940, height: 680)
+        model.selectCard(night.cardChoices[0])
+        try await shot("reward-card", MorningPanelView(model: model, night: night, step: .reward, openNights: {}))
+        try await shot("collection", MainView(model: model), width: 940, height: 680)
+        try await shot("settings-rewards", SettingsView(model: model, section: .rewards), width: 700, height: 760)
+        try await shot("details-card", DayDetails(model: model, day: night.day), width: 300, height: 240)
     }
 }

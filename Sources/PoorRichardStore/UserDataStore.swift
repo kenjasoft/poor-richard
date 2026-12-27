@@ -10,6 +10,8 @@ public struct UserData: Equatable, Sendable, Codable {
     public var appUse: AppUse?
     /// Apps that the single-app mode hides now. After a crash, the next start shows them again.
     public var hiddenApps: Set<String>?
+    /// The picture of the card is the wallpaper of the day. Nil is off.
+    public var usesCardWallpaper: Bool?
 
     public struct AppUse: Equatable, Sendable, Codable {
         public var night: SleepDay

@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import OSLog
+import PoorRichardContent
 import PoorRichardCore
 import PoorRichardStore
 import PoorRichardSystem
@@ -25,7 +26,7 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     public enum Interruption: Equatable { case pause(until: Date), prompt }
 
     public enum MainSection: String, CaseIterable, Identifiable {
-        case nights = "Nights", notes = "Notes"
+        case nights = "Nights", collection = "Collection", notes = "Notes"
         public var id: Self { self }
     }
 
@@ -43,6 +44,10 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     /// The view that the main window shows, and the note that it scrolls to.
     public var mainSection = MainSection.nights
     public var selectedNote: SleepDay?
+    /// The card that the collection opens.
+    public var selectedCard: String?
+    /// The cards for the mornings, and the collection.
+    public let deck: CardDeck
 
     @ObservationIgnored let time: any TimeSource
     @ObservationIgnored private let keeper: any StateKeeper
@@ -51,6 +56,7 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     @ObservationIgnored private let session: any SessionReading
     @ObservationIgnored private let pause: @Sendable (Duration) async -> Void
     @ObservationIgnored weak var lock: (any LockPresenting)?
+    @ObservationIgnored var wallpaper: (any WallpaperChanging)?
     @ObservationIgnored weak var restrictions: (any RestrictionApplying)?
     /// The user closed a pause or a prompt, so its window must go away before the next second.
     @ObservationIgnored var closedInterruption: () -> Void = {}
@@ -59,7 +65,8 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     @ObservationIgnored private var savedUserData: UserData
 
     public init(time: any TimeSource, keeper: any StateKeeper, state: AppState, userStore: any UserDataStore, displays: any DisplaySleeping,
-                session: any SessionReading, apps: any AppControlling, pause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) {
+                session: any SessionReading, apps: any AppControlling, deck: CardDeck, pause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) {
+        self.deck = deck
         self.time = time
         self.keeper = keeper
         self.userStore = userStore
@@ -72,6 +79,7 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         savedUserData = data
         appLimits = AppLimits(apps: apps, use: data.appUse, hidden: data.hiddenApps ?? [])
         now = time.now
+        deck.collect(from: state.nights)
         // A wait continues after a restart of the app.
         switch state.pendingWait?.kind {
         case .borrow: lockPanel = .borrow
@@ -83,18 +91,21 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     /// Without the daemon. Tests and DEBUG builds use it.
     /// - Throws: `StateStoreError` if the state file is damaged. The app must not continue with an empty state.
     public convenience init(time: any TimeSource, store: any StateStore, userStore: any UserDataStore, displays: any DisplaySleeping,
-                            session: any SessionReading, apps: any AppControlling, pause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) throws {
+                            session: any SessionReading, apps: any AppControlling, deck: CardDeck, pause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) throws {
         let keeper = try FileKeeper(store: store)
         var engine = RulesEngine(state: keeper.saved ?? AppState(installedAt: time.now, timeZone: time.timeZone), time: time)
         engine.recoverAfterInterruption()
-        self.init(time: time, keeper: keeper, state: engine.state, userStore: userStore, displays: displays, session: session, apps: apps, pause: pause)
+        self.init(time: time, keeper: keeper, state: engine.state, userStore: userStore, displays: displays, session: session, apps: apps, deck: deck, pause: pause)
     }
 
     public var phase: Phase { engine.phase }
     public var text: Phrases { Phrases(timeZone: time.timeZone) }
 
     /// Follows the clock. The app calls this each second and after each event.
-    public func update() { finish(.sync) }
+    public func update() {
+        finish(.sync)
+        prepareCards()
+    }
 
     private func finish(_ command: RuleCommand) {
         refresh()
@@ -126,6 +137,7 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         keepHiddenApps()
         updateInterruption()
         showMorningPanelIfNeeded()
+        if session.isActive { wallpaper?.update(cardWallpaper) }
     }
 
     private func keepHiddenApps() {
@@ -340,6 +352,41 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         userData.lastMorningPanel = night.day
         morningPanel = nil
         update()
+    }
+
+    // MARK: Cards
+
+    /// The next morning gets its cards in the day. At the start of the wind-down, bundled cards replace the missing ones.
+    private func prepareCards() {
+        guard let cards = deck.update(engine, now: now), let night = engine.state.cards?.night else { return }
+        let command = RuleCommand.prepareCards(cards, for: night)
+        do { try engine.perform(command) } catch { return appLog.error("the cards are not valid: \(String(describing: error), privacy: .public)") }
+        finish(command)
+    }
+
+    /// The newest finished night, if the user can still take a card for it.
+    public var openReward: NightRecord? { engine.state.lastSettledNight.flatMap { $0.cardChoices.isEmpty ? nil : $0 } }
+
+    /// Puts a card into the collection.
+    public func selectCard(_ id: String) {
+        guard perform(.selectCard(id)) == nil, let night = engine.state.lastSettledNight else { return }
+        deck.collect(from: [night])
+        wallpaper?.update(cardWallpaper)
+    }
+
+    public var usesCardWallpaper: Bool {
+        get { userData.usesCardWallpaper ?? false }
+        set {
+            userData.usesCardWallpaper = newValue ? true : nil
+            update()
+        }
+    }
+
+    /// The picture for today: the card of the last night. It goes away at the next wake time.
+    var cardWallpaper: URL? {
+        guard usesCardWallpaper, let night = engine.state.lastSettledNight else { return nil }
+        return [night.cardID, night.bonusCardID].lazy.compactMap { $0 }.compactMap { [deck] in deck.library.card($0)?.picture }
+            .first(where: \.isWallpaper).map(deck.library.file(of:))
     }
 
     // MARK: Settings

@@ -1,0 +1,3823 @@
+{
+  "games" : [
+    {
+      "article" : "Opera Game",
+      "fen" : "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16",
+      "id" : "opera-1858",
+      "solution" : [
+        "b3b8",
+        "d7b8",
+        "d1d8"
+      ],
+      "story" : "Paul Morphy from New Orleans was 21 years old when he visited Paris. A duke and a count invited him to their box at the opera and played against him together. Morphy brought out a new piece with almost every move, while his opponents moved the same pieces again and again. Then he gave away his queen. The knight had to take it, and the rook gave mate on the open file. Of White's large and small pieces, only a rook and a bishop are left at the end, and together they give the mate. Teachers still use this game to show why quick development is important.",
+      "subtitle" : "Morphy – Duke Karl and Count Isouard, Paris 1858",
+      "title" : "The Opera Game"
+    },
+    {
+      "article" : "Immortal Game",
+      "fen" : "r1bk2nr/p2p1pNp/n2B4/1p1NP2P/6P1/3P1Q2/P1P1K3/q5b1 w - - 1 22",
+      "id" : "immortal-1851",
+      "solution" : [
+        "f3f6",
+        "g8f6",
+        "d6e7"
+      ],
+      "story" : "Adolf Anderssen and Lionel Kieseritzky played this game for pleasure, during the great London tournament of 1851. Anderssen was a mathematics teacher from Breslau. In 23 moves, he gave away a bishop, both rooks, and at last his queen. With three small pieces, he then gave mate. Black still had almost his full army, but most of it stood at home and could not help the king. Later writers called it the Immortal Game. It shows an old truth of chess: the number of pieces is less important than the number of pieces that take part.",
+      "subtitle" : "Anderssen – Kieseritzky, London 1851",
+      "title" : "The Immortal Game"
+    },
+    {
+      "article" : "Evergreen Game",
+      "fen" : "1r2k1r1/pbppnp1p/1b3P2/8/Q7/B1PB1q2/P4PPP/3R2K1 w - - 0 21",
+      "id" : "evergreen-1852",
+      "solution" : [
+        "a4d7",
+        "e8d7",
+        "d3f5",
+        "d7e8",
+        "f5d7",
+        "e8f8",
+        "a3e7"
+      ],
+      "story" : "One year after the Immortal Game, Adolf Anderssen made another masterpiece in Berlin. His opponent, Jean Dufresne, was a strong player and later wrote a popular chess book. Dufresne had his own threat: his queen and his bishop were ready to give mate next to the white king. So Anderssen could not lose one move. He gave his queen, and the two bishops then hunted the king with check after check. Wilhelm Steinitz, the later world champion, called this game the evergreen in the laurel crown of Anderssen. The name stayed.",
+      "subtitle" : "Anderssen – Dufresne, Berlin 1852",
+      "title" : "The Evergreen Game"
+    },
+    {
+      "article" : "Richard Réti",
+      "fen" : "rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9",
+      "id" : "reti-1910",
+      "solution" : [
+        "d3d8",
+        "e8d8",
+        "d2g5",
+        "d8c7",
+        "g5d8"
+      ],
+      "story" : "Richard Réti and Savielly Tartakower played this short game in Vienna. Black took a knight in the center and thought that he had won a piece. But the queen on d8 was a gift with a price. When the king took it, the white bishop moved and gave check together with the rook behind it. Against a double check, only the king can move. Both possible squares lead to mate on the next move. Réti later became famous for quiet, modern openings, and also for his beautiful endgame studies. This game shows that he knew the old attacking style too.",
+      "subtitle" : "Réti – Tartakower, Vienna 1910",
+      "title" : "Mate in eleven moves"
+    },
+    {
+      "article" : "Légal Trap",
+      "fen" : "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+      "id" : "legal",
+      "solution" : [
+        "f3e5",
+        "g4d1",
+        "c4f7",
+        "e8e7",
+        "c3d5"
+      ],
+      "story" : "Monsieur de Légal was a chess teacher at the Café de la Régence in Paris. His best student was Philidor, the strongest player of the 18th century. The trap with his name is still a danger for beginners. The knight on f3 seems to be fixed, because the queen stands behind it. But the knight moves anyway. If Black takes the queen, a bishop and two knights give mate in the middle of the board. The better answer is to take the knight, but then White has won a pawn. A pin against the queen is never complete.",
+      "subtitle" : "A classic pattern from Paris, 18th century",
+      "title" : "The trap of Monsieur de Légal"
+    },
+    {
+      "article" : "Edward Lasker",
+      "fen" : "rn3rk1/pbppq1pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R w KQ - 6 11",
+      "id" : "lasker-thomas-1912",
+      "solution" : [
+        "h5h7",
+        "g8h7",
+        "e4f6"
+      ],
+      "story" : "Edward Lasker was an engineer and a distant relative of the world champion Emanuel Lasker. Soon after he arrived in London, he played this quick game against Sir George Thomas, who was also a champion in badminton. Lasker gave his queen on h7. After the double check, the black king could not go back. It had to walk across the full board, from one side to the other, with a check on each step. On move 18, it stood on the first rank among the white pieces, and White gave mate with a quiet move of his own king.",
+      "subtitle" : "Edward Lasker – Thomas, London 1912",
+      "title" : "The king walks to his mate"
+    },
+    {
+      "article" : "The Game of the Century (chess)",
+      "fen" : "r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3R1K1R b - - 3 17",
+      "id" : "century-1956",
+      "solution" : [
+        "g4e6"
+      ],
+      "story" : "Bobby Fischer was 13 years old when he played this game against Donald Byrne, one of the best players in the United States. White attacked the black queen. Fischer did not move it. He moved his bishop to e6 and left the queen on the board as a gift. Byrne took it, and Fischer's small pieces then attacked the white king again and again. They won a rook, two bishops, and a pawn for the queen, and later the game. A chess journalist called it the Game of the Century. Fischer became world champion 16 years later.",
+      "subtitle" : "Donald Byrne – Fischer, New York 1956",
+      "title" : "The Game of the Century"
+    },
+    {
+      "article" : "Levitsky versus Marshall",
+      "fen" : "5rk1/pp4pp/4p3/2R3Q1/3n4/2q4r/P1P2PPP/5RK1 b - - 1 23",
+      "id" : "marshall-1912",
+      "solution" : [
+        "c3g3"
+      ],
+      "story" : "Frank Marshall was the champion of the United States and a famous attacker. In this position, he put his queen on a square where three different white pieces can take it. Each capture loses. If a pawn takes the queen, a knight or a rook gives mate. If White's own queen takes it, Black wins a piece with a simple exchange. White saw this and stopped the game at once. A story says that the public then threw gold coins on the board. Nobody knows if this is true, but the move is still one of the most famous in chess.",
+      "subtitle" : "Levitsky – Marshall, Breslau 1912",
+      "title" : "The shower of gold"
+    },
+    {
+      "article" : "Rotlewi versus Rubinstein",
+      "fen" : "2rr2k1/1b3ppp/pb2p3/1p2P3/1P2BPnq/P1N3P1/1B2Q2P/R4R1K b - - 0 22",
+      "id" : "rubinstein-1907",
+      "solution" : [
+        "c8c3"
+      ],
+      "story" : "Akiba Rubinstein was known for calm and exact play, mostly in endgames. But this game from Łódź is pure attack. White has just attacked the black queen with a pawn. Rubinstein leaves the queen there and takes a knight with his rook. After that, he also offers the second rook. At the end, four black pieces point at the white king, and White cannot stop all of them. The white queen stands beside its king and can only watch. White gave up after 25 moves. In a competition for the most beautiful games, this one is always near the top.",
+      "subtitle" : "Rotlewi – Rubinstein, Łódź 1907",
+      "title" : "Rubinstein's Immortal Game"
+    },
+    {
+      "article" : "Kasparov's Immortal",
+      "fen" : "b2r3r/k4p1p/p2q1np1/Np1P4/3p1Q2/P4PPB/1PP4P/1K2R3 w - - 0 25",
+      "id" : "kasparov-1999",
+      "solution" : [
+        "e1e7"
+      ],
+      "story" : "Garry Kasparov had already given one rook on move 24. Now he offers the second one with check. If the black queen takes it, the white queen takes the pawn on d4 with check, and the black king has no safe place. Veselin Topalov saw this and moved his king away. The king then walked across the full board to the first rank, while White attacked it with each move. Kasparov said that he saw the main ideas of the long combination in advance. Many players call it the best game of his life, and some call it the best attack of modern chess.",
+      "subtitle" : "Kasparov – Topalov, Wijk aan Zee 1999",
+      "title" : "Kasparov's Immortal"
+    },
+    {
+      "article" : "Carlos Torre Repetto",
+      "fen" : "r3rnk1/pb3pp1/3pp2p/1q4BQ/1P1P4/4N1R1/P4PPP/4R1K1 w - - 4 25",
+      "id" : "torre-1925",
+      "solution" : [
+        "g5f6",
+        "b5h5",
+        "g3g7"
+      ],
+      "story" : "Carlos Torre was a young player from Mexico. In Moscow, he met Emanuel Lasker, who had been world champion for 27 years. Torre moved his bishop to f6 and gave away his queen. Then the windmill started. The rook gives check on g7, moves away with a second check from the bishop, takes something, and comes back. The king can only step between two squares while the rook collects one piece after the other. After that, White also won the queen back and was far ahead. Teachers still use this game to explain the pattern.",
+      "subtitle" : "Torre – Emanuel Lasker, Moscow 1925",
+      "title" : "The windmill"
+    },
+    {
+      "article" : "Curt von Bardeleben",
+      "fen" : "r1r1k3/pp1qn2p/5pp1/3p2N1/6Q1/8/PP3PPP/2R1R1K1 w - - 2 22",
+      "id" : "steinitz-1895",
+      "solution" : [
+        "e1e7",
+        "e8f8",
+        "e7f7"
+      ],
+      "story" : "Wilhelm Steinitz was the first official world champion. In Hastings, he put his rook on e7, next to the black king and the black queen. If the king takes it, White attacks with all pieces and wins. If the queen takes it, White wins the rook on c8 with check. So the rook continued to give check on f7, g7, and h7, and nobody could take it. Curt von Bardeleben then saw the end. He did not say a word. He left the room and did not come back, and his clock ran until his time was over.",
+      "subtitle" : "Steinitz – von Bardeleben, Hastings 1895",
+      "title" : "The rook that nobody can take"
+    },
+    {
+      "article" : "Botvinnik versus Capablanca, AVRO 1938",
+      "fen" : "8/p3q1kp/1p2Pnp1/3pQ3/2pP4/1nP3N1/1B4PP/6K1 w - - 5 30",
+      "id" : "botvinnik-1938",
+      "solution" : [
+        "b2a3",
+        "e7a3",
+        "g3h5"
+      ],
+      "story" : "The strongest players of the world met in the Netherlands in 1938. Mikhail Botvinnik was 27 years old. José Raúl Capablanca was a former world champion and almost never lost. White has a strong pawn on e6, but the black queen stops it. So Botvinnik offered his bishop on the edge of the board. When the queen takes it, it cannot guard the king anymore. Then he also gave a knight. The white king walked to the other side to escape from the checks, and the pawn decided the game. Ten years later, Botvinnik became world champion.",
+      "subtitle" : "Botvinnik – Capablanca, Rotterdam 1938",
+      "title" : "The bishop on the edge"
+    },
+    {
+      "article" : "Nigel Short",
+      "fen" : "2b1rrk1/2pR1p2/1pq1pQp1/p3P2p/P1PR1K1P/5N2/2P2PP1/8 w - - 6 34",
+      "id" : "short-1991",
+      "solution" : [
+        "f4g5"
+      ],
+      "story" : "In chess, the king usually hides behind his pawns until most pieces are gone. Nigel Short did the opposite. White's queen and rooks control the full board, and Black can only wait. But White needs one more attacker, so the king comes himself: from g1 to h2, g3, f4, and g5. The next step is h6, and then the queen gives mate on g7. Jan Timman, one of the best players of his time, had no defense and gave up. Two years later, Short played for the world championship against Garry Kasparov.",
+      "subtitle" : "Short – Timman, Tilburg 1991",
+      "title" : "The king goes for a walk"
+    },
+    {
+      "article" : "Deep Blue versus Garry Kasparov",
+      "fen" : "r1bqkb1r/pp1n1pp1/2p1pn1p/6N1/3P4/3B1N2/PPP2PPP/R1BQK2R w KQkq - 0 8",
+      "id" : "deep-blue-1997",
+      "solution" : [
+        "g5e6"
+      ],
+      "story" : "This was the last game of the match between the IBM computer Deep Blue and the world champion Garry Kasparov. The score was equal. Kasparov used a solid opening but moved a pawn to h6 too early. The computer gave a knight for a pawn, and the black king had to stay in the center. After only 19 moves, Kasparov gave up. It was the first time that a computer won a match against a world champion under normal tournament rules. The knight move was already known from other games, and the engineers had put it into the opening library of the machine.",
+      "subtitle" : "Deep Blue – Kasparov, New York 1997",
+      "title" : "The machine gives a knight"
+    },
+    {
+      "article" : "Louis Paulsen",
+      "fen" : "4r1k1/p1pb1ppp/Qbp1r3/8/1P6/2Pq1B2/R2P1PPP/2B2RK1 b - - 4 17",
+      "id" : "morphy-1857",
+      "solution" : [
+        "d3f3",
+        "g2f3",
+        "e6g6"
+      ],
+      "story" : "Louis Paulsen and Paul Morphy met in the final of the first American chess congress. The black queen on d3 already stopped the development of White. Then Morphy gave it for a bishop. The pawns in front of the white king were gone, and the rooks and the bishops of Black came in from all sides. Paulsen was a very careful player and used a lot of time, but he found no defense. Morphy won the congress and left for Europe in the next year. Only a few years later, he stopped to play serious chess.",
+      "subtitle" : "Paulsen – Morphy, New York 1857",
+      "title" : "A queen for a broken wall"
+    },
+    {
+      "article" : "Johannes Zukertort",
+      "fen" : "2r4k/pb2q2P/1p6/3Pp3/4p3/1P2R3/PBrQ2PP/5RK1 w - - 0 28",
+      "id" : "zukertort-1883",
+      "solution" : [
+        "d2b4"
+      ],
+      "story" : "Johannes Zukertort won the great London tournament of 1883, three points in front of Steinitz. His best game was this one. Black has a rook on the second rank and attacks the white queen. Zukertort does not move back. He puts the queen on b4, where the black queen can take it. But the black queen must also guard the point e5. If it leaves, the bishop on b2 takes the pawn and helps to give mate. Three years later, Zukertort lost the first official match for the world championship against Steinitz.",
+      "subtitle" : "Zukertort – Blackburne, London 1883",
+      "title" : "The queen offers herself"
+    },
+    {
+      "article" : "Ossip Bernstein",
+      "fen" : "3r2k1/p4ppp/1q6/8/8/2R1P3/P3QPPP/6K1 b - - 0 29",
+      "id" : "capablanca-1914",
+      "solution" : [
+        "b6b2"
+      ],
+      "story" : "José Raúl Capablanca visited Moscow and played against Ossip Bernstein, a strong master and a lawyer. White had just won a pawn and thought that everything was safe. But his king had no free square on the last rank. The black queen went to b2, next to the white queen. If White takes it, the rook on d8 gives mate on d1. If the white queen moves away, Black wins the rook on c3. Bernstein gave up at once. Remember this pattern: before you take the last pawn, give your king a small window.",
+      "subtitle" : "Bernstein – Capablanca, Moscow 1914",
+      "title" : "The last rank"
+    },
+    {
+      "article" : "Emanuel Lasker",
+      "fen" : "r4rk1/1b2bppp/ppq1p3/2ppB2n/5P2/1P1BP3/P1PPQ1PP/R4RK1 w - - 0 15",
+      "id" : "lasker-bauer-1889",
+      "solution" : [
+        "d3h7",
+        "g8h7",
+        "e2h5",
+        "h7g8",
+        "e5g7",
+        "g8g7",
+        "h5g4"
+      ],
+      "story" : "Emanuel Lasker was 20 years old and almost unknown when he played this game in Amsterdam. He gave both bishops, one after the other, and removed the pawns in front of the black king. Then the queen and a rook entered the attack. Black had to give his queen to stop the mate, and White also won a bishop. Today, players call this pattern the double bishop sacrifice, and it has decided many games since then. Five years later, Lasker became world champion. He kept the title for 27 years, longer than all others.",
+      "subtitle" : "Emanuel Lasker – Bauer, Amsterdam 1889",
+      "title" : "Two bishops for a king"
+    }
+  ],
+  "puzzles" : [
+    {
+      "fen" : "r4rk1/p3ppbp/Pp1q1np1/3PpbB1/2B5/2N2P2/1PPQ2PP/3RR1K1 b - - 0 18",
+      "id" : "001wr",
+      "rating" : 1033,
+      "solution" : [
+        "d6c5",
+        "g1h1",
+        "c5c4"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "8/4R3/p4kpp/3B4/5q2/8/5P1P/6K1 w - - 6 41",
+      "id" : "001xl",
+      "rating" : 1163,
+      "solution" : [
+        "e7f7",
+        "f6e5",
+        "f7f4"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "1r3k1r/pNqnppb1/6pn/2p3Np/7P/2P2Q2/PP3PP1/R1B1K2R w KQ - 3 16",
+      "id" : "003S3",
+      "rating" : 1319,
+      "solution" : [
+        "g5e6",
+        "f8g8",
+        "e6c7"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "r3kb1r/p4ppp/b3p3/2pq4/3Q4/4BN2/PPP2PPP/R3K2R w KQkq - 0 12",
+      "id" : "003jb",
+      "rating" : 1067,
+      "solution" : [
+        "d4a4",
+        "a6b5",
+        "a4b5"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "5Q2/8/1bk1p1p1/5p2/3p4/5qPK/7P/8 w - - 2 52",
+      "id" : "004mT",
+      "rating" : 1354,
+      "solution" : [
+        "f8a8",
+        "c6d6",
+        "a8f3"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "5rk1/1p2p2p/p2p4/2pPb2R/2P1P3/1P1BKPrR/8/8 w - - 5 31",
+      "id" : "0050w",
+      "rating" : 1104,
+      "solution" : [
+        "h3g3",
+        "e5g3",
+        "h5g5",
+        "g8f7",
+        "g5g3"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "4rk2/p4q2/1p3Q1b/8/1p5N/2P1p3/P3P3/2K5 w - - 1 44",
+      "id" : "005Bm",
+      "rating" : 1284,
+      "solution" : [
+        "h4g6",
+        "f8g8",
+        "f6h8"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "3rk2r/2qn2p1/p1Q1p3/3n3p/8/8/PP4PP/5R1K w k - 0 24",
+      "id" : "005nD",
+      "rating" : 1089,
+      "solution" : [
+        "c6e6",
+        "d5e7",
+        "e6f7"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "r1q3k1/3nbppp/pp2p3/4B3/8/2N2Q2/PPPR1PPP/6K1 w - - 1 19",
+      "id" : "0068B",
+      "rating" : 1430,
+      "solution" : [
+        "d2d7",
+        "c8d7",
+        "f3a8"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "r3k1nr/1pp2ppp/1pnp4/4p1q1/2B1P3/3P1Q1P/PPP2PP1/R4RK1 w kq - 0 12",
+      "id" : "007tv",
+      "rating" : 1128,
+      "solution" : [
+        "f3f7",
+        "e8d8",
+        "f7f8",
+        "d8d7",
+        "f8a8"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "3r3k/6p1/4Q3/4B3/1p3P2/4PKP1/3q4/8 w - - 18 52",
+      "id" : "009BH",
+      "rating" : 1400,
+      "solution" : [
+        "e6h6",
+        "h8g8",
+        "h6g7"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "r1b1k1nr/ppp2pbp/3p1qp1/4p3/2BnP3/N2P2QP/PPP2PP1/R1B1K2R w KQkq - 0 10",
+      "id" : "009FP",
+      "rating" : 1313,
+      "solution" : [
+        "c1g5",
+        "f6g5",
+        "g3g5"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "r3r1k1/1p3p1p/p1p3p1/8/6bP/Q3b1P1/PP2B3/R3K2R b KQ - 0 20",
+      "id" : "009zS",
+      "rating" : 1457,
+      "solution" : [
+        "g4e2",
+        "e1e2",
+        "e3c5",
+        "e2f3",
+        "c5a3"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "8/7Q/3p1kp1/1p6/2b5/2q4P/5PPK/8 w - - 0 37",
+      "id" : "00AB1",
+      "rating" : 1129,
+      "solution" : [
+        "h7h8",
+        "f6e6",
+        "h8c3"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "3r1rk1/1p2q1pp/5p2/8/1P1n4/6Q1/PPBB1PPP/R4RK1 b - - 0 20",
+      "id" : "00Aas",
+      "rating" : 1128,
+      "solution" : [
+        "d4e2",
+        "g1h1",
+        "e2g3",
+        "f2g3",
+        "d8d2"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "3r4/4kp1p/1PQ1p1p1/p3b3/1p2P2P/1P5K/6P1/8 b - - 2 36",
+      "id" : "00AdI",
+      "rating" : 1289,
+      "solution" : [
+        "d8d3",
+        "g2g3",
+        "d3g3",
+        "h3h2",
+        "g3c3"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "8/1R6/p1pk4/2q3bp/1QP5/P7/KP6/3r4 w - - 3 45",
+      "id" : "00AoZ",
+      "rating" : 1088,
+      "solution" : [
+        "b7d7",
+        "d6d7",
+        "b4c5"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "1r6/p2kp1P1/3p4/2pP4/2P2B2/1N6/p4PK1/8 w - - 0 42",
+      "id" : "00BCa",
+      "rating" : 1372,
+      "solution" : [
+        "b3c5",
+        "d6c5",
+        "f4b8",
+        "a2a1q",
+        "g7g8q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "r4rk1/1Q2bppp/p1N1p3/1p1q4/2pP1n2/2P5/PP3PPP/R4RK1 w - - 2 19",
+      "id" : "00BJm",
+      "rating" : 1142,
+      "solution" : [
+        "c6e7",
+        "g8h8",
+        "e7d5"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "rnbqk2r/pp3ppp/5n2/4N3/2p5/2P5/P1PPQPPP/R1B1K2R w KQkq - 0 9",
+      "id" : "00Bul",
+      "rating" : 1191,
+      "solution" : [
+        "e5c6",
+        "c8e6",
+        "c6d8"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "3r1bnr/2p2ppp/2bk4/R7/5P2/2N5/4N1PP/1R4K1 w - - 4 22",
+      "id" : "00DkJ",
+      "rating" : 1480,
+      "solution" : [
+        "b1d1",
+        "d6e7",
+        "a5e5",
+        "e7f6",
+        "d1d8"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "3rr1k1/p4pp1/1pp4p/3pPQ2/1P3P2/2P2RqP/P2R2P1/6K1 b - - 2 24",
+      "id" : "00EBZ",
+      "rating" : 818,
+      "solution" : [
+        "g3e1",
+        "g1h2",
+        "e1d2"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "5qk1/pQ3p2/7p/b2N1bp1/P3r3/5K2/7P/R4B2 w - g6 0 25",
+      "id" : "00Evs",
+      "rating" : 1054,
+      "solution" : [
+        "d5f6",
+        "g8h8",
+        "f6e4"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "3r4/5k2/p4Pp1/2K3Pp/2R5/P7/8/8 b - - 0 51",
+      "id" : "00G81",
+      "rating" : 1488,
+      "solution" : [
+        "d8c8",
+        "c5d4",
+        "c8c4",
+        "d4c4",
+        "h5h4"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "R7/5pk1/4pn1p/8/3NP3/5P2/6PP/2rB2K1 b - - 0 31",
+      "id" : "00HEx",
+      "rating" : 906,
+      "solution" : [
+        "c1d1",
+        "g1f2",
+        "d1d4"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "2k3r1/1p1q3p/1p2p3/1NbpQr2/P1p2P2/6P1/6KP/R4R2 w - - 1 32",
+      "id" : "00ICz",
+      "rating" : 1181,
+      "solution" : [
+        "b5a7",
+        "c8d8",
+        "e5b8",
+        "d8e7",
+        "b8g8"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "8/2p5/pp1p4/3P1N2/PPP1Pp2/5n1p/5K1k/8 w - - 0 47",
+      "id" : "00InW",
+      "rating" : 1455,
+      "solution" : [
+        "f2f3",
+        "h2g1",
+        "f3f4",
+        "h3h2",
+        "f5g3"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "1r3k2/1p1q1p2/p2p2p1/2pP2bp/2P1n1n1/1PQ3P1/P3N1K1/3N1R1R w - - 0 29",
+      "id" : "00KMV",
+      "rating" : 896,
+      "solution" : [
+        "c3h8",
+        "f8e7",
+        "h8b8"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "8/r4k2/7R/3n1PK1/8/8/8/8 w - - 4 57",
+      "id" : "00KOz",
+      "rating" : 960,
+      "solution" : [
+        "h6h7",
+        "f7f8",
+        "h7a7"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "1r4k1/4Pp1p/p5pb/2q5/p2n4/P2Q2B1/r2N1PPP/3KR2R w - - 1 28",
+      "id" : "00L4x",
+      "rating" : 1206,
+      "solution" : [
+        "e7e8q",
+        "b8e8",
+        "e1e8"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "2r3k1/2r3p1/p3pqQ1/1p1p4/nP1P4/2P4R/P4PPP/2R3K1 w - - 1 31",
+      "id" : "00M1q",
+      "rating" : 1493,
+      "solution" : [
+        "g6h7",
+        "g8f7",
+        "h3f3",
+        "f6f3",
+        "g2f3"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "8/8/2B5/4pK2/3k1pPp/7P/8/6n1 w - - 4 58",
+      "id" : "00MWz",
+      "rating" : 860,
+      "solution" : [
+        "g4g5",
+        "g1e2",
+        "g5g6"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "r1b3rk/2q2p2/1n2p2n/p2pP1NP/P1pP1QP1/1pP5/1P3PB1/R3R1K1 w - - 5 27",
+      "id" : "00Myw",
+      "rating" : 1405,
+      "solution" : [
+        "f4f6",
+        "g8g7",
+        "f6h6"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "6k1/1p3pp1/pB2q2p/2P1b3/1P6/6QP/4r1P1/3R3K w - - 5 34",
+      "id" : "00Nej",
+      "rating" : 1007,
+      "solution" : [
+        "d1d8",
+        "g8h7",
+        "g3d3",
+        "e6g6",
+        "d3e2"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "5k2/R3Rp2/6p1/1p5p/1P1r3K/2n5/7P/8 w - - 8 44",
+      "id" : "00O3h",
+      "rating" : 1192,
+      "solution" : [
+        "h4g5",
+        "c3e4",
+        "g5h6"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "3r1q1k/p1pb2pp/1pnp4/6N1/5B2/1Q4P1/PP4PP/4R2K w - - 0 25",
+      "id" : "00PGi",
+      "rating" : 1081,
+      "solution" : [
+        "g5f7",
+        "f8f7",
+        "b3f7"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "3k4/ppp2p1r/4p2P/5n2/3PK1N1/2P5/P1P3P1/7R b - - 0 30",
+      "id" : "00Rcs",
+      "rating" : 869,
+      "solution" : [
+        "f5g3",
+        "e4f4",
+        "g3h1"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "8/2Q5/2p2nk1/4K3/2r5/8/8/8 b - - 5 71",
+      "id" : "00SCA",
+      "rating" : 1430,
+      "solution" : [
+        "c4e4",
+        "e5d6",
+        "f6e8",
+        "d6d7",
+        "e8c7"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "4k3/1R6/6N1/5p1p/7P/2r3PK/5b2/8 b - - 0 47",
+      "id" : "00Ta0",
+      "rating" : 1163,
+      "solution" : [
+        "c3g3",
+        "h3h2",
+        "g3g6"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "r6r/4kppp/2pNpnq1/p1P1n3/8/B3P3/PP1Q1PPP/3R1RK1 b - - 8 20",
+      "id" : "00Tdk",
+      "rating" : 1040,
+      "solution" : [
+        "e5f3",
+        "g1h1",
+        "f3d2"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "8/1kp5/4n3/3p4/r2P3R/2K2N1P/8/8 b - - 6 48",
+      "id" : "00TiV",
+      "rating" : 1046,
+      "solution" : [
+        "a4a3",
+        "c3c2",
+        "a3f3"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "5r1k/1pN3p1/7p/pP6/P3P3/2PP3P/3BnbPK/R7 b - - 0 27",
+      "id" : "00Tll",
+      "rating" : 1467,
+      "solution" : [
+        "f2g3",
+        "h2h1",
+        "g3c7"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "1r1q1rk1/1b4b1/4p1Bp/3pP3/p2B2P1/7Q/PPP5/2KR3R b - - 0 23",
+      "id" : "00UgJ",
+      "rating" : 908,
+      "solution" : [
+        "d8g5",
+        "c1b1",
+        "g5g6"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "4Q3/4qppk/2p2b1p/1p2pP2/2r1B3/5P1P/6P1/5R1K w - - 4 34",
+      "id" : "00Uo9",
+      "rating" : 1139,
+      "solution" : [
+        "e8e7",
+        "f6e7",
+        "f5f6",
+        "c4e4",
+        "f6e7"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "6R1/8/8/2P5/1K6/3r4/PP3kp1/8 b - - 0 52",
+      "id" : "00X0Q",
+      "rating" : 1443,
+      "solution" : [
+        "d3g3",
+        "g8g3",
+        "f2g3",
+        "c5c6",
+        "g2g1q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "rnbq1rk1/pp2b2p/4p2Q/3p1p2/2pP4/P1N5/1PP1PPPP/2KR1BNR b - - 0 11",
+      "id" : "00Y5Q",
+      "rating" : 883,
+      "solution" : [
+        "e7g5",
+        "h6g5",
+        "d8g5"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "b6k/8/1Q4p1/4q2p/5r1P/P1N3R1/1PP3PK/8 b - - 4 35",
+      "id" : "00YbZ",
+      "rating" : 1380,
+      "solution" : [
+        "f4h4",
+        "h2g1",
+        "e5e1"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "2r5/4kp2/p3p2q/1p3nNP/3rQP2/P1N5/1P3K2/6R1 w - - 0 35",
+      "id" : "00Ybq",
+      "rating" : 1238,
+      "solution" : [
+        "e4b7",
+        "d4d7",
+        "b7c8"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "2R5/5pk1/pb4p1/1p1q4/3P1P1p/P3r2P/1PQ3P1/3R3K b - - 7 45",
+      "id" : "00ZSd",
+      "rating" : 1250,
+      "solution" : [
+        "e3h3",
+        "h1g1",
+        "b6d4",
+        "d1d4",
+        "d5d4"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "r1b2bnr/ppQp3p/2n2q1k/6pP/2B1P3/2PP4/PP3PP1/RNB1K2R b KQ - 0 11",
+      "id" : "00ZWf",
+      "rating" : 1397,
+      "solution" : [
+        "f8d6",
+        "c7d6",
+        "f6d6"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "1Q6/3kr3/2q4p/2p1pp1P/2Bb4/1P6/P6K/4R3 w - - 5 44",
+      "id" : "00ZeT",
+      "rating" : 1280,
+      "solution" : [
+        "c4b5",
+        "c6b5",
+        "b8b5"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "r2q1rk1/pp2bpp1/2p1b2p/4P3/3PNn2/1P1Q3P/P4BP1/1BR2RK1 w - - 5 26",
+      "id" : "00aCb",
+      "rating" : 1179,
+      "solution" : [
+        "e4f6",
+        "g7f6",
+        "d3h7"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "r5k1/1p3p2/2p1ppp1/3p4/2nP4/1QB4P/rPP1BPP1/qNKR3R b - - 4 22",
+      "id" : "00aDl",
+      "rating" : 1359,
+      "solution" : [
+        "a1b1",
+        "c1b1",
+        "a2a1"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "2r4k/6RP/8/3p4/pp1qn3/3N1Q2/PPP5/1K5R b - - 0 35",
+      "id" : "00bTs",
+      "rating" : 1103,
+      "solution" : [
+        "e4d2",
+        "b1a1",
+        "d2f3"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "6k1/R3K3/8/1r6/5r2/p4N2/8/5R2 b - - 4 50",
+      "id" : "00coU",
+      "rating" : 1459,
+      "solution" : [
+        "f4f7",
+        "e7d6",
+        "f7a7"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "8/5p2/6p1/1p1N1k2/1P1K4/2P3P1/8/5b2 w - - 1 49",
+      "id" : "00cud",
+      "rating" : 989,
+      "solution" : [
+        "d5e3",
+        "f5e6",
+        "e3f1"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "2rknb2/3q1pp1/p1pP3r/1pQ1P3/5P1p/1P4P1/PB4K1/3R4 w - - 0 28",
+      "id" : "00cy1",
+      "rating" : 1216,
+      "solution" : [
+        "c5b6",
+        "e8c7",
+        "d6c7"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "5q2/3n1rk1/3p2p1/p1p5/1pP2NP1/3PNp1P/PP5K/3Q4 w - - 2 31",
+      "id" : "00dTO",
+      "rating" : 854,
+      "solution" : [
+        "f4e6",
+        "g7g8",
+        "e6f8"
+      ],
+      "theme" : "fork"
+    },
+    {
+      "fen" : "2r3k1/p4pp1/1p5p/1Q6/2q5/5P2/1P4PP/3R2K1 w - - 4 31",
+      "id" : "00g5H",
+      "rating" : 1429,
+      "solution" : [
+        "d1d8",
+        "c8d8",
+        "b5c4",
+        "d8d1",
+        "g1f2"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "1r2Rq1k/3P2p1/p6p/8/2P5/5P2/P4P1P/6K1 w - - 2 35",
+      "id" : "00i6P",
+      "rating" : 1327,
+      "solution" : [
+        "e8f8",
+        "b8f8",
+        "c4c5",
+        "f8d8",
+        "c5c6"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "r4r1k/ppp1b1pp/3q1n2/6B1/8/1QN5/PPP2PPP/R4RK1 b - - 4 14",
+      "id" : "00jCD",
+      "rating" : 1331,
+      "solution" : [
+        "f6g4",
+        "g2g3",
+        "e7g5"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "r3r1k1/ppp2R2/1b5Q/3PP2n/2B3bq/2N5/PP4PP/R6K b - - 0 18",
+      "id" : "00jPw",
+      "rating" : 1130,
+      "solution" : [
+        "h5g3"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "r3r3/1p1n2pk/2p1p2p/2P5/1p2R3/P2Q1N1P/5PP1/q5K1 w - - 0 25",
+      "id" : "00kZF",
+      "rating" : 1325,
+      "solution" : [
+        "e4e1",
+        "h7h8",
+        "e1a1"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "8/8/k6p/p4p1P/K1p1pP2/2P1P3/1P6/8 b - - 0 49",
+      "id" : "00m6L",
+      "rating" : 1353,
+      "solution" : [
+        "a6b6",
+        "a4a3",
+        "b6b5",
+        "a3a2",
+        "b5a4"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "7r/ppp1k2p/2n5/8/8/2P2pP1/P6P/R1Br1BK1 w - - 0 21",
+      "id" : "00mvr",
+      "rating" : 871,
+      "solution" : [
+        "c1g5",
+        "e7e6",
+        "a1d1"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "2r5/2r3k1/1p2Qp1p/p2p2p1/3P4/4P1P1/PPq2P1R/KR6 b - - 0 30",
+      "id" : "00ouE",
+      "rating" : 1403,
+      "solution" : [
+        "c2b1",
+        "a1b1",
+        "c7c1"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "1q5r/p3kpp1/2Q1p2p/3pP2P/2n3P1/2N2P2/PrP1N3/K3R2R b - - 1 26",
+      "id" : "00rNc",
+      "rating" : 1463,
+      "solution" : [
+        "b2a2",
+        "c3a2",
+        "b8b2"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "3k2q1/pp3pN1/2b2b2/2pp2Q1/6n1/3P1N2/P1P2PPP/5K2 w - - 4 27",
+      "id" : "00rx9",
+      "rating" : 1371,
+      "solution" : [
+        "g7e6",
+        "d8e7",
+        "g5g8"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "1k1r3r/1Bq1b1p1/p2p4/2n1p1P1/4P3/4BP2/1PPQN3/2KR3R b - - 0 24",
+      "id" : "00tB9",
+      "rating" : 1277,
+      "solution" : [
+        "c5b3",
+        "c1b1",
+        "b3d2"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "2r1r1k1/2q4p/4pp1Q/p2p3R/3P4/2P4P/P4PP1/6K1 w - - 1 28",
+      "id" : "00yP0",
+      "rating" : 1472,
+      "solution" : [
+        "h6f6",
+        "c7g7",
+        "h5g5",
+        "g7g5",
+        "f6g5"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "4R3/5ppk/7p/2p2q2/1B6/3r2P1/5P1P/1Q4K1 b - - 0 35",
+      "id" : "011J1",
+      "rating" : 1366,
+      "solution" : [
+        "d3g3",
+        "f2g3",
+        "f5b1"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "8/8/8/1p6/3k4/2p4P/rP2RK2/8 w - - 2 50",
+      "id" : "017c1",
+      "rating" : 1129,
+      "solution" : [
+        "b2c3",
+        "d4c3",
+        "e2a2"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "6qk/1p4p1/B1n2rQp/3p4/8/2P2P2/P6P/6RK w - - 1 30",
+      "id" : "017zX",
+      "rating" : 1418,
+      "solution" : [
+        "g6f6",
+        "g7f6",
+        "g1g8",
+        "h8g8",
+        "a6b7"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "8/3P4/8/2k2pbP/8/5K2/8/8 w - - 0 52",
+      "id" : "018Iz",
+      "rating" : 1265,
+      "solution" : [
+        "h5h6",
+        "c5c6",
+        "h6h7",
+        "c6d7",
+        "h7h8q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "4k3/p1pp3p/1p3K2/8/5P2/8/8/8 w - - 5 45",
+      "id" : "019Qi",
+      "rating" : 1326,
+      "solution" : [
+        "f6g7",
+        "h7h5",
+        "f4f5",
+        "h5h4",
+        "f5f6"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "2r2rk1/1b3ppp/p2pp3/bp1n4/3PQ1Nq/PP1B4/1BP2PPP/R4RK1 w - - 4 18",
+      "id" : "01CKc",
+      "rating" : 1351,
+      "solution" : [
+        "g4f6",
+        "d5f6",
+        "e4h4"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "4k3/R5R1/5K1p/1Pp3r1/8/6P1/4p2P/8 b - - 0 53",
+      "id" : "01CxB",
+      "rating" : 1370,
+      "solution" : [
+        "g5g7",
+        "f6g7",
+        "e2e1q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "r6k/3nq1pp/3pBp2/2p1nP2/1p2R2Q/1P5P/r5P1/2B1R1K1 w - - 7 32",
+      "id" : "01EMd",
+      "rating" : 1350,
+      "solution" : [
+        "h4h7",
+        "h8h7",
+        "e4h4"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "r2qk2r/ppp2pp1/2p2n2/7p/3bP1b1/2N3QP/PPP2PP1/R1B1KB1R b KQkq - 0 9",
+      "id" : "01EUl",
+      "rating" : 1278,
+      "solution" : [
+        "d4c3",
+        "g3c3",
+        "d8d1"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "5r1k/3p2bp/p4pp1/qp1Pr3/8/1Q4B1/PP2RPPP/4R1K1 b - - 0 23",
+      "id" : "01GBu",
+      "rating" : 1209,
+      "solution" : [
+        "a5e1",
+        "e2e1",
+        "e5e1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "4Q3/6bk/6pp/pp6/8/P2qBP1P/1P6/K1R5 b - - 0 37",
+      "id" : "01Gqt",
+      "rating" : 1393,
+      "solution" : [
+        "d3a3",
+        "a1b1",
+        "a3b2"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "8/3R3p/6pk/5p2/5PP1/7P/rr1B1K2/8 w - - 1 47",
+      "id" : "01Ie5",
+      "rating" : 914,
+      "solution" : [
+        "g4g5",
+        "h6h5",
+        "d7h7"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "8/2k5/8/1r2p1R1/6p1/3K4/1p4PP/1N6 b - - 1 41",
+      "id" : "01JzG",
+      "rating" : 1352,
+      "solution" : [
+        "e5e4",
+        "d3c2",
+        "b5g5"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "8/2p5/1p2B3/p7/5r2/P4p2/1PP1N2k/1K4R1 b - - 2 59",
+      "id" : "01M89",
+      "rating" : 1175,
+      "solution" : [
+        "f3e2",
+        "g1e1",
+        "f4f1",
+        "b1c1",
+        "f1e1"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "8/p2Q2k1/1p2p1pn/1P1p1p1R/3P1P2/qN2r3/P1r3PP/R5K1 b - - 3 40",
+      "id" : "01OYe",
+      "rating" : 1098,
+      "solution" : [
+        "h6f7",
+        "h5h7",
+        "g7h7"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "5r2/2p2pbk/4p1p1/7p/1q3P1n/pP3Q2/P5P1/1BBR3K w - - 0 29",
+      "id" : "01PBg",
+      "rating" : 1348,
+      "solution" : [
+        "f3h5",
+        "h7g8",
+        "h5h4"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "8/p6p/6p1/1P2p3/Pk2K3/5P2/6PP/8 b - - 5 34",
+      "id" : "01Pkt",
+      "rating" : 1021,
+      "solution" : [
+        "b4a4",
+        "e4e5",
+        "a4b5",
+        "f3f4",
+        "a7a5"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "5rk1/p3Q1pp/2p5/8/4p1B1/6PP/4P1K1/3q4 w - - 4 32",
+      "id" : "01Qwv",
+      "rating" : 987,
+      "solution" : [
+        "g4e6",
+        "g8h8",
+        "e7f8"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "8/3K4/B4k2/8/1P4p1/5p2/P7/8 b - - 0 46",
+      "id" : "01RWL",
+      "rating" : 1481,
+      "solution" : [
+        "g4g3",
+        "b4b5",
+        "g3g2",
+        "b5b6",
+        "g2g1q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "b4rk1/p4p2/2q4p/2p5/2PbQ1p1/PR3PP1/1P4KP/2B1R3 b - - 1 31",
+      "id" : "01aXE",
+      "rating" : 1405,
+      "solution" : [
+        "g4f3",
+        "b3f3",
+        "c6e4",
+        "e1e4",
+        "a8e4"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "r2q1r1k/4b1p1/p3b2p/4B1pQ/4P3/1p1p3P/P2P1P2/2KR2R1 w - - 0 23",
+      "id" : "01b3S",
+      "rating" : 1363,
+      "solution" : [
+        "h5h6",
+        "h8g8",
+        "h6g7"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "2kr3r/Qpp3pp/6n1/nq1Pp1p1/4B1P1/B1P4P/1P6/2KbR3 w - - 0 25",
+      "id" : "01c20",
+      "rating" : 1473,
+      "solution" : [
+        "e4f5",
+        "d8d7",
+        "a7a8"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "6k1/1p3p2/2p1bQPq/p3Pp2/2P5/1P6/5PK1/8 w - - 1 54",
+      "id" : "01dGR",
+      "rating" : 1442,
+      "solution" : [
+        "g6f7",
+        "e6f7",
+        "f6h6"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "r2qk2r/3pppb1/p4npp/1p6/3p3B/3P1Q2/PPP2PPP/R3RBK1 w kq - 2 15",
+      "id" : "01eyQ",
+      "rating" : 1273,
+      "solution" : [
+        "h4f6",
+        "g7f6",
+        "f3f6"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "r4rk1/pp3ppp/2p2q2/3p4/4n3/1P1BQN2/2K2PPP/3R3R b - - 3 18",
+      "id" : "01fHH",
+      "rating" : 1112,
+      "solution" : [
+        "f6c3",
+        "c2b1",
+        "c3b3"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "r1b2bkN/ppp3p1/3pPq1p/4n3/3Q4/8/PPP2PPP/RNB1K2R b KQ - 0 12",
+      "id" : "01gkL",
+      "rating" : 1216,
+      "solution" : [
+        "e5f3",
+        "g2f3",
+        "f6d4"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "8/p2r3p/4k3/8/4P3/3p2P1/PP3K1P/3B4 w - - 4 33",
+      "id" : "01iaw",
+      "rating" : 941,
+      "solution" : [
+        "d1g4",
+        "e6e5",
+        "g4d7"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "2kr3r/ppp2ppp/2nbp3/6B1/P2P2n1/2N2N1q/1PP2P2/R2QRBK1 b - - 3 14",
+      "id" : "01jao",
+      "rating" : 1273,
+      "solution" : [
+        "d6h2",
+        "g1h1",
+        "g4f2"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "6r1/Rb4r1/pPp1p3/2Pp1pk1/3P4/4P1p1/5K1P/6R1 w - - 0 34",
+      "id" : "01kWV",
+      "rating" : 1450,
+      "solution" : [
+        "g1g3",
+        "g5f6",
+        "a7b7",
+        "g7b7",
+        "g3g8"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "4r1k1/pp2rp1p/5Rp1/1q6/P7/1P4Q1/5PPP/5RK1 b - a3 0 22",
+      "id" : "01m5k",
+      "rating" : 1334,
+      "solution" : [
+        "b5f1",
+        "g1f1",
+        "e7e1"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "2r2rk1/1b3ppp/p2p1qn1/1p3N2/4P3/3Qp3/PPP3PP/R4R1K w - - 0 21",
+      "id" : "01mgz",
+      "rating" : 1393,
+      "solution" : [
+        "f5h6",
+        "g7h6",
+        "f1f6"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "8/1k6/1P1Kp1p1/3pP3/7P/8/8/8 b - - 2 48",
+      "id" : "01nyk",
+      "rating" : 1169,
+      "solution" : [
+        "d5d4",
+        "d6e6",
+        "d4d3"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "N1b4r/pp2kppp/4p3/8/3P4/Q1q1P3/2pN1PPP/R3KB1R b KQ - 7 19",
+      "id" : "01oGn",
+      "rating" : 1051,
+      "solution" : [
+        "c3a3",
+        "a1a3",
+        "c2c1q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "7r/pp2Rp2/1n4pk/4Q3/3N2q1/8/PP3PPP/5K2 b - - 0 29",
+      "id" : "01osm",
+      "rating" : 1275,
+      "solution" : [
+        "g4d1",
+        "e5e1",
+        "d1d4",
+        "e1e3",
+        "d4e3"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "rnb2r2/ppp2B1k/3p3p/2b4Q/4P3/3P4/Pq1NKPPP/8 w - - 0 15",
+      "id" : "01q3y",
+      "rating" : 1133,
+      "solution" : [
+        "h5g6",
+        "h7h8",
+        "g6h6"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "4R3/pp3ppk/7p/1qpQ3b/5B2/8/PPP2PP1/2K5 b - - 0 24",
+      "id" : "01q52",
+      "rating" : 1456,
+      "solution" : [
+        "b5f1",
+        "c1d2",
+        "f1d1",
+        "d2c3",
+        "d1d5"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "1r6/1n4p1/1P1p1kp1/4p3/2K1P3/5P1P/5BP1/2R5 b - - 12 46",
+      "id" : "01qI9",
+      "rating" : 1362,
+      "solution" : [
+        "b8c8",
+        "c4b5",
+        "c8c1"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "2r1R3/pQ5p/5kp1/1P6/P7/8/5PPP/6K1 b - - 0 34",
+      "id" : "01srl",
+      "rating" : 801,
+      "solution" : [
+        "c8c1",
+        "e8e1",
+        "c1e1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "4rr1k/2p3pp/p2P4/1p3p2/1P4P1/1BP1q2R/P4QP1/R5K1 b - - 0 25",
+      "id" : "01tjv",
+      "rating" : 1401,
+      "solution" : [
+        "e3f2",
+        "g1f2",
+        "f5g4",
+        "f2g1",
+        "g4h3"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "4R3/1p6/1Pp4K/5k2/P4r2/8/8/8 w - - 0 51",
+      "id" : "01tnZ",
+      "rating" : 1204,
+      "solution" : [
+        "e8f8",
+        "f5e4",
+        "f8f4",
+        "e4f4",
+        "a4a5"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "rn2r1k1/ppp2ppp/3p4/4q3/4P3/4BQP1/P1P4P/R4RK1 w - - 4 18",
+      "id" : "01vCu",
+      "rating" : 1008,
+      "solution" : [
+        "f3f7",
+        "g8h8",
+        "f7f8",
+        "e8f8",
+        "f1f8"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "1r2k1nr/N3pp1p/6p1/8/8/8/PbP2PPP/1RB1K2R b Kk - 1 14",
+      "id" : "01vlR",
+      "rating" : 964,
+      "solution" : [
+        "b2c3",
+        "e1e2",
+        "b8b1"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "2b2rk1/3pbppp/3r4/q7/2p5/6P1/PPQBPPBP/R3K2R b KQ - 3 16",
+      "id" : "01xVK",
+      "rating" : 1499,
+      "solution" : [
+        "d6d2",
+        "c2d2",
+        "e7b4",
+        "d2b4",
+        "a5b4"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "r3k2r/pp1n1p2/4p1p1/3pPnPp/2pP1Q1P/2B2N2/qPPK1P2/3R3R w kq - 0 20",
+      "id" : "01xk5",
+      "rating" : 1164,
+      "solution" : [
+        "d1a1",
+        "a2a1",
+        "h1a1"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "2r3k1/5p2/4b1p1/4P2p/3QKP2/6P1/7P/8 b - - 4 65",
+      "id" : "01yds",
+      "rating" : 1160,
+      "solution" : [
+        "c8c4",
+        "d4c4",
+        "e6c4"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "6k1/3bnppp/p4n2/1pp5/4N3/1B1P1N2/PPP2PPP/6K1 b - - 1 19",
+      "id" : "01zU8",
+      "rating" : 1275,
+      "solution" : [
+        "f6e4",
+        "d3e4",
+        "c5c4",
+        "b3c4",
+        "b5c4"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "8/pp4Q1/3R3p/7k/2P4n/4P2P/5qPK/8 b - - 0 37",
+      "id" : "021GH",
+      "rating" : 1290,
+      "solution" : [
+        "h4f3",
+        "h2h1",
+        "f2e1"
+      ],
+      "theme" : "pin"
+    },
+    {
+      "fen" : "r3k2r/ppp1qppp/3p4/2b1p3/2PnP1b1/3P1N2/PP2BPPP/R1BQK2R w KQkq - 3 9",
+      "id" : "022HT",
+      "rating" : 1451,
+      "solution" : [
+        "f3d4",
+        "c5d4",
+        "e2g4"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "6k1/2p1r3/1p1p2p1/p2P2N1/P1P3PQ/3bq2P/5R1K/8 w - - 1 41",
+      "id" : "0265C",
+      "rating" : 1454,
+      "solution" : [
+        "f2f8",
+        "g8f8",
+        "h4h8"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "2q2r2/1pp2rpk/p1np1n1p/3bp3/4P2N/P2QP1PP/1PP3BK/3R1R2 w - - 0 19",
+      "id" : "027Ar",
+      "rating" : 1223,
+      "solution" : [
+        "e4d5",
+        "e5e4",
+        "g2e4"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "r5k1/3rnpb1/BB1pq1pp/4p3/8/7P/4QPP1/R2R2K1 w - - 7 33",
+      "id" : "029kN",
+      "rating" : 1450,
+      "solution" : [
+        "a6c4",
+        "d6d5",
+        "a1a8"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "6k1/p3b1p1/1p6/7R/K1P5/1P4B1/P3rPPP/8 b - - 2 29",
+      "id" : "02CX1",
+      "rating" : 1452,
+      "solution" : [
+        "e2a2",
+        "a4b5",
+        "a2a5",
+        "b5c6",
+        "a5h5"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "3r3r/4kp2/4p1p1/4P3/2Q2P2/4q3/P5PP/2R2R1K b - - 2 27",
+      "id" : "02DgT",
+      "rating" : 1250,
+      "solution" : [
+        "h8h2",
+        "h1h2",
+        "d8h8"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "k7/P7/1K6/1N6/2n5/4p1p1/8/8 w - - 2 60",
+      "id" : "02DwR",
+      "rating" : 1460,
+      "solution" : [
+        "b6a6",
+        "e3e2",
+        "b5c7"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "3rk2r/pQ3pp1/4p3/4P2p/q2n3P/P3B3/5PP1/R4RK1 b k - 0 20",
+      "id" : "02EhR",
+      "rating" : 943,
+      "solution" : [
+        "d4e2",
+        "g1h1",
+        "a4h4"
+      ],
+      "theme" : "discoveredAttack"
+    },
+    {
+      "fen" : "8/4n1k1/4P3/3p2PP/rp1P4/3K4/P4R2/8 b - - 1 47",
+      "id" : "02F4S",
+      "rating" : 1172,
+      "solution" : [
+        "a4a3",
+        "d3c2",
+        "a3a2",
+        "c2b3",
+        "a2f2"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "8/6k1/4p3/6Kp/3P4/5P2/8/8 w - - 1 45",
+      "id" : "02F5u",
+      "rating" : 1370,
+      "solution" : [
+        "g5h5",
+        "g7f6",
+        "h5g4"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "r2qk2r/1Qp3p1/p1nbbn1p/3p1p2/3P4/P1N1PN1P/1PPB1P2/R3KB1R b KQkq - 0 13",
+      "id" : "02FSn",
+      "rating" : 1440,
+      "solution" : [
+        "c6a5",
+        "b7a8",
+        "d8a8"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "3rr1k1/5ppp/8/R7/3P4/P1PQ1qPP/1P3P2/3R2K1 b - - 2 28",
+      "id" : "02FdM",
+      "rating" : 1157,
+      "solution" : [
+        "e8e1",
+        "d1e1",
+        "f3d3"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "8/8/5k2/1p3pp1/p1p2P1p/P1P1KP1P/1P6/8 w - - 0 47",
+      "id" : "02GOf",
+      "rating" : 1335,
+      "solution" : [
+        "f4g5",
+        "f6g5",
+        "f3f4",
+        "g5g6",
+        "e3d4"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "1r1qkb1r/1p3ppp/4b3/p2pP3/P7/1QN5/1P3PPP/R1B2RK1 b k - 4 15",
+      "id" : "02GkM",
+      "rating" : 1168,
+      "solution" : [
+        "d5d4",
+        "b3b5",
+        "e6d7",
+        "b5d3",
+        "d4c3"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "5r2/pk2q2p/2p1p3/4Qn2/1P6/8/P4PrP/2R2RK1 w - - 0 31",
+      "id" : "02HG7",
+      "rating" : 1432,
+      "solution" : [
+        "g1g2",
+        "f5h4",
+        "g2h1"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "3r2k1/p6p/1p4p1/3q1p2/8/3Q2PP/P4P2/4R1K1 w - - 0 29",
+      "id" : "02IJi",
+      "rating" : 1154,
+      "solution" : [
+        "e1e8",
+        "d8e8",
+        "d3d5"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "r5k1/6pR/3prPP1/8/1pp1P3/p7/2P5/1K6 w - - 0 39",
+      "id" : "02KwH",
+      "rating" : 1399,
+      "solution" : [
+        "f6f7",
+        "g8f8",
+        "h7h8",
+        "f8e7",
+        "h8a8"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "rnb1kbnr/pp1pq1pp/2p2p2/4N2Q/3PP3/8/PPP2PPP/RNB1KB1R b KQkq - 2 5",
+      "id" : "02NaQ",
+      "rating" : 1411,
+      "solution" : [
+        "g7g6",
+        "h5h4",
+        "f6e5"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "2k3r1/p4prp/8/2p5/2N5/1PPp1P2/PB1P1K1P/4R3 b - - 7 23",
+      "id" : "02Ps5",
+      "rating" : 1134,
+      "solution" : [
+        "g7g2",
+        "f2e3",
+        "g8e8",
+        "e3d3",
+        "e8e1"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "4nrk1/5p1p/6pQ/p4N2/1p2P3/5K1P/PPr1B3/6q1 w - - 0 34",
+      "id" : "02QDV",
+      "rating" : 1331,
+      "solution" : [
+        "f5e7",
+        "g8h8",
+        "h6f8"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "6k1/1p1p1ppp/1P2p3/2r5/6n1/7q/1PPPPP1P/R1BQ1nK1 w - - 1 19",
+      "id" : "02QKd",
+      "rating" : 1022,
+      "solution" : [
+        "a1a8",
+        "c5c8",
+        "a8c8"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "3rkb1r/pp1bnppp/2n5/2pBP3/4NP2/5N2/PP4PP/R1B1K2R w KQk - 7 13",
+      "id" : "02U15",
+      "rating" : 1025,
+      "solution" : [
+        "e4d6"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "8/8/8/p7/PpK4R/1P6/5bk1/8 b - - 0 78",
+      "id" : "02W8D",
+      "rating" : 1160,
+      "solution" : [
+        "f2h4",
+        "c4b5",
+        "h4d8"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "5rk1/3P1pbp/q3p1p1/3p4/rQ3P2/N1P1B3/PP4PP/R5K1 w - - 3 24",
+      "id" : "02WQZ",
+      "rating" : 1154,
+      "solution" : [
+        "b4f8",
+        "g7f8",
+        "d7d8q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "5r1k/2r3p1/pp5p/2p4n/4Np2/1B3P1P/PPP4B/R5K1 b - - 3 28",
+      "id" : "02Wga",
+      "rating" : 1428,
+      "solution" : [
+        "c5c4",
+        "b3a4",
+        "b6b5",
+        "a4b5",
+        "a6b5"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "5rk1/5ppp/rn6/q1Q3P1/1p5P/1P6/P3R3/1K1R4 w - - 3 28",
+      "id" : "02X70",
+      "rating" : 1162,
+      "solution" : [
+        "c5f8",
+        "g8f8",
+        "d1d8"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "1bK5/pP3p2/B7/1P4p1/6k1/8/7p/8 w - - 0 44",
+      "id" : "02YZr",
+      "rating" : 1134,
+      "solution" : [
+        "c8b8",
+        "h2h1q",
+        "b8a7",
+        "h1d1",
+        "b7b8q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "5rk1/3q1p2/6pK/4P1Qp/6P1/7P/8/8 w - - 1 51",
+      "id" : "02qLW",
+      "rating" : 1405,
+      "solution" : [
+        "g5f6",
+        "d7d2",
+        "g4g5"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "8/3b4/k6p/p4p2/4pr2/P5r1/1R3P1N/7K w - - 0 40",
+      "id" : "02utb",
+      "rating" : 973,
+      "solution" : [
+        "f2g3",
+        "f4f3",
+        "h2f3"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "2k3r1/2p2pq1/p3p3/3p4/1PnP1P2/P1N1P3/4QKP1/R5R1 b - - 8 32",
+      "id" : "02vTI",
+      "rating" : 1158,
+      "solution" : [
+        "g7g3",
+        "f2f1",
+        "c4e3",
+        "e2e3",
+        "g3e3"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "2R5/8/p7/3R4/4p2P/1k6/r1p2P2/2K5 b - - 0 51",
+      "id" : "02xCt",
+      "rating" : 1434,
+      "solution" : [
+        "a2a1",
+        "c1d2",
+        "a1d1",
+        "d2e3",
+        "d1d5"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "r1bk1r2/pppp2pp/8/2PNQq2/8/8/PPP3PP/R1B1R1K1 b - - 0 17",
+      "id" : "02zar",
+      "rating" : 1160,
+      "solution" : [
+        "f5f2",
+        "g1h1",
+        "f2f1",
+        "e1f1",
+        "f8f1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "2r1q2k/6b1/p5pp/1nQ1Nr2/5P2/2P5/PP4PP/R3R1K1 w - - 1 24",
+      "id" : "03726",
+      "rating" : 1124,
+      "solution" : [
+        "e5g6",
+        "e8g6",
+        "c5c8"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "8/5p1p/3p1kp1/3P4/5PPP/8/3K4/8 b - h3 0 44",
+      "id" : "037cs",
+      "rating" : 1324,
+      "solution" : [
+        "h7h5",
+        "g4g5",
+        "f6f5"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "8/8/3k4/p1b1p2p/P1R3pP/2P3K1/8/8 b - - 5 45",
+      "id" : "038q1",
+      "rating" : 1435,
+      "solution" : [
+        "d6d5",
+        "c4g4",
+        "h5g4"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "2kr1b1r/1p2npp1/p5b1/2qp2N1/2p2PP1/P1NP4/BP3Q2/R1BR2K1 b - - 3 19",
+      "id" : "03CVu",
+      "rating" : 1339,
+      "solution" : [
+        "h8h1",
+        "g1h1",
+        "c5f2"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "6k1/8/2r1RK1p/8/5P1N/3p4/P5P1/8 b - - 3 38",
+      "id" : "03DB8",
+      "rating" : 1347,
+      "solution" : [
+        "c6e6",
+        "f6e6",
+        "d3d2",
+        "h4f5",
+        "d2d1q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "3r4/6pp/2p5/ppPk4/6P1/7P/1P6/4R1K1 w - - 2 33",
+      "id" : "03EI3",
+      "rating" : 843,
+      "solution" : [
+        "e1d1",
+        "d5c5",
+        "d1d8"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "8/8/3pkpp1/7r/1PP5/7R/2K4P/8 w - - 0 44",
+      "id" : "03Efd",
+      "rating" : 1500,
+      "solution" : [
+        "h3h5",
+        "g6h5",
+        "b4b5"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "8/8/4p3/8/1k1p4/2N5/2K2P2/8 b - - 0 55",
+      "id" : "03Hd9",
+      "rating" : 1095,
+      "solution" : [
+        "d4c3",
+        "f2f4",
+        "b4c4"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "6k1/5pbp/q5p1/6N1/1p1nQ3/6P1/P2K1P1P/7r w - - 0 27",
+      "id" : "03JHV",
+      "rating" : 1053,
+      "solution" : [
+        "e4e8",
+        "g7f8",
+        "e8f7",
+        "g8h8",
+        "f7f8"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "r2qkbnr/pp2pppp/2np4/2p5/Q7/4P1P1/PP1PbPBP/RNB1K2R w KQkq - 0 7",
+      "id" : "03LO0",
+      "rating" : 1254,
+      "solution" : [
+        "g2c6",
+        "b7c6",
+        "a4c6",
+        "d8d7",
+        "c6a8"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "2R5/7k/6pp/4NB1q/3p1P2/3P1KP1/7r/8 w - - 3 50",
+      "id" : "03Lsq",
+      "rating" : 1419,
+      "solution" : [
+        "f5g4",
+        "h2f2",
+        "f3f2"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "5R2/8/6p1/4n2p/r3k3/6K1/5P1P/8 w - - 0 51",
+      "id" : "03Nmh",
+      "rating" : 928,
+      "solution" : [
+        "f8f4",
+        "e4d5",
+        "f4a4"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "8/5pk1/p5p1/1p6/1P2p1Pp/P1RrP2P/5PK1/8 w - - 1 39",
+      "id" : "03Qyl",
+      "rating" : 1241,
+      "solution" : [
+        "c3d3",
+        "e4d3",
+        "g2f1"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "8/5p2/8/4kP2/6P1/R2K4/P7/6r1 b - - 0 45",
+      "id" : "03R4G",
+      "rating" : 1034,
+      "solution" : [
+        "g1g3",
+        "d3e2",
+        "g3a3"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "7q/5P2/2p1p1k1/8/2PP4/1p1K1R2/n5P1/8 w - - 0 37",
+      "id" : "03Tki",
+      "rating" : 1375,
+      "solution" : [
+        "f7f8q",
+        "h8f8",
+        "f3f8"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "r1b1k2N/pppp2pp/2n5/3Qp3/8/8/PPP4P/RNB1qBKn b q - 3 12",
+      "id" : "03U5L",
+      "rating" : 1035,
+      "solution" : [
+        "e1f2",
+        "g1h1",
+        "f2f1"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "8/2R5/7P/8/3K4/pr4P1/1k3P2/8 b - - 0 42",
+      "id" : "03YnY",
+      "rating" : 1470,
+      "solution" : [
+        "a3a2",
+        "c7a7",
+        "b3a3",
+        "a7a3",
+        "b2a3"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "8/6p1/3q3k/7p/5Q1P/6P1/7K/8 b - - 1 50",
+      "id" : "03hD4",
+      "rating" : 1436,
+      "solution" : [
+        "d6f4",
+        "g3f4",
+        "h6g6"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "2r3k1/5pb1/p5pp/1p2p3/1B1rR3/P2nR2P/B4PP1/6K1 w - - 10 32",
+      "id" : "03lR8",
+      "rating" : 1352,
+      "solution" : [
+        "e4d4",
+        "e5d4",
+        "e3d3",
+        "c8c1",
+        "g1h2"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "6k1/4p2p/p2pN1p1/1p1P3r/2PQ4/1P2Bq2/P4P2/5KRr b - - 7 33",
+      "id" : "03mG5",
+      "rating" : 1327,
+      "solution" : [
+        "h1g1",
+        "f1g1",
+        "f3h1"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "rn1qkbnr/p1pp4/1p2p1p1/7Q/3P4/6P1/PPP2PbP/RNB1K1NR w KQkq - 0 8",
+      "id" : "03mUY",
+      "rating" : 1408,
+      "solution" : [
+        "h5g6",
+        "e8e7",
+        "c1g5",
+        "e7d6",
+        "g5d8"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "r1bkr3/ppp2ppp/8/8/8/4P1P1/PP1P1bBP/R1Bn1K1R w - - 1 12",
+      "id" : "03mei",
+      "rating" : 1182,
+      "solution" : [
+        "f1e2",
+        "c8g4",
+        "g2f3"
+      ],
+      "theme" : "defensiveMove"
+    },
+    {
+      "fen" : "8/P2r4/4R3/6p1/r2k3p/4pB1P/8/4K3 w - - 0 56",
+      "id" : "03o4R",
+      "rating" : 1149,
+      "solution" : [
+        "e6e4",
+        "d4c5",
+        "e4a4"
+      ],
+      "theme" : "skewer"
+    },
+    {
+      "fen" : "8/4Kbk1/p7/6Pp/4P2P/P1P5/8/8 w - - 7 58",
+      "id" : "03qIH",
+      "rating" : 1387,
+      "solution" : [
+        "e4e5",
+        "f7c4",
+        "e5e6"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "1k1r3r/ppp2p2/6p1/4P3/8/1P3B2/P2PRqPP/R2Q3K b - - 3 21",
+      "id" : "03qfY",
+      "rating" : 1395,
+      "solution" : [
+        "h8h2",
+        "h1h2",
+        "d8h8",
+        "f3h5",
+        "h8h5"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "3r2k1/1p2P2p/1b4pq/pP1P1r2/P7/3Q2P1/6PN/R3R2K b - - 0 32",
+      "id" : "03tOG",
+      "rating" : 1450,
+      "solution" : [
+        "h6h2",
+        "h1h2",
+        "f5h5"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "1R3bk1/7p/2Qp1rp1/2p5/P1P1p3/8/q4PPP/1R4K1 b - - 3 35",
+      "id" : "03xmY",
+      "rating" : 1162,
+      "solution" : [
+        "a2f2",
+        "g1h1",
+        "f2f1",
+        "b1f1",
+        "f6f1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "5r1k/5BRp/1n1p1P2/2p5/p1P5/Pp1P1R2/1P4K1/4q3 w - - 8 48",
+      "id" : "03ylE",
+      "rating" : 1451,
+      "solution" : [
+        "g7h7",
+        "h8h7",
+        "f3h3",
+        "e1h4",
+        "h3h4"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "2rq2k1/5rbp/p5p1/1p2pb2/7P/P1N5/1PQ1NPP1/1K1R3R w - - 0 19",
+      "id" : "040ke",
+      "rating" : 1308,
+      "solution" : [
+        "d1d8",
+        "c8d8",
+        "c3e4",
+        "f5e4",
+        "c2e4"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "7k/1Q4bp/6p1/8/8/8/6PP/q4RK1 b - - 2 27",
+      "id" : "0416t",
+      "rating" : 1044,
+      "solution" : [
+        "g7d4",
+        "g1h1",
+        "a1f1"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "3r4/pp2bpk1/7p/P1p5/2Q1q3/6P1/1P3P1P/R1R3K1 b - - 1 28",
+      "id" : "04AF5",
+      "rating" : 1475,
+      "solution" : [
+        "d8d1",
+        "c1d1",
+        "e4c4"
+      ],
+      "theme" : "deflection"
+    },
+    {
+      "fen" : "5rk1/Qbq1bppp/2p1pn2/4N3/3P4/3B3P/1BP2PP1/1R4K1 b - - 5 21",
+      "id" : "04DEQ",
+      "rating" : 1350,
+      "solution" : [
+        "f8a8",
+        "a7a8",
+        "b7a8"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "8/p2k4/1p4R1/2p2Pp1/2P3P1/3p1P2/PP4K1/7r b - - 1 38",
+      "id" : "04EiV",
+      "rating" : 907,
+      "solution" : [
+        "d3d2",
+        "g2h1",
+        "d2d1q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "6rk/p5pp/5p2/4pPR1/7Q/3P4/Pqr3PP/5RK1 w - - 0 27",
+      "id" : "04QLv",
+      "rating" : 1408,
+      "solution" : [
+        "h4h7",
+        "h8h7",
+        "g5h5"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "1rb1qrk1/pp2bppp/4p3/8/2B5/1QP5/PP3PPP/3RK1NR w K - 0 12",
+      "id" : "04aK0",
+      "rating" : 1270,
+      "solution" : [
+        "c4b5",
+        "e8d8",
+        "d1d8"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "2krr3/1pp2p1p/p1b3p1/6qn/2BbP3/2N2P2/PP1BQ1PP/2RR3K b - - 2 19",
+      "id" : "04e55",
+      "rating" : 1047,
+      "solution" : [
+        "h5g3",
+        "h2g3",
+        "g5h5"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "8/8/1pk5/4p1p1/2K1Pp1p/2P2P1P/6P1/8 w - - 0 39",
+      "id" : "04iyl",
+      "rating" : 1310,
+      "solution" : [
+        "c4b4",
+        "b6b5",
+        "c3c4",
+        "b5c4",
+        "b4c4"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "5rk1/6pp/3R4/p7/1p5q/1P1Q4/2B3PP/4R2K b - - 0 34",
+      "id" : "04qGt",
+      "rating" : 804,
+      "solution" : [
+        "h4e1",
+        "d3f1",
+        "f8f1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "1r6/2R1rk1p/1p3np1/3p1pq1/PN1Pp3/6P1/6B1/4QK1R w - - 2 41",
+      "id" : "051Lk",
+      "rating" : 1273,
+      "solution" : [
+        "c7e7",
+        "f7e7",
+        "b4c6"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "rn1R1bk1/1p3ppp/p2N4/3bPQ2/1q3P2/6P1/PP5P/2K5 w - - 6 23",
+      "id" : "05Dye",
+      "rating" : 1373,
+      "solution" : [
+        "d8f8",
+        "g8f8",
+        "f5c8",
+        "f8e7",
+        "d6f5"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "r2qkb1r/pp3ppp/4bn2/2p1QP2/3pP3/3P4/PPP1N1PP/RNB2RK1 b kq - 0 12",
+      "id" : "05HRv",
+      "rating" : 1336,
+      "solution" : [
+        "f8d6",
+        "e5d6",
+        "d8d6"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "r3k1nr/pp2npp1/2p4p/4q2P/8/2N1B3/PPPQb1P1/3R2KR w kq - 0 16",
+      "id" : "05HoS",
+      "rating" : 1208,
+      "solution" : [
+        "d2d7",
+        "e8f8",
+        "d7d8",
+        "a8d8",
+        "d1d8"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "1Rb1r1k1/5p2/3p2p1/4b2p/2Pp3P/3P1BPq/3BPP2/5QK1 b - - 5 30",
+      "id" : "05Kbg",
+      "rating" : 1393,
+      "solution" : [
+        "h3f1",
+        "g1f1",
+        "c8h3"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "8/k2K4/2P1p3/4P3/2P5/5bp1/6B1/8 b - - 3 55",
+      "id" : "05Pdl",
+      "rating" : 1277,
+      "solution" : [
+        "f3g2",
+        "c6c7",
+        "g2b7",
+        "c7c8q",
+        "b7c8"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "2kr3B/ppp2p1p/8/5bq1/4p3/8/PPP2QPP/RK3B1R b - - 0 15",
+      "id" : "05US6",
+      "rating" : 920,
+      "solution" : [
+        "d8d1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "2q1n1k1/1rP1rpp1/1P4p1/8/8/4PQ2/5PPP/1RR3K1 w - - 1 31",
+      "id" : "05aa7",
+      "rating" : 1148,
+      "solution" : [
+        "f3b7",
+        "c8b7",
+        "c7c8q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "r7/1p2b2k/pq4p1/B3pr1n/2P2p2/PN1Q1P2/1P4PP/3R1R1K b - - 4 22",
+      "id" : "05bPj",
+      "rating" : 1057,
+      "solution" : [
+        "h5g3",
+        "h2g3",
+        "f5h5"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "3r2k1/5ppp/R7/1p3P2/4NnP1/7P/PPP5/2K5 b - - 0 25",
+      "id" : "05k87",
+      "rating" : 848,
+      "solution" : [
+        "f4e2",
+        "c1b1",
+        "d8d1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "6k1/p2r1ppp/4p3/6P1/2p2Q1P/8/q4P2/5RK1 w - - 0 31",
+      "id" : "05kni",
+      "rating" : 902,
+      "solution" : [
+        "f4b8",
+        "d7d8",
+        "b8d8"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "r3r2k/6pp/p1n2p2/1pp2b2/5P2/1BP2N1P/PP3PP1/3R1K1R b - - 1 18",
+      "id" : "05nKb",
+      "rating" : 1488,
+      "solution" : [
+        "c5c4",
+        "b3c4",
+        "b5c4"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "r1b2rk1/pp1qnpp1/2pb3p/4p1N1/4N3/4P3/PPQP1PPP/R1B1K2R w KQ - 0 14",
+      "id" : "060S6",
+      "rating" : 925,
+      "solution" : [
+        "e4f6",
+        "g7f6",
+        "c2h7"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "8/1k3p2/p3p3/Pp2Pp1p/1P1K3P/8/6P1/8 w - - 1 43",
+      "id" : "067E4",
+      "rating" : 1205,
+      "solution" : [
+        "d4c5",
+        "b7c7",
+        "g2g3",
+        "f7f6",
+        "e5f6"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "r3k2r/pp1qpp1p/2n1b1pB/2pn4/6P1/3P1N1P/PQP2PB1/R3K2R w KQkq - 2 15",
+      "id" : "06Aiy",
+      "rating" : 879,
+      "solution" : [
+        "b2h8"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "4r3/5ppp/1pQrkn1q/3p4/3PP3/2K2P2/PPP4P/4R2R w - - 1 22",
+      "id" : "06BuX",
+      "rating" : 1289,
+      "solution" : [
+        "e4d5",
+        "e6f5",
+        "c6d6",
+        "e8e1",
+        "h1e1"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "4r1k1/ppp2ppp/1bp5/1q6/PN2r3/2P2Q2/1P1P1PPP/R1B2RK1 b - a3 0 16",
+      "id" : "06HVd",
+      "rating" : 1245,
+      "solution" : [
+        "b5f1",
+        "g1f1",
+        "e4e1"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "1k3r2/pp6/3p3p/8/5q2/2Q5/P4P2/K1R5 w - - 1 32",
+      "id" : "06Nmx",
+      "rating" : 907,
+      "solution" : [
+        "c3c7",
+        "b8a8",
+        "c7c8",
+        "f8c8",
+        "c1c8"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "6rq/pp1Pk3/2p3R1/2P1Pp2/4p3/8/PP4PP/3R2K1 w - - 1 35",
+      "id" : "06T7w",
+      "rating" : 1487,
+      "solution" : [
+        "g6g8",
+        "h8g8",
+        "d7d8q",
+        "g8d8",
+        "d1d8"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "6k1/1qr2pp1/4p2p/1p2P2P/7Q/5P2/5P2/R5K1 w - - 0 40",
+      "id" : "06VPM",
+      "rating" : 1348,
+      "solution" : [
+        "h4d8",
+        "g8h7",
+        "a1a8",
+        "b7a8",
+        "d8a8"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "5rk1/p4q1p/1p4p1/8/4Q3/P1P1P3/1P4PP/R5K1 b - - 2 23",
+      "id" : "06X5t",
+      "rating" : 1082,
+      "solution" : [
+        "f7f2",
+        "g1h1",
+        "f2f1",
+        "a1f1",
+        "f8f1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "2rr3k/p1q3pp/4Q3/3p4/1PnP1P2/2P5/P3RP1P/4R1K1 w - - 1 25",
+      "id" : "06eXX",
+      "rating" : 803,
+      "solution" : [
+        "e6e8",
+        "d8e8",
+        "e2e8",
+        "c8e8",
+        "e1e8"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "7k/ppp3p1/5BQp/8/8/1P6/P2q1PPP/4rRK1 b - - 0 27",
+      "id" : "06fev",
+      "rating" : 931,
+      "solution" : [
+        "e1f1",
+        "g1f1",
+        "d2d1"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "r6k/p1pp2R1/1p5P/3PPb2/5q2/8/PP4Q1/4K3 w - - 0 35",
+      "id" : "06kDw",
+      "rating" : 1500,
+      "solution" : [
+        "g7h7",
+        "f5h7",
+        "g2g7"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "r1b2rk1/4bppp/p2pp3/1p6/4PP2/P2BB2P/1qPQN1P1/R6K w - - 0 20",
+      "id" : "06loL",
+      "rating" : 1332,
+      "solution" : [
+        "e3d4",
+        "b2a1",
+        "d4a1"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "3r4/5ppp/Qpk1n3/3p4/P1pPb3/2P5/1P4PP/4R1K1 b - a3 0 28",
+      "id" : "06mgf",
+      "rating" : 1444,
+      "solution" : [
+        "e6c7",
+        "a6a7",
+        "d8a8",
+        "a7a8",
+        "c7a8"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "r1b2rk1/pp4pp/n1p2pn1/4p3/2P1q3/2B2NPP/PP2BP2/R2Q1RK1 w - - 0 14",
+      "id" : "06tOY",
+      "rating" : 1482,
+      "solution" : [
+        "e2d3",
+        "e4d3",
+        "d1d3"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "5rk1/6p1/nq2pb1p/3p4/1P1P4/P5P1/4PKBP/1N1QR3 b - - 0 23",
+      "id" : "06uYP",
+      "rating" : 912,
+      "solution" : [
+        "f6d4"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "r5r1/pp5k/n2p3p/2pP1R2/2Pq4/P1NBp1bP/1P4P1/R5KQ w - - 1 29",
+      "id" : "073Wk",
+      "rating" : 918,
+      "solution" : [
+        "f5f7",
+        "h7h8",
+        "f7h7"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "1k4r1/pp3p2/1p1p3p/4P3/1P2P3/P4q2/3Q1PrP/2RR1K2 w - - 3 26",
+      "id" : "07Dtq",
+      "rating" : 1001,
+      "solution" : [
+        "d2d6",
+        "b8a8",
+        "d6d8",
+        "g8d8",
+        "d1d8"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "5Q2/p5pk/1p2p2p/1R6/2RPp3/2P1q3/5nPP/5BK1 b - - 8 32",
+      "id" : "07OHG",
+      "rating" : 950,
+      "solution" : [
+        "f2h3",
+        "g1h1",
+        "e3g1"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "r5rk/1bp3pp/pbq2N2/np2p1N1/8/1BPP3P/PP3PP1/R1B1R1K1 w - - 0 19",
+      "id" : "07VlN",
+      "rating" : 917,
+      "solution" : [
+        "g5f7"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "7k/p4p1p/4rp2/4q3/3Q4/1P6/P4PPP/3R1K2 b - - 6 28",
+      "id" : "07YH3",
+      "rating" : 1169,
+      "solution" : [
+        "e5e2",
+        "f1g1",
+        "e2e1",
+        "d1e1",
+        "e6e1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "6k1/pp4p1/2p5/5r2/4Q3/8/PPq2PPP/4R1K1 b - - 0 24",
+      "id" : "07ZWX",
+      "rating" : 965,
+      "solution" : [
+        "c2f2",
+        "g1h1",
+        "f2f1",
+        "e1f1",
+        "f5f1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "5rk1/p5b1/bq4pB/8/4Q2R/2P5/PP3PPP/3R2K1 b - - 16 27",
+      "id" : "07a30",
+      "rating" : 888,
+      "solution" : [
+        "b6f2",
+        "g1h1",
+        "f2f1",
+        "d1f1",
+        "f8f1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "6k1/pb3ppp/1q1p4/8/N7/PP1Q1P1n/6PP/1R3R1K b - - 0 28",
+      "id" : "07bg6",
+      "rating" : 1465,
+      "solution" : [
+        "b6g1",
+        "f1g1",
+        "h3f2"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "1r1qk1nr/1b1p1ppp/p3p3/4P3/1bp5/2NPB1Q1/PPP2PPP/R3K2R w KQk - 2 13",
+      "id" : "07e4t",
+      "rating" : 1186,
+      "solution" : [
+        "g3g7",
+        "b4f8",
+        "g7h8"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "3r1rk1/ppp1qp1p/6p1/4P3/1P1n4/P3RB2/1Q3PP1/RN4K1 b - - 2 22",
+      "id" : "07hih",
+      "rating" : 1148,
+      "solution" : [
+        "d4f3",
+        "e3f3",
+        "d8d1"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "8/1pk2p2/2p1p3/8/4P1q1/Q4N1p/PPP3r1/6RK b - - 6 34",
+      "id" : "07iic",
+      "rating" : 1167,
+      "solution" : [
+        "g2g1",
+        "f3g1",
+        "g4g2"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "4r1rk/pp3p1p/2pqnPpQ/3p2P1/3P1R2/2N4P/PPP5/3R2K1 w - - 4 28",
+      "id" : "07lMF",
+      "rating" : 1331,
+      "solution" : [
+        "h6h7",
+        "h8h7",
+        "f4h4"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "2R5/5kpp/8/1K6/1P6/p1p4P/8/8 b - - 1 40",
+      "id" : "07lMV",
+      "rating" : 1134,
+      "solution" : [
+        "a3a2",
+        "c8c3",
+        "a2a1q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "8/R7/P1k4P/2Pp4/3Pb3/4P1K1/rp3P2/6R1 b - - 1 46",
+      "id" : "07nXE",
+      "rating" : 1285,
+      "solution" : [
+        "a2a1",
+        "g1a1",
+        "b2a1q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "5r1k/6pp/6p1/3Q2P1/2B2q2/pP6/Pb6/1K5R w - - 2 40",
+      "id" : "07zSM",
+      "rating" : 1192,
+      "solution" : [
+        "h1h7",
+        "h8h7",
+        "d5h1",
+        "f4h2",
+        "h1h2"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "2r3k1/pp3p2/5PpR/3p1q2/3P4/6P1/P2Q2KP/8 w - - 3 36",
+      "id" : "0815n",
+      "rating" : 1042,
+      "solution" : [
+        "h6h8",
+        "g8h8",
+        "d2h6",
+        "h8g8",
+        "h6g7"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "r1bq1r1k/1p3Bb1/p1np2Q1/2pNp1n1/4P3/P2P3P/1PP2PP1/R3K2R w KQ - 0 17",
+      "id" : "081wx",
+      "rating" : 1390,
+      "solution" : [
+        "g6h5",
+        "g5h7",
+        "f7g6",
+        "g7h6",
+        "h5h6"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "R7/8/8/3n1Bp1/3k2P1/1K2p3/p7/8 b - - 0 70",
+      "id" : "083g4",
+      "rating" : 1180,
+      "solution" : [
+        "e3e2",
+        "a8a2",
+        "e2e1q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "3K4/2P5/3R4/6k1/8/6p1/8/2r5 b - - 1 53",
+      "id" : "086MC",
+      "rating" : 1246,
+      "solution" : [
+        "g3g2",
+        "c7c8q",
+        "c1c8",
+        "d8c8",
+        "g2g1q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "1R3bk1/3qpp1p/3p2p1/3P4/p7/1r1P2P1/1Q2PPKP/8 w - - 4 26",
+      "id" : "087Vd",
+      "rating" : 1452,
+      "solution" : [
+        "b8f8",
+        "g8f8",
+        "b2h8"
+      ],
+      "theme" : "attraction"
+    },
+    {
+      "fen" : "2r3k1/5pp1/2p2np1/p1Np4/3P4/q3PB1P/r4PP1/1R1Q2K1 w - a6 0 28",
+      "id" : "08BKi",
+      "rating" : 1389,
+      "solution" : [
+        "b1b3",
+        "a3c5",
+        "d4c5"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "8/3B4/8/p5KP/P6r/6k1/8/8 w - - 1 55",
+      "id" : "08BYm",
+      "rating" : 1460,
+      "solution" : [
+        "h5h6",
+        "h4d4",
+        "h6h7",
+        "d4d7",
+        "h7h8q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "6rk/p1q4P/8/2p5/3p1b2/1P6/1PP2P2/1n1K2R1 w - - 0 33",
+      "id" : "08V6S",
+      "rating" : 1470,
+      "solution" : [
+        "h7g8q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "r1b2r1k/1n3p2/p6p/1p1pN3/3n4/6R1/P1B2PPP/4R2K w - - 2 27",
+      "id" : "08Vip",
+      "rating" : 1283,
+      "solution" : [
+        "e5f7",
+        "f8f7",
+        "e1e8",
+        "f7f8",
+        "e8f8"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "5rk1/1pr1pp1p/p2p2pQ/3q4/8/1P1PR3/P4PPP/5RK1 w - - 0 22",
+      "id" : "08cjG",
+      "rating" : 1496,
+      "solution" : [
+        "e3h3",
+        "d5h5",
+        "h3h5"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "6N1/1P6/p3kpr1/P2p4/3R4/2PnP1b1/7P/1R3NK1 b - - 0 40",
+      "id" : "08wFc",
+      "rating" : 1481,
+      "solution" : [
+        "g3f2",
+        "g1h1",
+        "g6g1"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "8/1p6/1P2pk2/6p1/2P1K3/8/8/8 w - g6 0 46",
+      "id" : "08wuw",
+      "rating" : 1442,
+      "solution" : [
+        "c4c5",
+        "f6e7",
+        "c5c6",
+        "b7c6",
+        "b6b7"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "4rrk1/pppb1p1p/5QpB/3P4/8/2N3R1/P1q2PPP/1R4K1 b - - 0 20",
+      "id" : "08xqh",
+      "rating" : 1307,
+      "solution" : [
+        "c2b1",
+        "c3b1",
+        "e8e1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "Q7/5R2/8/8/5p2/7p/5kpK/8 b - - 1 46",
+      "id" : "08yCD",
+      "rating" : 1013,
+      "solution" : [
+        "g2g1q",
+        "h2h3",
+        "g1g3"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "5r1k/pR4p1/1p5p/5p1Q/7P/1B2qn2/PP1p2P1/3R3K b - - 0 31",
+      "id" : "08zna",
+      "rating" : 1351,
+      "solution" : [
+        "e3e1",
+        "d1e1",
+        "d2e1q"
+      ],
+      "theme" : "promotion"
+    },
+    {
+      "fen" : "8/p5rk/2p1pR2/2P1P2p/3Pp1bQ/P3b3/1B5P/7K b - - 1 35",
+      "id" : "094z6",
+      "rating" : 1492,
+      "solution" : [
+        "g4f3",
+        "f6f3",
+        "g7g1"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "4k3/4r3/p4R1p/2P5/1PP1b3/KP2R2P/6r1/8 b - - 4 41",
+      "id" : "09ATw",
+      "rating" : 1499,
+      "solution" : [
+        "e4b1",
+        "e3e7",
+        "e8e7"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "8/1p4pp/3N1p2/4q2k/Q7/8/P2B1PPP/R5K1 b - - 0 29",
+      "id" : "09BH9",
+      "rating" : 861,
+      "solution" : [
+        "e5a1",
+        "d2c1",
+        "a1c1",
+        "a4d1",
+        "c1d1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "r2q1r1k/pQpnn1p1/3p3p/1P2p3/8/P1N2N1P/5PP1/R1B1R1K1 b - - 0 17",
+      "id" : "09CfA",
+      "rating" : 1247,
+      "solution" : [
+        "d7c5",
+        "b7a8",
+        "d8a8"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "1k6/1pNr1q2/pPbQ4/b1p5/2P5/4B2P/6P1/7K w - - 1 38",
+      "id" : "09JUw",
+      "rating" : 1232,
+      "solution" : [
+        "c7a6",
+        "b8c8",
+        "d6b8"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "8/8/8/8/6Kp/8/6kP/8 w - - 2 62",
+      "id" : "09M1j",
+      "rating" : 1124,
+      "solution" : [
+        "h2h3",
+        "g2f2",
+        "g4h4",
+        "f2f3",
+        "h4g5"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "8/4k3/pq2pr2/1p1pQ3/8/P7/1P3PPP/2R3K1 b - - 0 33",
+      "id" : "09Ndi",
+      "rating" : 867,
+      "solution" : [
+        "b6f2",
+        "g1h1",
+        "f2f1",
+        "c1f1",
+        "f6f1"
+      ],
+      "theme" : "backRankMate"
+    },
+    {
+      "fen" : "3r2k1/5p1p/p5p1/4P3/4QP1b/P4P1P/2r5/6RK b - - 1 30",
+      "id" : "09ZOa",
+      "rating" : 1372,
+      "solution" : [
+        "d8d2",
+        "e4c2",
+        "d2c2"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "rn1qk2r/ppp1p1bp/3p2p1/3Q1b2/2PP4/5N2/PP3PPP/R1B1KB1R b KQkq - 2 9",
+      "id" : "09b6c",
+      "rating" : 1341,
+      "solution" : [
+        "c7c6",
+        "d5f5",
+        "g6f5"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "1r1k4/1P6/2K5/8/1P6/8/8/8 w - - 3 52",
+      "id" : "09eXc",
+      "rating" : 1460,
+      "solution" : [
+        "b4b5",
+        "d8e7",
+        "c6c7"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "r4rk1/1p3pbp/p1n3p1/2p1n3/P2pPN1q/3P2N1/BPP3K1/R2QBR2 b - - 3 19",
+      "id" : "09zVa",
+      "rating" : 1287,
+      "solution" : [
+        "e5g4",
+        "d1g4",
+        "h4g4"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "8/7k/1p4p1/p1p2p1p/P7/1Pr2P1P/4K1P1/1R6 w - - 2 43",
+      "id" : "0A4iH",
+      "rating" : 1247,
+      "solution" : [
+        "e2d2",
+        "c3f3",
+        "g2f3"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "8/R7/4pBk1/1p2P1p1/8/7P/pr4PK/8 b - - 1 53",
+      "id" : "0AGmW",
+      "rating" : 1374,
+      "solution" : [
+        "b5b4",
+        "f6e7",
+        "b4b3"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "r2qkb1r/pp1bnppp/2n1p3/1B6/3QN3/5N2/PPP2PPP/R1B1K2R w KQkq - 1 9",
+      "id" : "0AKXX",
+      "rating" : 1048,
+      "solution" : [
+        "e4d6"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "r1b1k1nr/ppp2ppp/3q4/3p4/8/8/3NBPPP/1R1QR1K1 w kq - 2 16",
+      "id" : "0Adjr",
+      "rating" : 1288,
+      "solution" : [
+        "e2b5",
+        "e8f8",
+        "e1e8"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "3r2k1/pQ3Rq1/3p2p1/2p1b3/2Pn4/1P5R/P5BP/7K b - - 0 28",
+      "id" : "0Ag5y",
+      "rating" : 1441,
+      "solution" : [
+        "g7f7",
+        "g2d5",
+        "d4e6",
+        "d5e6",
+        "f7e6"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "rnb2rk1/pp5p/2pb1pp1/3p1p2/3P1P2/P1NBP1N1/1qP3PP/R2QK2R w KQ - 0 11",
+      "id" : "0AkeU",
+      "rating" : 1398,
+      "solution" : [
+        "c3a4",
+        "b2a1",
+        "d1a1"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "r3k2r/p4pb1/2n5/2p1pQ1p/3pP2q/3P3P/PPPB1P1P/R3K2R w KQkq - 1 17",
+      "id" : "0Aoti",
+      "rating" : 1252,
+      "solution" : [
+        "d2g5",
+        "c6e7",
+        "g5h4",
+        "e7f5",
+        "e4f5"
+      ],
+      "theme" : "trappedPiece"
+    },
+    {
+      "fen" : "8/8/p6p/6p1/1P4k1/4K3/P7/8 w - - 1 49",
+      "id" : "0B2sj",
+      "rating" : 1471,
+      "solution" : [
+        "a2a4",
+        "g4f5",
+        "b4b5",
+        "a6a5",
+        "b5b6"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "r3rbk1/5p2/p1p1pp1p/1q1p4/1P1P1P2/P4R2/2P3PP/1R1Q2K1 w - - 2 21",
+      "id" : "0BFtY",
+      "rating" : 1389,
+      "solution" : [
+        "f3g3",
+        "f8g7",
+        "d1g4"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "8/6pk/7p/pRp5/8/3p3P/P5P1/7K b - - 1 44",
+      "id" : "0BaF8",
+      "rating" : 996,
+      "solution" : [
+        "d3d2",
+        "b5b1",
+        "c5c4",
+        "b1d1",
+        "c4c3"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "8/4k3/4PpK1/p4Pp1/P3B3/2p5/8/8 b - - 0 46",
+      "id" : "0BcIk",
+      "rating" : 1198,
+      "solution" : [
+        "g5g4",
+        "g6h5",
+        "g4g3"
+      ],
+      "theme" : "quietMove"
+    },
+    {
+      "fen" : "Qqkr4/4bp1p/1p6/2nP2r1/8/4PP2/3N3P/RR5K w - - 7 30",
+      "id" : "0Bd0K",
+      "rating" : 1441,
+      "solution" : [
+        "a8c6",
+        "b8c7",
+        "a1a8"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "r1bqk2r/pp3pp1/2n1p3/3pP3/3P2Pn/P4N2/1P1QBP2/R1B2RK1 b kq - 0 16",
+      "id" : "0C58k",
+      "rating" : 1126,
+      "solution" : [
+        "h4f3",
+        "e2f3",
+        "d8h4"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "8/pp3pkp/1q1p1Rp1/8/2P5/3Br1R1/PPQ3PP/6K1 b - - 0 27",
+      "id" : "0Ct1P",
+      "rating" : 1186,
+      "solution" : [
+        "e3e1"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "r6k/pp4p1/3b4/3Q4/3P3q/2N3p1/PP2P1Br/R1B2RK1 b - - 3 18",
+      "id" : "0D1A1",
+      "rating" : 1360,
+      "solution" : [
+        "h2h1",
+        "g2h1",
+        "h4h2"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "r1b2bk1/5p1p/3p2P1/1q2n2n/2p1P3/6Q1/PPP1N1PP/R4R1K w - - 1 22",
+      "id" : "0D3eZ",
+      "rating" : 1379,
+      "solution" : [
+        "g6f7",
+        "g8h8",
+        "g3g8"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "r4rkn/1b3ppp/pq2n3/4pN1P/4P1K1/1Pp2NP1/P1B5/R1Q1R3 w - - 1 29",
+      "id" : "0D7DF",
+      "rating" : 827,
+      "solution" : [
+        "f5e7"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "r1r3k1/p4ppp/Q1Rnp3/3p4/N7/1P6/P4PPP/6K1 b - - 0 19",
+      "id" : "0DKW0",
+      "rating" : 1232,
+      "solution" : [
+        "c8c6",
+        "a6c6",
+        "a8c8",
+        "c6c8",
+        "d6c8"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "2Q2Bk1/q4ppp/4p3/3p4/N7/P2n1P2/6PP/7K b - - 1 30",
+      "id" : "0DogY",
+      "rating" : 1275,
+      "solution" : [
+        "d3f2",
+        "h1g1",
+        "f2h3",
+        "g1f1",
+        "a7f2"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "2r3rk/2q2p2/5P1P/3p2Q1/pp1p4/8/PPP4R/2K5 w - - 5 38",
+      "id" : "0DxdK",
+      "rating" : 1304,
+      "solution" : [
+        "g5g7",
+        "g8g7",
+        "h6g7",
+        "h8g8",
+        "h2h8"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "1rbqkbnr/1p2p3/p2p1p2/1NpPnNBp/Q1P1P1p1/3B4/PP3PPP/R4RK1 w k - 0 15",
+      "id" : "0EKJl",
+      "rating" : 1125,
+      "solution" : [
+        "b5d6"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "6rk/6pp/3NQn2/p2b4/Pp3q1P/3P4/1P3PP1/1K2R3 w - - 3 26",
+      "id" : "0ETW8",
+      "rating" : 1109,
+      "solution" : [
+        "d6f7"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "8/1k4pp/1pp1p3/p3P2r/P4P2/6P1/1P6/2R1RKQq b - - 3 32",
+      "id" : "0GSX1",
+      "rating" : 1120,
+      "solution" : [
+        "h1f3",
+        "g1f2",
+        "h5h1"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "r2q3r/p1pp1Bbk/1p2p2p/3bn3/4NRPn/3Q4/PP5P/R1B3K1 w - - 6 21",
+      "id" : "0Gk2z",
+      "rating" : 836,
+      "solution" : [
+        "e4f6"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "6k1/6pp/p2B4/1p6/4R3/2P4n/P4qPP/R6K b - - 1 28",
+      "id" : "0GpyZ",
+      "rating" : 1161,
+      "solution" : [
+        "f2g1",
+        "a1g1",
+        "h3f2"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "2r2rk1/5pp1/pp2p3/3b2p1/1P1P4/P2BR3/2R2PPP/6K1 b - - 3 22",
+      "id" : "0Gx8K",
+      "rating" : 1197,
+      "solution" : [
+        "c8c2",
+        "d3c2",
+        "f8c8"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "4rr1k/7p/Q2q2p1/2p5/P1Bp4/4P1nP/1BP3PK/R3R3 b - - 0 28",
+      "id" : "0GyoW",
+      "rating" : 1308,
+      "solution" : [
+        "g3f1",
+        "h2g1",
+        "d6h2"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "8/R2N3k/2p3pp/8/P2b4/2p4P/1r2nPPK/8 w - - 2 31",
+      "id" : "0HEko",
+      "rating" : 1369,
+      "solution" : [
+        "d7f6",
+        "h7h8",
+        "a7h7"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "r4k1r/pN1n1pp1/4p3/7q/3P1Q2/1P4P1/PB3PBn/R4RK1 b - - 4 19",
+      "id" : "0HJoc",
+      "rating" : 1411,
+      "solution" : [
+        "h2f3",
+        "g2f3",
+        "h5h2"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "r3k2r/3q4/p1pb1p2/2p5/2PpPpb1/1P1P1N1p/P1Q2P1N/R1B2R1K b kq - 1 22",
+      "id" : "0J7az",
+      "rating" : 1259,
+      "solution" : [
+        "g4f3",
+        "h2f3",
+        "d7g4",
+        "f1g1",
+        "g4f3"
+      ],
+      "theme" : "clearance"
+    },
+    {
+      "fen" : "r6k/pp4pp/1q3P2/8/1B2p3/PB1P3n/1P4PP/R4R1K b - - 2 24",
+      "id" : "0JJuL",
+      "rating" : 1338,
+      "solution" : [
+        "b6g1",
+        "f1g1",
+        "h3f2"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "6rk/4P1pp/7N/5p2/4pP1P/6P1/1P2qBK1/8 w - - 0 38",
+      "id" : "0KdLT",
+      "rating" : 920,
+      "solution" : [
+        "h6f7"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "r4r2/p5bk/1p4p1/2p5/3p1Bq1/PP1P2PN/2P4Q/5RK1 w - - 0 30",
+      "id" : "0L9bJ",
+      "rating" : 1008,
+      "solution" : [
+        "h3g5",
+        "h7g8",
+        "h2h7"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "1r6/1p3kbp/pP2N1p1/3B1p2/2P5/4R1PP/3q1PK1/8 w - - 4 39",
+      "id" : "0LboL",
+      "rating" : 1414,
+      "solution" : [
+        "e6g5",
+        "f7f8",
+        "g5h7"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "r2qkbnr/ppp2ppp/8/5b2/4Nn2/3P4/PPP1Q1PP/R3KBNR w KQkq - 0 9",
+      "id" : "0Lpsn",
+      "rating" : 1283,
+      "solution" : [
+        "e4f6"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "r2q1rk1/2p1ppbp/p1npb1p1/1p1P4/1n2P1P1/3B1N1P/PPPBQP2/1NKR3R b - - 0 13",
+      "id" : "0M5CF",
+      "rating" : 1107,
+      "solution" : [
+        "b4a2"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "r3kbnr/ppp1qppp/8/3p4/1n1P4/1P6/PBRNNPPP/3QKB1R b Kkq - 0 9",
+      "id" : "0MVgZ",
+      "rating" : 1326,
+      "solution" : [
+        "b4d3"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "r4b1r/1Pp1kppp/p2p4/4p3/B5q1/2P3nb/PP3P1N/RNBQ1RK1 b - - 2 13",
+      "id" : "0MXpJ",
+      "rating" : 1331,
+      "solution" : [
+        "g3e2",
+        "g1h1",
+        "g4g2"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "r3k2r/1pp1qppp/1B1p1b2/p2Pn3/P1P5/1PN2P1P/5P2/2RQKB1R b Kkq - 0 15",
+      "id" : "0Mdrl",
+      "rating" : 1363,
+      "solution" : [
+        "e5f3"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "r2qkb1r/pp1nnppp/2p3b1/3ppN2/4P1P1/3P3P/PPP1BP2/RNBQK2R w KQkq - 2 9",
+      "id" : "0Mif1",
+      "rating" : 934,
+      "solution" : [
+        "f5d6"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "rnbkn2r/ppppb2p/3N4/8/4P3/2N5/PPPP3P/R1B1KB1q w Q - 0 13",
+      "id" : "0NRqp",
+      "rating" : 906,
+      "solution" : [
+        "d6f7"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "2b5/3P2kp/p4p1q/PppQb3/7p/6P1/1P3P1K/1R1R4 b - - 0 36",
+      "id" : "0OvMp",
+      "rating" : 1200,
+      "solution" : [
+        "h4g3",
+        "h2g2",
+        "h6h2",
+        "g2f3",
+        "h2f2"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "r4Bk1/ppp2ppp/4q3/4n3/5Q2/3P2P1/P1P4P/R3KR2 b Q - 0 18",
+      "id" : "0PWJd",
+      "rating" : 1188,
+      "solution" : [
+        "e5d3",
+        "e1d2",
+        "d3f4"
+      ],
+      "theme" : "doubleCheck"
+    },
+    {
+      "fen" : "r1bqkb1r/2ppnp2/p1n3p1/1p1N3p/B2pP2P/5N2/PPP2PP1/R1BQK2R w KQkq b6 0 9",
+      "id" : "0Q47e",
+      "rating" : 1115,
+      "solution" : [
+        "d5f6"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "r3kb1r/ppp1pppp/5n2/3P1b2/1nP1q3/N7/PP1BNPPP/R2QKB1R b KQkq - 4 8",
+      "id" : "0TKak",
+      "rating" : 1421,
+      "solution" : [
+        "b4d3"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "r2qkb1r/1p1nnbpp/3p1p2/1Q1Pp3/4N1P1/2P1B2P/PP3P2/R4RK1 w kq - 0 20",
+      "id" : "0Ul9h",
+      "rating" : 921,
+      "solution" : [
+        "e4d6"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "r2qkb2/1ppbnp2/p2p2np/3Np3/B3P3/2PP1N1P/PP3PP1/R3K2R w KQq - 0 14",
+      "id" : "0V7da",
+      "rating" : 910,
+      "solution" : [
+        "d5f6"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "rnbqkb1r/1p1pnpp1/p1p1p3/4P1p1/2PPN3/5N2/PP3PPP/R2QKB1R w KQkq - 0 9",
+      "id" : "0V8Fr",
+      "rating" : 1268,
+      "solution" : [
+        "e4d6"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "6k1/5pp1/1p3q1p/p1p1BP2/P1Pp4/1P1n3Q/4r1PP/1R4RK b - - 0 35",
+      "id" : "0XUNv",
+      "rating" : 918,
+      "solution" : [
+        "d3f2"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "5r1k/bp4pp/p2pb3/4P2q/1PPp1Pn1/P2P2Q1/3B2BP/R5RK b - f3 0 30",
+      "id" : "0XnGM",
+      "rating" : 1420,
+      "solution" : [
+        "h5h2",
+        "g3h2",
+        "g4f2"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "r4r1k/1pp3pp/p3Q2N/8/8/7P/Pq3PPK/RN6 w - - 5 21",
+      "id" : "0YPGX",
+      "rating" : 1265,
+      "solution" : [
+        "e6g8",
+        "f8g8",
+        "h6f7"
+      ],
+      "theme" : "smotheredMate"
+    },
+    {
+      "fen" : "2rr2k1/p4ppp/1p2p3/4P3/3p1PPP/n7/PP2N2R/KR4Q1 b - - 0 27",
+      "id" : "0fHjs",
+      "rating" : 867,
+      "solution" : [
+        "a3c2"
+      ],
+      "theme" : "smotheredMate"
+    }
+  ],
+  "themes" : {
+    "attraction" : {
+      "story" : "A decoy pulls an enemy piece to a square where it is in danger. Mostly, the victim is the king. You offer a piece, the king must take it, and now it stands on a bad square: in front of a fork, on an open line, or far from its guards. The offered piece is lost, but you win more, or you give mate. To find a decoy, imagine the king on each square near it, and ask if you would have a strong check there. If the answer is yes, look for a way to bring the king to that square.",
+      "title" : "The decoy"
+    },
+    "backRankMate" : {
+      "story" : "After castling, three pawns protect the king. But the same pawns can also become a prison. If no rook or queen guards the last rank, one enemy rook on this rank gives mate, because the king has no square to escape. Many games end like this, also between strong players. The attacker often needs a small preparation: he gives a piece to pull a guard away from the last rank. The defense is simple. Move one pawn in front of the king by one square when you have a quiet moment, and the king has a window.",
+      "title" : "Mate on the last rank"
+    },
+    "clearance" : {
+      "story" : "Sometimes your own piece stands in the way. It occupies the square or closes the line that another piece needs. A clearance moves it away with a strong threat, so the opponent has no time to use the free move. Often the piece gives itself, because its place is more useful than the piece itself. To find a clearance, ask this question: what would I play if this piece of mine were not here? If the answer is a mate or a big win, look for the most active way to remove it. A check is usually the best one.",
+      "title" : "The clearance"
+    },
+    "defensiveMove" : {
+      "story" : "Not every good move is an attack. In some positions, you must first find the one move that keeps everything together. Defense is difficult, because the threats of the opponent look frightening and many moves seem possible. A good method is to name the threat in plain words. What does the opponent want to do next? Then look for all moves that stop it, and select the one that also helps your own pieces. Strong players win many games in this way: they defend with calm, and the attack of the opponent has no more power.",
+      "title" : "The quiet defense"
+    },
+    "deflection" : {
+      "story" : "Some pieces have an important duty. They guard a square, another piece, or the last rank. A deflection forces such a piece to leave its place. Often you must give something for it, sometimes even the queen, but the duty is worth more. To find a deflection, first ask what you would like to do in the position. Then ask which enemy piece prevents it. If only one piece stands in the way, look for a check or a capture that this piece must answer. After that, your first idea works.",
+      "title" : "The deflection"
+    },
+    "discoveredAttack" : {
+      "story" : "In a discovered attack, one piece moves away and opens the line for another piece behind it. So one move makes two threats: one from the piece that moved, and one from the piece that stood behind it. It is very strong if one of the threats is a check, because the opponent must answer the check first. Then the other piece can take almost anything. To find such moves, look for your own pieces that stand on one line with an enemy king or queen. Then ask where the piece in front can do the most damage.",
+      "title" : "The discovered attack"
+    },
+    "doubleCheck" : {
+      "story" : "In a double check, two pieces give check at the same time. One piece moves and gives check, and it also opens the line for a second piece behind it. The opponent cannot take both pieces, and cannot block both lines. So only a move of the king helps. This makes the double check the strongest form of attack. Both attacking pieces can even stand on squares where the enemy could take them, because there is no time for it. If you see your own pieces on one line with the enemy king, always look for this chance.",
+      "title" : "The double check"
+    },
+    "fork" : {
+      "story" : "A fork is one move that attacks two things at the same time. The opponent can save only one of them. The knight is the best piece for a fork, because it jumps over other pieces and its attack is easy to miss. But each piece can do it, also the king and the pawn. To find a fork, look for two targets that are not guarded, or for a king and one other target. Then ask which of your pieces can reach a square between them. If the square is guarded, look for a move that removes the guard first.",
+      "title" : "The fork"
+    },
+    "pin" : {
+      "story" : "A piece is pinned if it cannot move without danger for a more important piece behind it. If the king stands behind it, the rules do not permit the move at all. Bishops, rooks, and queens can pin, because they work along lines. A pinned piece is a weak guard: it seems to protect a square, but it cannot really do it. So a pin gives you two ideas. You can attack the pinned piece again, with a pawn for example. Or you can use the squares that it does not guard anymore. This position uses such an idea.",
+      "title" : "The pin"
+    },
+    "promotion" : {
+      "story" : "A pawn that reaches the last rank becomes a queen, or another piece. So a small pawn can be worth more than a rook. When a pawn is one or two steps away from the last rank, normal values change: it can be correct to give a rook or a knight to open its way. Look at the square in front of the pawn. Who guards it, and who can block it? If you can remove this one guard, the pawn wins the game. Remember also that a pawn can take a piece on the last rank and become a queen with the same move.",
+      "title" : "The promotion"
+    },
+    "quietMove" : {
+      "story" : "Most combinations consist of checks and captures. But sometimes the strongest move is quiet: it takes nothing and gives no check. It only makes a threat that the opponent cannot stop. Such moves are hard to find, because we look at the forcing moves first and then stop to think. A quiet move needs patience, because you must see that the opponent has no good answer. Often it closes the last escape square of the king. When the checks do not work, ask what is missing in your attack, and bring this one piece to the correct square.",
+      "title" : "The quiet move"
+    },
+    "skewer" : {
+      "story" : "A skewer is the opposite of a pin. The more important piece stands in front, and the other piece stands behind it on the same line. When the first piece moves away from the attack, you take the second one. The king is the usual victim, because it must answer a check at once. Skewers occur often in endgames, when the board is open and the kings walk around. To find one, look for two pieces on the same rank, file, or diagonal. Then look for a bishop, a rook, or a queen that can reach this line with safety.",
+      "title" : "The skewer"
+    },
+    "smotheredMate" : {
+      "story" : "In a smothered mate, a knight gives check to a king that cannot move, because its own pieces stand on all squares around it. Only a knight can do this, because no other piece can jump over the wall. The pattern is more than 500 years old. A Spanish book by Luis Ramírez de Lucena from 1497 already shows it. In the most famous form, the queen goes to the square next to the king. A rook must take it, and then this rook closes the last free square. The knight does the rest.",
+      "title" : "The smothered mate"
+    },
+    "trappedPiece" : {
+      "story" : "A piece is trapped if it has no safe square. You do not need to attack it at once: first take away its squares, and then attack it. Bishops on the edge of the board and queens deep in the enemy camp are the usual victims. A knight in the corner has only two squares and is easy to catch too. To find such chances, look at each enemy piece and count its safe squares. If the number is zero or one, look for a quiet move that closes the last door. Before you move your own piece far forward, count its squares too.",
+      "title" : "The trapped piece"
+    }
+  }
+}

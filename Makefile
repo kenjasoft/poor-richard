@@ -14,6 +14,9 @@ test:
 define assemble
 	mkdir -p "build/$(1)/$(NAME)/Contents/MacOS"
 	install -m 644 App/Info.plist "build/$(1)/$(NAME)/Contents/Info.plist"
+	rm -rf "build/$(1)/$(NAME)/Contents/Resources"
+	mkdir -p "build/$(1)/$(NAME)/Contents/Resources"
+	cp -R Content CONTENT-LICENSES.md LICENSE "build/$(1)/$(NAME)/Contents/Resources/"
 	install -m 755 "$$(swift build -c $(1) --show-bin-path)/PoorRichard" "build/$(1)/$(NAME)/Contents/MacOS/PoorRichard"
 	install -m 755 "$$(swift build -c $(1) --show-bin-path)/poorrichardd" "build/$(1)/poorrichardd"
 endef

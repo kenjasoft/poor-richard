@@ -1,4 +1,5 @@
 import AppKit
+import PoorRichardContent
 import PoorRichardCore
 import PoorRichardStore
 import PoorRichardSystem
@@ -31,6 +32,7 @@ import PoorRichardTestSupport
     public static func main() {
         if CommandLine.arguments.contains("--revert") { // `uninstall.sh` uses this after the end of the app.
             RestrictionController(folder: folder).update([:])
+            CardWallpaper(folder: folder).update(nil)
             exit(0)
         }
         let app = NSApplication.shared
@@ -64,7 +66,7 @@ import PoorRichardTestSupport
             let time: any TimeSource = options.start.map { ScaledTime(start: $0, speed: options.speed) } ?? SystemTime()
             do {
                 start(try AppModel(time: time, store: FileStateStore(file: folder.appending(path: "state.json")), userStore: userStore,
-                                   displays: DisplaySleeper(), session: LoginSession(), apps: WorkspaceApps()))
+                                   displays: DisplaySleeper(), session: LoginSession(), apps: WorkspaceApps(), deck: Self.deck()))
             } catch { failToStart("\(error)") }
             return
         }
@@ -84,7 +86,7 @@ import PoorRichardTestSupport
         client.onDamagedState = { [unowned self] in failToStart("damaged") }
         client.onState = { [unowned self] state in
             if let model { return model.adopt(state) }
-            start(AppModel(time: client.time, keeper: client, state: state, userStore: userStore, displays: DisplaySleeper(), session: LoginSession(), apps: WorkspaceApps()))
+            start(AppModel(time: client.time, keeper: client, state: state, userStore: userStore, displays: DisplaySleeper(), session: LoginSession(), apps: WorkspaceApps(), deck: Self.deck()))
         }
         makeStatusItem()
         Task {
@@ -93,6 +95,11 @@ import PoorRichardTestSupport
                 try? await Task.sleep(for: .seconds(1))
             }
         }
+    }
+
+    private static func deck() -> CardDeck {
+        let caches = URL.cachesDirectory.appending(path: "\(Bundle.main.bundleIdentifier ?? "com.kenjasoft.poorrichard")/cards")
+        return CardDeck(content: Bundle.main.resourceURL?.appending(path: "Content"), loader: WebLoader(cache: caches), folder: folder.appending(path: "cards"))
     }
 
     private func makeStatusItem() {
@@ -112,6 +119,7 @@ import PoorRichardTestSupport
         lock.willShow = { [unowned self] in popover.performClose(nil) }
         model.lock = lock
         model.restrictions = restrictions
+        model.wallpaper = CardWallpaper(folder: Self.folder)
         sessionPanel = FloatingPanelController { model.activeSession != nil } content: { SessionPanelView(model: model) }
         savePanel = FloatingPanelController { model.showsSaveNotice } content: { SaveWorkView(model: model) }
         appPanel = FloatingPanelController(position: .center) { model.appLimits.notice != nil || !model.appLimits.waits.isEmpty } content: { AppLimitView(model: model) }

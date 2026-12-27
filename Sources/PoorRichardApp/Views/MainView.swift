@@ -1,23 +1,32 @@
 import PoorRichardCore
 import SwiftUI
 
-/// The main window. Phase 7 adds the card collection.
+/// The main window.
 struct MainView: View {
     @Bindable var model: AppModel
 
     var body: some View {
         NavigationSplitView {
             List(AppModel.MainSection.allCases, selection: Binding(get: { model.mainSection }, set: { if let new = $0 { model.mainSection = new } })) {
-                Label($0.rawValue, systemImage: $0 == .nights ? "calendar" : "square.and.pencil")
+                Label($0.rawValue, systemImage: Self.symbol($0))
             }
             .navigationSplitViewColumnWidth(170)
         } detail: {
             switch model.mainSection {
             case .nights: NightsView(model: model)
+            case .collection: CollectionView(model: model)
             case .notes: NotesView(model: model)
             }
         }
         .frame(minWidth: 820, minHeight: 620)
+    }
+
+    private static func symbol(_ section: AppModel.MainSection) -> String {
+        switch section {
+        case .nights: "calendar"
+        case .collection: "rectangle.stack"
+        case .notes: "square.and.pencil"
+        }
     }
 }
 

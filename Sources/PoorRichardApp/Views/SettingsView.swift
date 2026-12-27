@@ -1,10 +1,11 @@
 import ApplicationServices
+import PoorRichardContent
 import PoorRichardCore
 import SwiftUI
 
 struct SettingsView: View {
     enum Section: String, CaseIterable, Identifiable {
-        case schedule = "Schedule", windDown = "Wind-Down", borrowing = "Borrowing", checkIn = "Check-In", protection = "Protection"
+        case schedule = "Schedule", windDown = "Wind-Down", borrowing = "Borrowing", checkIn = "Check-In", rewards = "Rewards", protection = "Protection"
         var id: Self { self }
         var symbol: String {
             switch self {
@@ -12,6 +13,7 @@ struct SettingsView: View {
             case .windDown: "sunset"
             case .borrowing: "hourglass"
             case .checkIn: "bed.double"
+            case .rewards: "rectangle.stack"
             case .protection: "lock.shield"
             }
         }
@@ -57,10 +59,12 @@ struct SettingsView: View {
                     case .windDown: WindDownEditor(model: model, draft: $draft, selection: $step)
                     case .borrowing: borrowSection
                     case .checkIn: ChecklistEditor(items: $draft.checklist)
+                    case .rewards: RewardSettings(draft: $draft, text: model.text)
                     case .protection: EmptyView()
                     }
                 }
                 .disabled(!isOpen)
+                if section == .rewards { WallpaperSection(model: model) } // It is not a rule, so it is always available.
                 if section == .protection {
                     ProtectionSection() // A permission is not a rule, so it is always available.
                     if model.isInstalled { UninstallSection(model: model) }
@@ -118,6 +122,50 @@ struct SettingsView: View {
         } footer: {
             Text("Debt moves the lock time earlier on later nights. Bedtime and wake time do not change. You cannot borrow on these nights.")
         }
+    }
+}
+
+private struct RewardSettings: View {
+    @Binding var draft: RuleSettings
+    let text: Phrases
+
+    var body: some View {
+        SwiftUI.Section {
+            ForEach(CardCategory.allCases, id: \.self) { category in
+                Toggle(isOn: $draft.enabledCategories.contains(category)) { Label(text.name(category), systemImage: text.symbol(category)) }
+            }
+        } header: { Text("Card categories") } footer: {
+            Text("After a clean night, you select a card from up to 3 of these categories. At least \(RuleSettings.minimumCategories) must stay on.")
+        }
+        SwiftUI.Section {
+            ForEach(WisdomText.allCases, id: \.self) { book in
+                Toggle(isOn: $draft.wisdomTexts.contains(book)) {
+                    Text(book.title)
+                    Text("\(book.author). Translation: \(book.translation)")
+                }
+            }
+        } header: { Text("Wisdom texts") } footer: {
+            Text("Without a network, a wisdom text or a chess moment can replace another card.")
+        }
+    }
+}
+
+private struct WallpaperSection: View {
+    @Bindable var model: AppModel
+
+    var body: some View {
+        SwiftUI.Section {
+            Toggle("Use the card picture as wallpaper for the day", isOn: $model.usesCardWallpaper)
+        } header: { Text("Wallpaper") } footer: {
+            Text("This works with pictures that are at least \(Picture.wallpaperWidth.formatted()) pixels wide. Your own wallpaper comes back at the next wake time.")
+        }
+    }
+}
+
+private extension Binding {
+    /// True if the set contains the element. A change adds or removes it.
+    func contains<Element: Hashable & Sendable>(_ element: Element) -> Binding<Bool> where Value == Set<Element> {
+        Binding<Bool>(get: { wrappedValue.contains(element) }, set: { if $0 { wrappedValue.insert(element) } else { wrappedValue.remove(element) } })
     }
 }
 

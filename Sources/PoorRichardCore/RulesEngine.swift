@@ -44,6 +44,7 @@ public enum RuleError: Error, Equatable, Sendable, Codable {
     case planExists
     case planNotLater
     case planInvalid
+    case cardNotAvailable
 }
 
 /// All rules of Poor Richard. The engine reads the injected clock and changes `state`. It has no other effects.
@@ -69,6 +70,7 @@ public struct RulesEngine {
     /// After a long pause, it finishes each night in order, so each night collects its part of the debt.
     public mutating func advance() {
         while true {
+            planCards()
             if state.openNight == nil {
                 let settings = settings(for: state.currentDay)
                 let schedule = schedule(for: state.currentDay, settings: settings)
@@ -160,9 +162,11 @@ public struct RulesEngine {
     private mutating func settle() {
         guard let night = state.openNight else { return }
         state.debt = max(0, state.debt - night.schedule.shiftMinutes)
+        let cards = state.cards?.prepared
         let offer = state.reward.morning(after: night.status.overall, debt: state.debt, using: &random)
         updateNight {
             $0.reward = offer
+            $0.cards = offer == nil ? nil : cards
             $0.isSettled = true
         }
         state.pendingWait = nil

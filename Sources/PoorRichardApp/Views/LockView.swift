@@ -58,6 +58,7 @@ struct LockView: View {
                 Text(model.text.lockSentence(stage: stage, night: night, now: model.now))
                     .font(.title2)
                     .padding(.top, 10)
+                if !isCompact { Text(model.text.cardLine(night, categories: model.engine.state.cards?.categories ?? [], now: model.now)).font(.title3).opacity(0.85) }
             }
         }
         .foregroundStyle(.white)
@@ -65,13 +66,16 @@ struct LockView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// The user can still lose tomorrow's card.
+    private var cardCost: String { model.engine.state.openNight?.canEarnCard(at: model.now) == true ? " No card tomorrow." : "" }
+
     /// Small, because borrowing is never the best choice.
     @ViewBuilder private var link: some View {
         if model.engine.borrowWaitSeconds != nil {
             textLink("Borrow \(model.engine.state.settings.blockMinutes) minutes",
-                     "Each minute costs \(model.engine.state.settings.interestRate) minutes of lock time on later nights.", model.requestBorrow)
+                     "Each minute costs \(model.engine.state.settings.interestRate) minutes of lock time on later nights.\(cardCost)", model.requestBorrow)
         } else if model.engine.lockScreenOptions?.canUseEmergency == true {
-            textLink("Emergency unlock", "10 minutes to wait, and \(DebtRules.emergencyDebtMinutes) minutes of debt.", model.requestEmergency)
+            textLink("Emergency unlock", "10 minutes to wait, and \(DebtRules.emergencyDebtMinutes) minutes of debt.\(cardCost)", model.requestEmergency)
         }
     }
 

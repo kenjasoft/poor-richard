@@ -80,6 +80,8 @@ public struct NightRecord: Equatable, Sendable, Codable {
     /// True after wake time, when the debt and the reward are final.
     public var isSettled = false
     public var reward: RewardOffer?
+    /// The cards for this morning. Only after a clean night.
+    public var cards: PreparedCards?
     public var cardID: String?
     public var bonusCardID: String?
 

@@ -5,14 +5,14 @@ A native macOS app that helps you stop using the Mac in the evening and get into
 > "Early to bed and early to rise makes a man healthy, wealthy, and wise."
 > — Benjamin Franklin, as Poor Richard
 
-**Status: in development.** The rules, the lock screen, the check-in, borrowing, the Nights calendar, the protection daemon, and the wind-down work. The morning cards are not ready.
+**Status: in development.** All main functions work. The setup guide and the ready-made download are not ready.
 
 ## How it will work
 
 - **Wind-down.** Before lock time, the Mac becomes less pleasant in steps, for example grayscale and a slow network.
 - **Lock time.** The Mac locks. You can borrow time until bedtime. Each borrowed minute costs 3 minutes of earlier lock time on later nights.
 - **Check-in.** Before bedtime, you go back to the Mac and confirm "I'm going to bed now".
-- **Morning reward.** After a clean night, you select a short card about art, history, chess, or science.
+- **Morning reward.** After a clean night, you select a short card about art, history, chess, wisdom, space, or science.
 - **Nights calendar.** A calendar shows the result of each night.
 
 You can change the settings only in the morning. The tired night self cannot change the rules.
@@ -55,6 +55,16 @@ You can also change the timeline. Drag a step to change its start time, or use t
 
 All steps stay active until wake time. Then your own display colors, color filter, refresh rate, volume, and network come back, and hidden apps show again. This also happens after a crash, when the app starts again.
 
+## Morning cards
+
+After a clean night, the morning panel shows up to 3 categories. Select one to see the card. It goes into your collection.
+After missed nights, fewer categories show. Clean nights bring them back. On some mornings you get a second card.
+
+- The app prepares the cards during the day. The morning needs no network. If a download fails, a chess or wisdom card replaces the card.
+- On a chess card, you find the move on the board. Click a piece and then its square, or use the arrow keys and Space.
+- If you select no card in the morning, open Collection later that day.
+- In Settings › Rewards, select the categories and the wisdom texts. You can also use the card picture as wallpaper for the day.
+
 ## Uninstall
 
 Before the first lock time, use Settings › Protection or `make uninstall`.
@@ -85,7 +95,7 @@ If some sites stay blocked, delete the lines that end with `# Poor Richard` from
 
 - It applies the network steps of the wind-down with the packet filter of macOS (`pf`) and with marked lines in `/etc/hosts`.
 
-It sends nothing about you. For the step "Only allowed sites", it looks up the addresses of your allowed sites. For "Block sites", it looks up the DNS servers of Firefox.
+The daemon sends nothing about you. For the step "Only allowed sites", it looks up the addresses of your allowed sites. For "Block sites", it looks up the DNS servers of Firefox.
 
 ## Honest limits
 
@@ -93,6 +103,7 @@ Poor Richard makes a bypass more work than going to bed. It cannot stop a determ
 These ways around it stay open: macOS Recovery, another device, a second account, and a false check-in.
 A VPN, a proxy, or a custom secure DNS server in Firefox can go around the block list.
 The check-in is an honor system. The app has no accounts and no telemetry.
+For the cards, the app downloads texts and pictures from Wikipedia, Wikimedia Commons, The Metropolitan Museum of Art, and NASA. These sites see your IP address and the name of the app.
 
 ## Development
 
@@ -100,6 +111,8 @@ The check-in is an honor system. The app has no accounts and no telemetry.
 make test
 make app       # The DEBUG app in build/debug, with an escape hatch and a fake clock
 make release   # The release app in build/release, with a check that it contains no DEBUG code
+swift run BuildContent science   # Makes one card list again: artworks, space, science, chess, or wisdom
+LIVE_CARDS=3 swift test --filter LiveContentTests   # Downloads real cards and checks them
 ```
 
 `make app` makes a local signing certificate one time. macOS then keeps the privacy permissions after each build.
@@ -122,12 +135,14 @@ This makes the file `/tmp/poorrichard-unlock`. The lock stays off until you remo
 | `Sources/PoorRichardStore` | Saves the state and the notes to files. |
 | `Sources/PoorRichardSystem` | Power events, system clocks, and the messages between the app and the daemon. |
 | `Sources/PoorRichardDaemon` | The root daemon: trusted time, state, supervision of the app, network limits. |
-| `Sources/PoorRichardApp` | The app: lock screen, menu bar item, settings, morning panel, wind-down effects. |
+| `Sources/PoorRichardContent` | The cards: downloads, license filter, chess rules, collection. |
+| `Sources/PoorRichardApp` | The app: lock screen, menu bar item, settings, morning panel, collection, wind-down effects. |
 | `Sources/PoorRichard`, `Sources/poorrichardd` | The start of each program. |
 | `App`, `scripts` | The app bundle, the launchd files, the installation, the signing, and the release check. |
-| `Sources/PoorRichardTestSupport` | A fake clock for tests and DEBUG builds. |
+| `Content`, `tools` | The card lists, and the tool that makes them. |
+| `Sources/PoorRichardTestSupport` | A fake clock and a fake network for tests and DEBUG builds. |
 | `prototypes` | Feasibility tests. Not part of the app. |
 
 ## License
 
-The code has the [MIT license](LICENSE). The license does not cover the content of the reward cards. Each card will show its own source and license.
+The code has the [MIT license](LICENSE). The license does not cover the content of the reward cards. Each card shows its own source and license. See [CONTENT-LICENSES.md](CONTENT-LICENSES.md).
