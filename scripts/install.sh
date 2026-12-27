@@ -37,6 +37,8 @@ install -d -o root -g wheel -m 755 "$FOLDER"
 install -d -o root -g wheel -m 700 "$FOLDER/state"
 rm -rf "$FOLDER/Poor Richard.app"
 ditto "$SOURCE" "$FOLDER/Poor Richard.app"
+# macOS keeps the old icon in its cache until the date of the app changes.
+touch "$FOLDER/Poor Richard.app"
 # The user approved the download and entered the password. With this flag, macOS would stop the daemon and ask again.
 xattr -dr com.apple.quarantine "$FOLDER/Poor Richard.app"
 PARTS="$FOLDER/Poor Richard.app/Contents/Resources/Install"

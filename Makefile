@@ -25,6 +25,7 @@ define assemble
 	install -m 755 "$(2)/PoorRichard" "build/$(1)/$(NAME)/Contents/MacOS/PoorRichard"
 	install -m 755 "$(2)/poorrichardd" scripts/install.sh scripts/uninstall.sh "build/$(1)/$(NAME)/Contents/Resources/Install/"
 	install -m 644 App/agent.plist App/daemon.plist "build/$(1)/$(NAME)/Contents/Resources/Install/"
+	touch "build/$(1)/$(NAME)"
 endef
 
 # A release build must not contain the DEBUG code. $(1) = release or universal
