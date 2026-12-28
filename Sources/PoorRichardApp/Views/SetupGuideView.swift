@@ -106,7 +106,7 @@ struct SetupGuideView: View {
         VStack(spacing: 0) {
             switch page {
             case .times: header("Your times", "clock", "The Mac locks at lock time. You go to bed by bedtime. The Mac opens again at wake time.")
-            case .checklist: header("Your checklist", "checklist", "What do you want to do before you go to bed, for example brush your teeth? The app shows this list on the lock screen. You can leave it empty.")
+            case .checklist: header("Your checklist", "checklist", "Make a list of things to do before bed, like brushing your teeth. The app shows this list on the lock screen. You can leave it empty.")
             case .cards: header("Your morning reward", "rectangle.stack", "After a successful night, you choose a topic and get one card about it. A card is a short text, often with a picture, or a chess puzzle.")
             default: header("One permission", "accessibility", "Without it, some keyboard shortcuts still work while the Mac is locked. You can also allow it later in the settings.")
             }
@@ -140,17 +140,21 @@ struct SetupGuideView: View {
             VStack(spacing: 10) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 84, height: 84).accessibilityHidden(true)
                 Text("Welcome to Poor Richard").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                Text("This app helps you stop using your Mac in the evening and go to bed on time.").foregroundStyle(.secondary)
+                Text("\u{201C}Early to bed and early to rise makes a man healthy, wealthy, and wise.\u{201D}").italic().foregroundStyle(.secondary)
             }
             .multilineTextAlignment(.center)
             .padding(.top, 30)
             .padding(.bottom, 20)
-            Text("What happens every evening and morning").font(.title3.bold()).accessibilityAddTraits(.isHeader).frame(width: 470, alignment: .leading)
+            Text("This app helps you stop using your Mac in the evening and go to bed on time.")
+                .font(.title3.bold())
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .frame(width: 470, alignment: .leading)
             facts {
                 fact("sunset", "Before lock time, the Mac gets harder to use", "For example, the screen loses its colors and the internet gets slow. This makes it easier to stop. You choose how strong this is.")
-                fact("lock", "At lock time, the Mac locks", "A lock screen covers everything until your wake time. Your apps and documents stay open behind it. You choose both times.")
+                fact("lock", "At lock time, the Mac locks", "A lock screen covers everything until your wake time. Your apps and documents stay open behind it. You set the lock and wake times.")
                 fact("bed.double", "By bedtime, you go to bed", "You confirm this with a button on the lock screen, or you answer a question the next morning. The app cannot check it, so it trusts you.")
-                fact("rectangle.stack", "In the morning, you get something interesting to read", "This is your reward if you used no extra time and went to bed on time. You choose a topic, for example art, history, or chess.")
+                fact("rectangle.stack", "In the morning, you get something interesting to read", "This is your reward if you used no extra time and went to bed on time. You choose a topic, like art, history, or chess.")
             }
         }
     }
@@ -164,7 +168,7 @@ struct SetupGuideView: View {
                 fact("exclamationmark.circle", "There is an emergency unlock", "When you cannot borrow, you can unlock the Mac one time each night for \(EmergencyRules.sessionMinutes) minutes. You must wait \(Int(EmergencyRules.waitSeconds) / 60) minutes first, and you then owe \(DebtRules.emergencyDebtMinutes) minutes.")
                 fact("gearshape", "You can change the settings only in the morning", "To remove the app, you make a request one morning and uninstall it on a later morning.")
             }
-            Text("Example: you borrow 20 minutes. You then owe \(20 * draft.interestRate) minutes. The next night, the Mac locks at \(exampleTime) and not at \(text.time(minutesBefore: 0, lockTime: draft.lockTime)).")
+            Text("Example: your lock time is \(lockTime). On Monday, you borrow 20 minutes, so you owe \(20 * draft.interestRate) minutes. On Tuesday, the Mac locks at \(exampleTime), so you pay back the \(20 * draft.interestRate) minutes. On Wednesday, it locks at \(lockTime) again.")
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(12)
                 .frame(width: 470, alignment: .leading)
@@ -173,6 +177,8 @@ struct SetupGuideView: View {
         }
     }
 
+    private var lockTime: String { text.time(minutesBefore: 0, lockTime: draft.lockTime) }
+    /// The guide does not change the interest or the limit, so one night pays back the 20 minutes of the example.
     private var exampleTime: String { text.time(minutesBefore: DebtRules.shift(debt: 20 * draft.interestRate, limit: draft.repaymentLimit), lockTime: draft.lockTime) }
 
     private var times: some View { form { ScheduleSections(draft: $draft) } }

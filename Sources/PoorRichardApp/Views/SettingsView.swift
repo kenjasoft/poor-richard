@@ -143,7 +143,7 @@ struct CategorySection: View {
                 Toggle(isOn: $draft.enabledCategories.contains(category)) { Label(text.name(category), systemImage: text.symbol(category)) }
             }
         } header: { Text("Topics") } footer: {
-            Text("A night is successful if you use no extra time and go to bed by bedtime. You can then choose from up to 3 of these topics. After other nights, you get fewer topics for some time. At least \(RuleSettings.minimumCategories) topics must stay on.")
+            Text("A night is successful if you use no extra time and go to bed by bedtime. You can then choose from up to 3 of these topics. If a night is not successful, you get no card. Your next reward then has fewer topics. Successful nights bring the topics back. At least \(RuleSettings.minimumCategories) topics must stay on.")
         }
     }
 }
