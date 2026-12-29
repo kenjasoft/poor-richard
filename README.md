@@ -10,7 +10,7 @@ A native macOS app that helps you stop using the Mac in the evening and get into
 - **Before lock time,** the Mac gets harder to use in steps, so it is easier to stop. For example, the screen loses its colors and the internet gets slow. This is the wind-down.
 - **At lock time,** the Mac locks until your wake time. Your apps stay open behind the lock screen. You can borrow extra time until bedtime. For each minute that you use, the Mac locks 3 minutes earlier on later nights.
 - **By bedtime,** you go to bed. You confirm this with a button on the lock screen, or you answer "Were you in bed by 22:30?" the next morning. The app cannot check your answer, so it trusts you.
-- **In the morning,** you get a reward if the night was successful. You choose a topic: art, history, chess, wisdom, space, or science. The app then shows a card: a short text, often with a picture, or a chess puzzle.
+- **In the morning,** you get a reward if the night was successful. You choose a topic, for example art, history, chess, poems, living things, or inventions. The app then shows a card: a short text, often with a picture, or a chess puzzle.
 - **A calendar** shows the result of each night.
 
 A night is **successful** if you use no extra time and go to bed by bedtime.
@@ -87,10 +87,11 @@ All steps stay active until wake time. Then your own display colors, color filte
 
 ## Morning cards
 
-After a successful night, the app shows up to 3 topics. Choose one to see the card. The card goes into your collection.
+There are 12 topics: art, history, chess, wisdom, space, science, mathematics, poems, places, living things, inventions, and thought experiments.
+After a successful night, the app shows up to 3 of them. Choose one to see the card. The card goes into your collection.
 After nights that are not successful, you get fewer topics. Successful nights bring them back. On some mornings you get a second card.
 
-- The app prepares the cards during the day. The morning needs no network. If a download fails, a chess or wisdom card replaces the card.
+- The app prepares the cards during the day. The morning needs no network. If a download fails, a chess, wisdom, or poem card replaces the card.
 - On a chess card, you find the move on the board. Click a piece and then its square, or use the arrow keys and Space.
 - If you choose no card in the morning, open Collection later that day.
 - In Settings › Rewards, choose the topics and the wisdom texts. You can also use the card picture as wallpaper for the day.
@@ -155,7 +156,7 @@ make test
 make app       # The DEBUG app in build/debug, with an escape hatch and a fake clock
 make release   # The release app in build/release, with a check that it contains no DEBUG code
 make zip       # The download for a release: Apple silicon and Intel, with an ad-hoc signature
-swift run BuildContent science   # Makes one card list again: artworks, space, science, chess, or wisdom
+swift run BuildContent science   # Makes one card list again. Without a name, the tool shows all names
 LIVE_CARDS=3 swift test --filter LiveContentTests   # Downloads real cards and checks them
 ```
 

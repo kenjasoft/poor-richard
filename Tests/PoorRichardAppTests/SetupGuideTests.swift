@@ -41,14 +41,14 @@ import PoorRichardSystem
     }
 
     /// There is no time to prepare cards, so the bundled ones replace them. The selection is random, so this tries it some times.
-    @Test func theFirstEveningHasCardsOfBothBundledCategories() throws {
+    @Test func theFirstEveningHasCardsOfAllBundledCategories() throws {
         for _ in 0..<12 {
             let bench = try Bench(needsSetup: true)
             bench.go(1, 21, 17)
             #expect(bench.model.finishSetup(with: RuleSettings()) == nil)
             bench.model.update()
             let plan = try #require(bench.model.engine.state.cards), cards = try #require(plan.prepared)
-            #expect(Set(cards.offered.map { CardCategory(cardID: $0) }) == [.wisdom, .chess])
+            #expect(Set(cards.offered.compactMap(CardCategory.init(cardID:))) == Set(CardCategory.bundled))
             for (id, wanted) in zip(cards.offered, plan.selection.offered) where CardCategory.bundled.contains(wanted) { #expect(CardCategory(cardID: id) == wanted) }
         }
     }

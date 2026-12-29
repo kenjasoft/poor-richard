@@ -16,7 +16,7 @@ enum TextTools {
         return result
     }
 
-    /// The first sentences, 60 to 120 words. Nil if the text is too short, or if the sentences do not fit.
+    /// The first sentences, 60 to 120 words. Nil if the text is too short, if the sentences do not fit, or if they contain a formula: its plain text is not readable.
     static func excerpt(_ text: String, words range: ClosedRange<Int> = Card.wordRange) -> String? {
         var result: [String] = [], count = 0
         for sentence in sentences(clean(text)) {
@@ -25,13 +25,15 @@ enum TextTools {
             result.append(sentence)
             count += next
         }
-        return count >= range.lowerBound ? result.joined(separator: " ") : nil
+        let text = result.joined(separator: " ")
+        return count >= range.lowerBound && !text.contains("\\displaystyle") && !text.contains("\\textstyle") ? text : nil
     }
 
     /// Removes brackets with a pronunciation or a foreign script, empty brackets, and double spaces.
     static func clean(_ text: String) -> String {
         text.replacing(/\s+/, with: " ")
             .replacing(/\s*\([^()]*(pronunciation|pronounced|[ˈˌːəɪʊɛɔʃʒθðŋ]|\p{Script=Greek}|\p{Script=Cyrillic}|\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}|\p{Script=Arabic}|\p{Script=Hebrew}|\p{Script=Devanagari})[^()]*\)/, with: "")
+            .replacing(/\( (or|and|also) ?(?=[;,:)])/, with: "( ") // The rest of two pronunciations. "(or)" without spaces is a normal text.
             .replacing(/\(\s*[;,:\s]+/, with: "(")
             .replacing(/[;,:\s]+\)/, with: ")")
             .replacing(/\s*\(\s*\)/, with: "")

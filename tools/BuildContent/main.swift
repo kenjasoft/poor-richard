@@ -3,13 +3,13 @@ import PoorRichardContent
 import PoorRichardCore
 
 // Makes the files in `Content`. Run it in the repository folder:
-//     swift run BuildContent artworks|space|science|chess|wisdom
+//     swift run BuildContent artworks|space|chess|wisdom|poems, or a category from Wikipedia: science|mathematics|places|nature|inventions|thoughtExperiments
 // `chess` needs a part of the Lichess puzzle database: swift run BuildContent chess puzzles.csv
 
 let output = URL(filePath: "Content")
 let loader = PoliteLoader()
 
-/// Repeats a request if the server asks for a pause.
+/// Repeats a request if the server asks for a pause or does not answer in time.
 struct PoliteLoader: ContentLoading {
     private let web = WebLoader(cache: nil)
     private let gate = Gate()
@@ -34,6 +34,8 @@ struct PoliteLoader: ContentLoading {
             do { return try await web.data(from: url) } catch ContentError.status(let code) where [429, 403, 503].contains(code) && pause < 100 {
                 try await Task.sleep(for: .seconds(pause))
                 pause *= 2
+            } catch let error as URLError where error.code == .timedOut && pause < 10 {
+                pause *= 2 // One slow answer must not stop the tool.
             }
         }
     }
@@ -74,8 +76,11 @@ let arguments = Array(CommandLine.arguments.dropFirst())
 switch arguments.first {
 case "artworks": try await buildArtworks()
 case "space": try await buildSpace()
-case "science": try await buildScience()
 case "chess": try buildChess(puzzles: arguments.dropFirst().first)
 case "wisdom": try await buildWisdom()
-default: print("Usage: swift run BuildContent artworks|space|science|chess|wisdom")
+case "poems": try await buildPoems()
+case let name:
+    if let category = name.flatMap(CardCategory.init(rawValue:)), ContentIndex.articleCategories.contains(category) { try await buildArticles(category) } else {
+        print("Usage: swift run BuildContent artworks|space|chess|wisdom|poems|" + ContentIndex.articleCategories.map(\.rawValue).joined(separator: "|"))
+    }
 }

@@ -378,6 +378,12 @@ public struct Phrases {
         case .wisdom: "Wisdom texts"
         case .space: "Space and astronomy"
         case .science: "Ideas in science"
+        case .mathematics: "Ideas in mathematics"
+        case .poems: "Short poems"
+        case .places: "Great buildings and places"
+        case .nature: "Living things"
+        case .inventions: "Inventions and engineering"
+        case .thoughtExperiments: "Thought experiments"
         }
     }
 
@@ -389,6 +395,12 @@ public struct Phrases {
         case .wisdom: "Wisdom"
         case .space: "Space"
         case .science: "Science"
+        case .mathematics: "Mathematics"
+        case .poems: "Poems"
+        case .places: "Places"
+        case .nature: "Living things"
+        case .inventions: "Inventions"
+        case .thoughtExperiments: "Thought experiments"
         }
     }
 
@@ -400,6 +412,12 @@ public struct Phrases {
         case .wisdom: "text.book.closed"
         case .space: "moon.stars"
         case .science: "atom"
+        case .mathematics: "function"
+        case .poems: "text.quote"
+        case .places: "building.columns"
+        case .nature: "leaf"
+        case .inventions: "gearshape.2"
+        case .thoughtExperiments: "brain.head.profile"
         }
     }
 

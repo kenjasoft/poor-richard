@@ -22,6 +22,8 @@ public struct RuleSettings: Equatable, Sendable, Codable {
     public var repaymentLimit = 60
     public var checklist: [String] = []
     public var enabledCategories = Set(CardCategory.allCases)
+    /// The categories that existed when these settings were saved. A category from a newer version starts enabled.
+    private var knownCategories = Set(CardCategory.allCases)
     public var wisdomTexts = Set(WisdomText.allCases)
 
     public init() {}
@@ -137,7 +139,8 @@ extension RuleSettings {
         interestRate = try values.decode(Int.self, forKey: .interestRate)
         repaymentLimit = try values.decode(Int.self, forKey: .repaymentLimit)
         checklist = try values.decode([String].self, forKey: .checklist)
-        enabledCategories = try values.decode(Set<CardCategory>.self, forKey: .enabledCategories)
+        let known = try values.decodeIfPresent(Set<CardCategory>.self, forKey: .knownCategories) ?? [.artworks, .history, .chess, .wisdom, .space, .science]
+        enabledCategories = try values.decode(Set<CardCategory>.self, forKey: .enabledCategories).union(Set(CardCategory.allCases).subtracting(known))
         wisdomTexts = try values.decodeIfPresent(Set<WisdomText>.self, forKey: .wisdomTexts) ?? Set(WisdomText.allCases)
     }
 }

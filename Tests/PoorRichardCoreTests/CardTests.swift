@@ -142,6 +142,18 @@ extension Night {
         #expect(settings.problems == [.noWisdomText])
     }
 
+    /// Settings from the version with six categories: the new ones start enabled, and the choice of the user stays.
+    @Test func newCategoriesStartEnabled() throws {
+        var settings = RuleSettings()
+        settings.enabledCategories = [.chess, .wisdom, .space]
+        let data = try JSONEncoder().encode(settings)
+        #expect(try JSONDecoder().decode(RuleSettings.self, from: data) == settings)
+        var json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        json["knownCategories"] = nil
+        let old = try JSONDecoder().decode(RuleSettings.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(old.enabledCategories == [.chess, .wisdom, .space, .mathematics, .poems, .places, .nature, .inventions, .thoughtExperiments])
+    }
+
     /// A state from Phase 6 has no cards. It must not be "damaged".
     @Test func anOldStateStillWorks() throws {
         var night = Night()

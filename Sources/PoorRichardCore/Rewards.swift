@@ -1,10 +1,10 @@
 import Foundation
 
 public enum CardCategory: String, CaseIterable, Sendable, Codable {
-    case artworks, history, chess, wisdom, space, science
+    case artworks, history, chess, wisdom, space, science, mathematics, poems, places, nature, inventions, thoughtExperiments
 
     /// The cards of these categories are part of the app, so they are always available.
-    public static let bundled: [CardCategory] = [.wisdom, .chess]
+    public static let bundled: [CardCategory] = [.wisdom, .chess, .poems]
 
     /// A card identifier starts with its category. Example: "artworks/436535".
     public init?(cardID: String) {

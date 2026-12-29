@@ -58,11 +58,11 @@ extension Bench {
         let bench = try Bench()
         bench.web.change { $0.isOnline = false }
         await bench.prepare()
-        #expect(bench.state.cards?.prepared == nil || Set(bench.state.cards!.selection.all).isSubset(of: [.chess, .wisdom]))
+        #expect(bench.state.cards?.prepared == nil || Set(bench.state.cards!.selection.all).isSubset(of: CardCategory.bundled))
         bench.go(1, 20, 30) // The wind-down starts.
         let prepared = try #require(bench.state.cards?.prepared)
         #expect(prepared.offered.count == 3 && Set(prepared.offered).count == 3)
-        #expect(Set(bench.state.cards!.categories) == [.chess, .wisdom])
+        #expect(Set(bench.state.cards!.categories) == Set(CardCategory.bundled))
         bench.cleanNight(1)
         #expect(bench.model.openReward?.cardChoices.count == 3)
     }

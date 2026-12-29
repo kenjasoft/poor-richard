@@ -162,7 +162,7 @@ private struct RewardSettings: View {
                 }
             }
         } header: { Text("Wisdom texts") } footer: {
-            Text("Without an internet connection, the app can show a wisdom text or a chess card in place of another topic.")
+            Text("Without an internet connection, the app can show a wisdom text, a poem, or a chess card in place of another topic.")
         }
     }
 }

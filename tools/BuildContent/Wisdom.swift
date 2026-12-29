@@ -4,13 +4,7 @@ import PoorRichardCore
 
 /// Cuts four public domain books from Project Gutenberg into passages of 60 to 120 words.
 func buildWisdom() async throws {
-    func book(_ text: WisdomText) async throws -> [Substring] {
-        let id = text.source.lastPathComponent
-        let data = try await loader.data(from: URL(string: "https://www.gutenberg.org/cache/epub/\(id)/pg\(id).txt")!)
-        let whole = String(decoding: data, as: UTF8.self).replacingOccurrences(of: "\r\n", with: "\n")
-        guard let start = whole.range(of: "*** START OF"), let end = whole.range(of: "*** END OF") else { throw ToolError("\(text): no book text") }
-        return whole[start.upperBound..<end.lowerBound].split(separator: "\n", omittingEmptySubsequences: false)
-    }
+    func book(_ text: WisdomText) async throws -> [Substring] { try await gutenberg(text.source) }
     /// One line of text, without footnote marks.
     func flat(_ lines: some Sequence<some StringProtocol>) -> String {
         lines.map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " ")
@@ -114,8 +108,17 @@ func buildWisdom() async throws {
     try write(result, "wisdom")
 }
 
-private func romanNumber(_ text: String) -> Int {
-    let values: [Character: Int] = ["I": 1, "V": 5, "X": 10, "L": 50]
+/// The lines of a book from Project Gutenberg.
+func gutenberg(_ source: URL) async throws -> [Substring] {
+    let id = source.lastPathComponent
+    let data = try await loader.data(from: URL(string: "https://www.gutenberg.org/cache/epub/\(id)/pg\(id).txt")!)
+    let whole = String(decoding: data, as: UTF8.self).replacingOccurrences(of: "\r\n", with: "\n")
+    guard let start = whole.range(of: "*** START OF"), let end = whole.range(of: "*** END OF") else { throw ToolError("book \(id): no text") }
+    return whole[start.upperBound..<end.lowerBound].split(separator: "\n", omittingEmptySubsequences: false)
+}
+
+func romanNumber(_ text: String) -> Int {
+    let values: [Character: Int] = ["I": 1, "V": 5, "X": 10, "L": 50, "C": 100]
     let numbers = text.map { values[$0]! }
     return zip(numbers, numbers.dropFirst() + [0]).reduce(0) { $0 + ($1.0 < $1.1 ? -$1.0 : $1.0) }
 }

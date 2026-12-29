@@ -28,7 +28,7 @@ func check(_ card: Card, folder: URL, _ location: SourceLocation = #_sourceLocat
         #expect(max(picture.width, picture.height) <= PictureFile.largestSide, sourceLocation: location)
     }
     if card.category == .chess { #expect(card.puzzle?.isValid == true, sourceLocation: location) }
-    if [.artworks, .history, .space].contains(card.category) { #expect(card.picture != nil, sourceLocation: location) }
+    if [.artworks, .history, .space, .places, .nature].contains(card.category) { #expect(card.picture != nil, sourceLocation: location) }
 }
 
 @Suite struct BundledContentTests {
@@ -36,15 +36,20 @@ func check(_ card: Card, folder: URL, _ location: SourceLocation = #_sourceLocat
 
     @Test func eachBundledCardIsValid() {
         let cards = index.wisdom.map(CardMaker.wisdom) + index.chess.games.map(CardMaker.chess) + index.chess.puzzles.map { CardMaker.chess($0, index.chess.themes[$0.theme]!) }
+            + index.poems.map(CardMaker.poem)
         for card in cards { check(card, folder: contentFolder) }
         #expect(Set(cards.map(\.id)).count == cards.count)
         for text in WisdomText.allCases { #expect(index.wisdom.contains { $0.text == text }) }
+        for book in PoemBook.allCases { #expect(index.poems.contains { $0.book == book }) }
     }
 
     @Test func theListsAreLongAndHaveNoDuplicates() {
         #expect(index.artworks.count >= 150 && Set(index.artworks.map(\.id)).count == index.artworks.count)
         #expect(index.space.count >= 80 && Set(index.space).count == index.space.count)
-        #expect(index.science.count >= 300 && Set(index.science).count == index.science.count)
+        for category in ContentIndex.articleCategories { #expect(index.articles[category]!.count >= 100, "\(category)") }
+        let articles = index.articles.values.flatMap(\.self)
+        #expect(Set(articles).count == articles.count) // An article belongs to one category only.
+        #expect(index.poems.count >= 150)
         #expect(index.chess.games.count + index.chess.puzzles.count >= 300)
     }
 
@@ -81,6 +86,7 @@ func check(_ card: Card, folder: URL, _ location: SourceLocation = #_sourceLocat
         #expect(text.hasSuffix("."))
         #expect(TextTools.excerpt("Too short.") == nil)
         #expect(TextTools.excerpt(String(repeating: "word ", count: 200)) == nil) // One sentence that is too long.
+        #expect(TextTools.excerpt("The area is {\\displaystyle A=r^{2}} here. " + FakeWeb.text("He")) == nil) // A formula is not readable.
     }
 
     @Test func anAbbreviationIsNotTheEnd() {
@@ -88,6 +94,8 @@ func check(_ card: Card, folder: URL, _ location: SourceLocation = #_sourceLocat
         #expect(TextTools.clean("Gravity ( ; from Latin) is  a force ( ).") == "Gravity (from Latin) is a force.")
         #expect(TextTools.clean("Sputnik 2 (Russian pronunciation: [ˈsputnʲɪk], Russian: Спутник-2), or PS-2 (1957), flew.") == "Sputnik 2, or PS-2 (1957), flew.")
         #expect(TextTools.clean("Kyoto (京都市, Kyōto-shi) is a city (in Japan).") == "Kyoto is a city (in Japan).")
+        #expect(TextTools.clean("A turbine ( or ) turns, and a sum (or) stays.") == "A turbine turns, and a sum (or) stays.")
+        #expect(TextTools.clean("Dimetrodon ( or ; lit. two teeth) lived.") == "Dimetrodon (lit. two teeth) lived.")
         #expect(TextTools.clean(". Heat moves.") == "Heat moves.")
         #expect(TextTools.name(html: "Dieter (dino) https://de.wikipedia.org/wiki/X") == "Dieter (dino)")
         #expect(TextTools.name(html: "The uploader was <b>H</b> at Wikipedia.") == "The uploader was H at Wikipedia")
@@ -135,7 +143,8 @@ func check(_ card: Card, folder: URL, _ location: SourceLocation = #_sourceLocat
         web.change { $0.license = license }
         let card = try await make(.science)
         #expect(card.picture == nil && card.credits.count == 1)
-        await #expect(throws: ContentError.notUsable) { try await make(.history) }
+        for category in [CardCategory.history, .places, .nature] { await #expect(throws: ContentError.notUsable) { try await make(category) } }
+        #expect(try await make(.mathematics).picture == nil)
         #expect(!web.requests.contains { $0.host() == "upload.wikimedia.org" })
     }
 
@@ -235,7 +244,7 @@ func check(_ card: Card, folder: URL, _ location: SourceLocation = #_sourceLocat
 /// Real downloads. `LIVE_CARDS=3 swift test --filter LiveContentTests` makes 3 cards for each category.
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["LIVE_CARDS"] != nil))
 struct LiveContentTests {
-    @Test(arguments: [CardCategory.artworks, .history, .space, .science]) func realCards(category: CardCategory) async throws {
+    @Test(arguments: CardCategory.allCases.filter { !CardCategory.bundled.contains($0) }) func realCards(category: CardCategory) async throws {
         let folder = ProcessInfo.processInfo.environment["LIVE_FOLDER"].map { URL(filePath: $0) } ?? FileManager.default.temporaryDirectory.appending(path: "live-\(UUID())")
         let maker = CardMaker(index: try ContentIndex(folder: contentFolder), loader: WebLoader(cache: nil), folder: folder)
         var used = Set<String>(), report = ""

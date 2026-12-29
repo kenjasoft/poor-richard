@@ -33,8 +33,67 @@ func buildArtworks() async throws {
     try write(result, "artworks")
 }
 
-/// Articles from the science lists of Wikipedia's vital articles, level 4.
-func buildScience() async throws {
+/// The pages of Wikipedia's vital articles for one category, and the sections that are good. A section name is the path of its headings.
+struct ArticleSource {
+    var pages: [(name: String, isWanted: @Sendable (String) -> Bool)]
+    var needsPicture = true
+    /// A morning card must be calm.
+    var isCalm = true
+}
+
+let articleSources: [CardCategory: ArticleSource] = [
+    .science: ArticleSource(pages: [
+        ("Level 4/Physical sciences", { !$0.contains(/(?i)measure|unit|astronom|celestial|element|compound|people/) }),
+        ("Level 4/Biology and health sciences", {
+            !$0.split(separator: " > ").dropFirst().joined().contains(/(?i)general$|animal|plant|organism|fung|drug|disease|health|medic|taxonom|species|mammal|bird/)
+        }),
+    ], isCalm: false),
+    .mathematics: ArticleSource(pages: [("Level 4/Mathematics", { _ in true })], needsPicture: false),
+    .places: ArticleSource(pages: [
+        ("Level 5/Arts/Audiovisual arts", { $0.contains("Specific buildings") }),
+        ("Level 5/History", { $0.contains("archaeological sites >") }),
+        ("Level 5/Geography/Physical", { $0.contains(/Waterfalls|Geysers|Parks, preserves/) && !$0.contains("General") }),
+        ("Level 5/Technology", { $0.contains(/Specific infrastructure > (Bridges|Tunnels)/) }),
+    ]),
+    .nature: ArticleSource(pages: [("Level 4/Biology and health sciences", { $0.contains("> Organisms > ") && !$0.contains(/(?i)general|Platyzoa|Poisonous/) })]),
+    .inventions: ArticleSource(pages: [("Level 4/Technology", {
+        !$0.contains(/(?i)general$|military|biotech|husbandry|agronomy|agriculture > (basics|forms)|computer science|software|operating systems|programming|programs|coastal|dams|hydraulic|transport infrastructure/)
+    })]),
+]
+
+/// The articles of a category that have enough text and, if necessary, an allowed picture.
+func buildArticles(_ category: CardCategory) async throws {
+    var all: [String] = []
+    if category == .thoughtExperiments { // Wikipedia has no good list, so a person selected these.
+        all = try lines("tools/thought-experiments.txt")
+    } else {
+        for page in articleSources[category]!.pages { all += titles(try await vitalArticles(page.name), page.isWanted) }
+    }
+    let source = articleSources[category] ?? ArticleSource(pages: [], needsPicture: false, isCalm: false)
+    let wikimedia = Wikimedia(loader: loader)
+    // An article belongs to one category only. The first one in the list of the app has it.
+    var seen = Set(try ContentIndex.articleCategories.prefix { $0 != category }.flatMap { try JSONDecoder().decode([String].self, from: Data(contentsOf: output.appending(path: "\($0.rawValue).json"))) })
+    let rejected = Set(try lines("tools/articles-rejected.txt"))
+    let candidates = all.filter { !rejected.contains($0) && seen.insert($0).inserted }
+    let good = try await parallel(candidates.groups(of: Wikimedia.batch), limit: 2) { group -> [(title: String, text: String)]? in
+        let articles = try await wikimedia.articles(group).compactMap { article in Wikimedia.excerpt(article).map { (article: article, text: $0) } }
+            .filter { !source.isCalm || CardMaker.isCalm($0.text) }
+        let pictures = source.needsPicture ? try await wikimedia.pictures(articles.compactMap(\.article.picture)) : [:]
+        return articles.filter { !source.needsPicture || pictures[$0.article.picture ?? ""] != nil }.map { ($0.article.title, $0.text) }
+    }.flatMap(\.self)
+    // A redirect can lead to an article that is in the list already.
+    var used = seen.subtracting(candidates)
+    let result = good.filter { !rejected.contains($0.title) && used.insert($0.title).inserted }
+    // A person reads this list and puts the titles of bad cards in `tools/articles-rejected.txt`.
+    try result.map { "\($0.title)\t\($0.text)" }.joined(separator: "\n").write(toFile: ".build/\(category.rawValue)-review.tsv", atomically: true, encoding: .utf8)
+    print("\(result.count) of \(candidates.count) articles are good; read .build/\(category.rawValue)-review.tsv")
+    try write(result.map(\.title), category.rawValue)
+}
+
+private func lines(_ file: String) throws -> [String] { try String(contentsOfFile: file, encoding: .utf8).split(separator: "\n").map(String.init) }
+
+/// The source text of one page of Wikipedia's vital articles.
+private func vitalArticles(_ page: String) async throws -> String {
     struct Answer: Decodable {
         struct Slot: Decodable { var content: String }
         struct Revision: Decodable { var slots: [String: Slot] }
@@ -42,41 +101,26 @@ func buildScience() async throws {
         struct Query: Decodable { var pages: [Page] }
         var query: Query
     }
-    func list(_ page: String) async throws -> String {
-        let answer = try await loader.json(Answer.self, from: URL("https://en.wikipedia.org/w/api.php", [
-            "action": "query", "format": "json", "formatversion": "2", "prop": "revisions", "rvprop": "content", "rvslots": "main",
-            "titles": "Wikipedia:Vital articles/Level 4/\(page)",
-        ]))
-        return answer.query.pages[0].revisions[0].slots["main"]!.content
-    }
-    /// The articles in the sections that `isWanted` accepts. A section name is the path of its headings.
-    func titles(_ text: String, _ isWanted: (String) -> Bool) -> [String] {
-        var path: [String] = [], result: [String] = []
-        for line in text.split(separator: "\n") {
-            if let heading = line.wholeMatch(of: /(=+)\s*(.+?)\s*=+\s*/) {
-                path = Array(path.prefix(heading.1.count - 1))
-                while path.count < heading.1.count - 1 { path.append("") }
-                path.append(String(heading.2))
-            } else if line.hasPrefix("#") || line.hasPrefix("*"), isWanted(path.joined(separator: " > ")) {
-                if let link = line.firstMatch(of: /\[\[([^\]\|#:]+)/) { result.append(String(link.1)) }
-            }
+    let answer = try await loader.json(Answer.self, from: URL("https://en.wikipedia.org/w/api.php", [
+        "action": "query", "format": "json", "formatversion": "2", "prop": "revisions", "rvprop": "content", "rvslots": "main",
+        "titles": "Wikipedia:Vital articles/\(page)",
+    ]))
+    return answer.query.pages[0].revisions[0].slots["main"]!.content
+}
+
+/// The articles in the sections that `isWanted` accepts.
+private func titles(_ text: String, _ isWanted: (String) -> Bool) -> [String] {
+    var path: [String] = [], result: [String] = []
+    for line in text.split(separator: "\n") {
+        if let heading = line.wholeMatch(of: /(=+)\s*(.+?)\s*=+\s*/) {
+            path = Array(path.prefix(heading.1.count - 1))
+            while path.count < heading.1.count - 1 { path.append("") }
+            path.append(String(heading.2))
+        } else if line.hasPrefix("#") || line.hasPrefix("*"), isWanted(path.joined(separator: " > ")) {
+            if let link = line.firstMatch(of: /\[\[([^\]\|#:]+)/) { result.append(String(link.1)) }
         }
-        return result
     }
-    let physical = titles(try await list("Physical sciences")) { !$0.contains(/(?i)measure|unit|astronom|celestial|element|compound|people/) }
-    let life = titles(try await list("Biology and health sciences")) { !$0.split(separator: " > ").dropFirst().joined().contains(/(?i)general$|animal|plant|organism|fung|drug|disease|health|medic|taxonom|species|mammal|bird/) }
-    print("\(physical.count) physical sciences, \(life.count) life sciences")
-    let wikimedia = Wikimedia(loader: loader)
-    var seen = Set<String>()
-    let unfit: Set = ["Defecation", "Urination", "Excretion", "Cocaine", "Morphine", "Male", "Female"]
-    let all = (physical + life).filter { !unfit.contains($0) && seen.insert($0).inserted }
-    let good = try await parallel(all.groups(of: Wikimedia.batch), limit: 2) { group -> [String]? in
-        let articles = try await wikimedia.articles(group).filter { Wikimedia.excerpt($0) != nil }
-        let pictures = try await wikimedia.pictures(articles.compactMap(\.picture))
-        return articles.filter { pictures[$0.picture ?? ""] != nil }.map(\.title)
-    }.flatMap(\.self)
-    print("\(good.count) of \(all.count) with enough text and an allowed picture")
-    try write(good, "science")
+    return result
 }
 
 func buildSpace() async throws {

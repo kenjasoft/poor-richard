@@ -22,13 +22,14 @@ public struct CardMaker: Sendable {
     ///   - used: cards that the user has, or that wait already.
     public func card(_ category: CardCategory, on date: SleepDay, avoiding used: Set<String>, texts: Set<WisdomText>) async throws -> Card {
         switch category {
-        case .chess, .wisdom:
+        case .chess, .wisdom, .poems:
             guard let card = bundledCard(category, avoiding: used, texts: texts) else { throw ContentError.nothingLeft }
             return card
         case .artworks: return try await first(index.artworks, avoiding: used) { "artworks/\($0.id)" } make: { try await artwork($0) }
         case .space: return try await first(index.space, avoiding: used) { "space/\($0)" } make: { try await space($0) }
-        case .science: return try await first(index.science, avoiding: used) { "science/\($0)" } make: { try await science($0) }
         case .history: return try await history(date, avoiding: used)
+        case .science, .mathematics, .places, .nature, .inventions, .thoughtExperiments:
+            return try await first(index.articles[category] ?? [], avoiding: used) { "\(category.rawValue)/\($0)" } make: { try await article($0, category) }
         }
     }
 
@@ -67,13 +68,16 @@ public struct CardMaker: Sendable {
                     readMore: page.url, picture: try await picture(url, id: id))
     }
 
-    func science(_ title: String) async throws -> Card {
+    /// A place or a living thing without a picture is not a good card.
+    private static let needPicture: Set<CardCategory> = [.places, .nature]
+
+    func article(_ title: String, _ category: CardCategory) async throws -> Card {
         let wikimedia = Wikimedia(loader: loader)
         let article = try await wikimedia.article(title)
         guard let text = TextTools.excerpt(article.introduction) else { throw ContentError.notUsable }
-        let id = "science/\(title)"
-        var card = Card(id: id, category: .science, title: article.title, text: text, credits: [article.credit], readMore: article.url)
+        var card = Card(id: "\(category.rawValue)/\(title)", category: category, title: article.title, text: text, credits: [article.credit], readMore: article.url)
         try await add(wikimedia.picture(of: article), to: &card)
+        guard card.picture != nil || !Self.needPicture.contains(category) else { throw ContentError.notUsable }
         return card
     }
 
@@ -87,7 +91,7 @@ public struct CardMaker: Sendable {
     /// A morning card must be calm, so these events come only if there is no other one.
     private static var hard: Regex<Substring> { /(?i)kill|massacre|murder|bomb|attack|assassinat|terror|execut|crash|shoot|shot|genocide|war\b|battle|dead|death|die[ds]?\b|casualt|hostage|riot|invade|invasion|troops|suicide|earthquake|disaster|hijack|lynch|slave|rape|holocaust|explo[ds]|coup\b/ }
 
-    static func isCalm(_ text: String) -> Bool { !text.contains(hard) }
+    public static func isCalm(_ text: String) -> Bool { !text.contains(hard) }
 
     func history(_ date: SleepDay, avoiding used: Set<String>) async throws -> Card {
         let wikimedia = Wikimedia(loader: loader)
@@ -129,6 +133,8 @@ public struct CardMaker: Sendable {
         case .wisdom:
             guard let entry = index.wisdom.filter({ texts.contains($0.text) && !used.contains("wisdom/\($0.id)") }).randomElement() else { return nil }
             return Self.wisdom(entry)
+        case .poems:
+            return index.poems.filter { !used.contains("poems/\($0.id)") }.randomElement().map(Self.poem)
         case .chess:
             if let game = index.chess.games.filter({ !used.contains("chess/\($0.id)") }).randomElement() { return Self.chess(game) }
             return index.chess.puzzles.filter { !used.contains("chess/\($0.id)") }.randomElement().flatMap { puzzle in
@@ -141,6 +147,11 @@ public struct CardMaker: Sendable {
     static func wisdom(_ entry: ContentIndex.Passage) -> Card {
         Card(id: "wisdom/\(entry.id)", category: .wisdom, title: "\(entry.text.title), \(entry.place)", subtitle: entry.text.author, text: entry.passage,
              credits: [Credit("Translation: \(entry.text.translation). Text from Project Gutenberg", license: .publicDomain, source: entry.text.source)], readMore: entry.text.source)
+    }
+
+    static func poem(_ entry: ContentIndex.Poem) -> Card {
+        Card(id: "poems/\(entry.id)", category: .poems, title: entry.title, subtitle: "\(entry.book.author). \(entry.book.title)", text: entry.text,
+             credits: [Credit("Poem: \(entry.book.author). Text from Project Gutenberg", license: .publicDomain, source: entry.book.source)], readMore: entry.book.source)
     }
 
     static func chess(_ game: ContentIndex.Chess.Game) -> Card {

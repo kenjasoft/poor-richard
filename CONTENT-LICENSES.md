@@ -13,10 +13,15 @@ The folder `Content` contains lists, short texts, and chess positions. It contai
 | `wisdom.json` | Tao Te Ching | Translation by James Legge (1815–1897), [Project Gutenberg 216](https://www.gutenberg.org/ebooks/216) | Public domain |
 | `wisdom.json` | Marcus Aurelius, Meditations | Translation by George Long (1800–1879), [Project Gutenberg 15877](https://www.gutenberg.org/ebooks/15877) | Public domain |
 | `wisdom.json` | Epictetus, Enchiridion | Translation by George Long (1800–1879), [Project Gutenberg 10661](https://www.gutenberg.org/ebooks/10661) | Public domain |
+| `poems.json` | William Shakespeare (1564–1616), Sonnets | [Project Gutenberg 1041](https://www.gutenberg.org/ebooks/1041) | Public domain |
+| `poems.json` | William Blake (1757–1827), Songs of Innocence and of Experience | [Project Gutenberg 1934](https://www.gutenberg.org/ebooks/1934) | Public domain |
+| `poems.json` | Elizabeth Barrett Browning (1806–1861), Sonnets from the Portuguese | [Project Gutenberg 2002](https://www.gutenberg.org/ebooks/2002) | Public domain |
+| `poems.json` | Emily Dickinson (1830–1886), Poems. Editors: Mabel Loomis Todd (1856–1932) and T. W. Higginson (1823–1911) | [Project Gutenberg 12242](https://www.gutenberg.org/ebooks/12242) | Public domain |
+| `poems.json` | A. E. Housman (1859–1936), A Shropshire Lad | [Project Gutenberg 5720](https://www.gutenberg.org/ebooks/5720) | Public domain |
 | `chess.json` | Puzzles: positions and solutions | [Lichess puzzle database](https://database.lichess.org/#puzzles) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `chess.json` | Famous games: moves | Moves of a game are facts. No copyright applies. | Public domain |
 | `chess.json`, `tools/chess` | Texts about the games and the themes | Written for Poor Richard | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| `artworks.json`, `space.json`, `science.json` | Lists of identifiers and titles | Made by `tools/BuildContent` from Wikidata, Wikipedia, and NASA | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `artworks.json`, `space.json`, `science.json`, `mathematics.json`, `places.json`, `nature.json`, `inventions.json`, `thoughtExperiments.json` | Lists of identifiers and titles | Made by `tools/BuildContent` from Wikidata, Wikipedia, and NASA | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 ## Chess pieces
 
@@ -40,7 +45,7 @@ The app downloads this content on your Mac. This repository does not contain it.
 |---|---|---|
 | Text excerpts | English Wikipedia, by its authors | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Pictures of artworks | The Metropolitan Museum of Art, Open Access | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| Pictures for history and science | Wikimedia Commons | Public domain, CC0, CC BY, or CC BY-SA. The card shows which one. |
+| Pictures for history and for all topics with Wikipedia texts | Wikimedia Commons | Public domain, CC0, CC BY, or CC BY-SA. The card shows which one. |
 | Space pictures and texts | NASA Image and Video Library | Public domain, [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) |
 
 The app does not show a picture with another license, for example "NonCommercial", "NoDerivatives", or "fair use".
