@@ -88,6 +88,7 @@ import PoorRichardTestSupport
     }
 
     @Test func theAppFollowsTheTimeAndTheStateOfTheDaemon() {
+        second() // Gets the time again, because other tests can delay this test.
         #expect(abs(model.time.now.timeIntervalSince(nov(1, 12))) < 1) // Not the clock of this Mac.
         go(1, 21, 31)
         #expect(lock.isShowing)
