@@ -14,6 +14,7 @@ struct MainView: View {
         } detail: {
             switch model.mainSection {
             case .nights: NightsView(model: model)
+            case .statistics: StatisticsView(model: model)
             case .collection: CollectionView(model: model)
             case .notes: NotesView(model: model)
             }
@@ -24,6 +25,7 @@ struct MainView: View {
     private static func symbol(_ section: AppModel.MainSection) -> String {
         switch section {
         case .nights: "calendar"
+        case .statistics: "chart.bar"
         case .collection: "rectangle.stack"
         case .notes: "square.and.pencil"
         }

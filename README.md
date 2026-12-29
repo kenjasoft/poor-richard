@@ -17,7 +17,7 @@ A native macOS app that helps you stop using the Mac in the evening and get into
 - **At lock time,** the Mac locks until your wake time. Your apps stay open behind the lock screen. You can borrow extra time until bedtime. For each minute that you use, the Mac locks 3 minutes earlier on later nights.
 - **By bedtime,** you go to bed. You confirm this with a button on the lock screen, or you answer "Were you in bed by 22:30?" the next morning. The app cannot check your answer, so it trusts you.
 - **In the morning,** you get a reward if the night was successful. You choose a topic, for example art, history, chess, poems, living things, or inventions. The app then shows a card: a short text, often with a picture, or a chess puzzle.
-- **A calendar** shows the result of each night.
+- **A calendar** shows the result of each night. **Statistics** show your trends: successful nights, the time when you go to bed, borrowed time, and your reasons for it.
 
 A night is **successful** if you use no extra time and go to bed by bedtime.
 

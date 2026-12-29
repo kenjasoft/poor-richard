@@ -41,8 +41,14 @@ public struct CardMaker: Sendable {
         throw failure
     }
 
+    /// The HEIC encoder waits for another thread. If it blocks all threads of the Swift thread pool, it never ends, so it has its own queue.
+    private static let encoder = DispatchQueue(label: "com.kenjasoft.poorrichard.pictures")
+
     private func picture(_ url: URL, id: String) async throws -> Picture {
-        try PictureFile.save(await loader.data(from: url), id: id, in: folder)
+        let data = try await loader.data(from: url), folder = folder
+        return try await withCheckedThrowingContinuation { result in
+            Self.encoder.async { result.resume(with: Result { try PictureFile.save(data, id: id, in: folder) }) }
+        }
     }
 
     // MARK: Categories with downloads

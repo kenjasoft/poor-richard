@@ -368,6 +368,60 @@ public struct Phrases {
         return self.day(day)
     }
 
+    // MARK: Statistics
+
+    func name(_ period: Statistics.Period) -> String {
+        switch period {
+        case .fourWeeks: "4 weeks"
+        case .twelveWeeks: "12 weeks"
+        case .year: "1 year"
+        case .all: "All"
+        }
+    }
+
+    func percent(_ share: Double) -> String { share.formatted(.percent.precision(.fractionLength(0)).locale(locale)) }
+
+    /// A clock time from minutes after 12:00 noon.
+    func clock(minutesAfterNoon: Double) -> String {
+        let minutes = (Int(minutesAfterNoon.rounded()) + 720) % 1440
+        return time(minutesBefore: 0, lockTime: ClockTime(minutes / 60, minutes % 60))
+    }
+
+    /// Example: "18 of 26 nights".
+    func cleanNights(_ totals: Statistics.Totals) -> String { "\(totals.clean) of \(nights(totals.nights))" }
+
+    func nights(_ count: Int) -> String { count == 1 ? "1 night" : "\(count) nights" }
+
+    /// Example: "95 minutes" or "8 h 52 min".
+    func duration(_ count: Int) -> String { count < 120 ? minutes(count) : count % 60 == 0 ? "\(count / 60) h" : "\(count / 60) h \(count % 60) min" }
+
+    /// Example: "23 minutes before bedtime".
+    func lateness(_ minutesAfterBedtime: Double) -> String {
+        let count = Int(minutesAfterBedtime.rounded())
+        return count == 0 ? "At bedtime" : "\(minutes(abs(count))) \(count < 0 ? "before" : "after") bedtime"
+    }
+
+    /// Example: "Nov 3 – Nov 9" or "Nov 2026".
+    func range(_ step: Statistics.Step, isMonth: Bool) -> String {
+        if isMonth { return shortMonth(step.first, withYear: true) }
+        return step.first == step.last ? shortDay(step.first) : "\(shortDay(step.first)) – \(shortDay(step.last))"
+    }
+
+    func shortDay(_ day: SleepDay, withYear: Bool = false) -> String {
+        var style = Date.FormatStyle(locale: locale).month(.abbreviated).day()
+        if withYear { style = style.year() }
+        style.timeZone = timeZone
+        return day.date(at: ClockTime(12), in: timeZone).formatted(style)
+    }
+
+    /// Example: "Nov" or "Jan 2027".
+    func shortMonth(_ day: SleepDay, withYear: Bool) -> String {
+        var style = Date.FormatStyle(locale: locale).month(.abbreviated)
+        if withYear { style = style.year() }
+        style.timeZone = timeZone
+        return day.date(at: ClockTime(12), in: timeZone).formatted(style)
+    }
+
     // MARK: Cards
 
     func name(_ category: CardCategory) -> String {

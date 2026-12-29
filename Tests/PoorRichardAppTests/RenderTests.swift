@@ -4,6 +4,7 @@ import Testing
 import PoorRichardContent
 import PoorRichardCore
 import PoorRichardStore
+import PoorRichardTestSupport
 @testable import PoorRichardApp
 
 /// Draws the views into PNG files. Use it to look at a design change:
@@ -183,6 +184,54 @@ struct RenderTests {
         try await render("settings-closed", SettingsView(model: model), width: 700, height: 560)
         try FileStateStore(file: folder.appending(path: "week/state.json")).save(model.engine.state)
         try FileUserDataStore(file: folder.appending(path: "week/user.json")).save(model.userData)
+    }
+
+    /// 400 nights. The last state is also saved in `year/`, so the DEBUG app can open it with `--folder`.
+    @Test func statistics() async throws {
+        _ = NSApplication.shared
+        let time = FakeTime(now: nov(1, 12), timeZone: tokyo)
+        var engine = RulesEngine(state: AppState(installedAt: time.now, timeZone: tokyo), time: time)
+        let reasons = ["I must finish the tax form today", "I need to answer an email from my boss", "The tax form is not complete yet", "Two emails need an answer tonight",
+                       "I want to see the end of this movie", "One more email to the school of my daughter, because the teacher needs the signed permission before the trip on Friday", "The movie has only ten minutes left"]
+        var random = SeededRandom(seed: 7), used = 0
+        func show(_ name: String, _ period: Statistics.Period, height: CGFloat = 1240, dark: Bool = false, highContrast: Bool = false) async throws {
+            let store = MemoryStore()
+            store.state = engine.state
+            let model = try AppModel(time: time, store: store, userStore: MemoryUserStore(), displays: FakeDisplays(), session: FakeSession(), apps: FakeApps(), deck: CardDeck(content: nil, loader: FakeWeb(), folder: folder.appending(path: "cards")))
+            try await render(name, StatisticsView(model: model, period: period), width: 760, height: height, dark: dark, highContrast: highContrast)
+        }
+        try await show("statistics-empty", .fourWeeks, height: 500)
+        for i in 1...400 {
+            let tonight = engine.tonight, chance = Double.random(in: 0..<1, using: &random), progress = Double(i) / 400
+            if chance < 0.06 { // The Mac is off.
+                engine.record(PowerEvent(time: tonight.windDownStart.addingTimeInterval(-3600), kind: .sleep))
+                engine.record(PowerEvent(time: tonight.morningWindowStart, kind: .userWake))
+            } else {
+                time.now = tonight.lockTime; engine.advance()
+                if !tonight.isShiftNight, Double.random(in: 0..<1, using: &random) < 0.35 - 0.2 * progress {
+                    time.now = try engine.requestBorrow()
+                    _ = try engine.startBorrow(reason: reasons[used % reasons.count]); used += 1
+                    time.now += Double.random(in: 120...850, using: &random)
+                    try engine.endBorrow()
+                }
+                if chance > 0.12 {
+                    time.now = max(time.now, tonight.bedtime.addingTimeInterval(Double.random(in: -3000...(1500 - 1200 * progress), using: &random)))
+                    try engine.checkIn()
+                } else if chance > 0.11 {
+                    time.now = tonight.bedtime.addingTimeInterval(600)
+                    time.now = try engine.requestEmergency()
+                    _ = try engine.startEmergency(reason: "The server of my client is down")
+                }
+            }
+            time.now = max(time.now, tonight.morningWindowStart); engine.advance()
+            if i == 1 { try await show("statistics-1-night", .fourWeeks) }
+            if i == 10 { try await show("statistics-10-nights", .all) }
+            if i == 60 { try await show("statistics-60-nights", .fourWeeks) }
+        }
+        for period in Statistics.Period.allCases { try await show("statistics-\(period)", period) }
+        try await show("statistics-dark", .twelveWeeks, dark: true)
+        try await show("statistics-contrast", .twelveWeeks, highContrast: true)
+        try FileStateStore(file: folder.appending(path: "year/state.json")).save(engine.state)
     }
 
     /// The reward with real cards. It needs a network.

@@ -30,6 +30,8 @@ public struct NightSchedule: Equatable, Sendable, Codable {
     /// Minutes that debt moves the lock time and the wind-down earlier.
     public var shiftMinutes: Int
     public var isPlanned: Bool
+    /// The time zone of this night, for the clock times in the statistics. Nil in a state from an older version.
+    public var timeZoneID: String?
 
     /// On a shift night, the user cannot borrow.
     public var isShiftNight: Bool { shiftMinutes > 0 }
@@ -40,6 +42,7 @@ public struct NightSchedule: Equatable, Sendable, Codable {
         self.day = day
         shiftMinutes = shift
         isPlanned = plan != nil
+        timeZoneID = timeZone.identifier
         lockTime = normalLock.adding(minutes: -shift)
         windDownStart = lockTime.adding(minutes: -settings.windDownMinutes)
         // On a daylight-saving night, the clock change can put two times too near to each other or in the wrong order.

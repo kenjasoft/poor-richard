@@ -26,7 +26,7 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     public enum Interruption: Equatable { case pause(until: Date), prompt }
 
     public enum MainSection: String, CaseIterable, Identifiable {
-        case nights = "Nights", collection = "Collection", notes = "Notes"
+        case nights = "Nights", statistics = "Statistics", collection = "Collection", notes = "Notes"
         public var id: Self { self }
     }
 
