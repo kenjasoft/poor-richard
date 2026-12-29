@@ -45,4 +45,25 @@ import PoorRichardSystem
         #expect(bench.engine.phase == .locked(.beforeBedtime))
         #expect(bench.night.tamperEvents.map(\.kind) == [.filesDeleted])
     }
+
+    @Test(arguments: [nov(1, 21, 31), nov(1, 23), nov(2, 6, 29)]) func aDeletedStateFileDoesNotEndTheLock(time: Date) {
+        let bench = Bench()
+        bench.run(until: time)
+        bench.store.state = nil
+        bench.start()
+        guard case .locked = bench.engine.phase else { return #expect(Bool(false), "\(bench.engine.phase)") }
+        #expect(!bench.engine.canEditSettings)
+        bench.run(until: nov(2, 6, 31))
+        #expect(bench.engine.phase == .open)
+        #expect(bench.night.day == SleepDay(year: 2026, month: 11, day: 1))
+    }
+
+    @Test func aDeletedStateFileInTheMorningMakesNoOldNight() {
+        let bench = Bench()
+        bench.run(until: nov(2, 8))
+        bench.store.state = nil
+        bench.start()
+        #expect(bench.store.state?.nights.isEmpty == true)
+        #expect(bench.engine.tonight.lockTime == nov(2, 21, 30))
+    }
 }

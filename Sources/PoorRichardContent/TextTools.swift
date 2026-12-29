@@ -51,7 +51,11 @@ enum TextTools {
     /// The text of a small piece of HTML.
     static func plain(html: String) -> String {
         var text = html.replacing(/<(style|script)[^>]*>.*?<\/(style|script)>/.dotMatchesNewlines(), with: "").replacing(/<[^>]+>/, with: " ")
-        for (entity, value) in [("&nbsp;", " "), ("&quot;", "\""), ("&#39;", "'"), ("&#039;", "'"), ("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")] {
+        text = text.replacing(/&#(?:[xX]([0-9a-fA-F]{1,6})|([0-9]{1,7}));/) { match in
+            let number = match.1.flatMap { UInt32($0, radix: 16) } ?? match.2.flatMap { UInt32($0) }
+            return number.flatMap(Unicode.Scalar.init).map { String(Character($0)) } ?? ""
+        }
+        for (entity, value) in [("&nbsp;", " "), ("&quot;", "\""), ("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")] {
             text = text.replacingOccurrences(of: entity, with: value)
         }
         return clean(text)

@@ -101,6 +101,20 @@ func check(_ card: Card, folder: URL, _ location: SourceLocation = #_sourceLocat
         #expect(TextTools.name(html: "The uploader was <b>H</b> at Wikipedia.") == "The uploader was H at Wikipedia")
         #expect(TextTools.name(html: "Charles J.") == "Charles J.")
         #expect(TextTools.plain(html: "<b>Ada</b> &amp; Bob") == "Ada & Bob")
+        #expect(TextTools.plain(html: "Ada&#160;B&#xE9;la &#39;x&#039; &#8211; &amp;#39; &#9999999;y") == "Ada Béla 'x' – &#39; y")
+    }
+
+    @Test(arguments: [(248, false), (499, false), (500, true)]) func aVerySmallSpacePictureIsNotUsable(width: Int, isUsable: Bool) throws {
+        let item = """
+            {"data": [{"nasa_id": "PIA1", "title": "Clouds", "description": "\(FakeWeb.text("The rover"))", "secondary_creator": "NASA/JPL"}],
+             "links": [{"href": "https://images-assets.nasa.gov/image/PIA1/PIA1~orig.jpg", "render": "image", "width": \(width), "size": 6900}]}
+            """
+        #expect((SpaceLibrary.text(of: try JSONDecoder().decode(SpaceLibrary.Item.self, from: Data(item.utf8))) != nil) == isUsable)
+    }
+
+    @Test func aPartOfAWordIsNotAHardEvent() {
+        for text in ["Marie Curie studied physics.", "She studies the skill of grapes.", "The chief executive met a patriot.", "The first snapshot.", "A deadline."] { #expect(CardMaker.isCalm(text), "\(text)") }
+        for text in ["He died.", "Two men die.", "Three people were killed.", "The king is executed.", "A riot starts.", "The president is shot dead.", "A gunshot."] { #expect(!CardMaker.isCalm(text), "\(text)") }
     }
 
     @Test func webAddresses() {

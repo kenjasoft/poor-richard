@@ -18,7 +18,7 @@ public enum ContentError: Error, Equatable {
 /// The only place that uses the network for the cards. It sends nothing about the user.
 public struct WebLoader: ContentLoading {
     /// Wikimedia asks for a name and a contact address.
-    public static let userAgent = "PoorRichard/0.3 (https://kenjasoft.com)"
+    public static let userAgent = "PoorRichard/\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1") (https://kenjasoft.com)"
     static let sizeLimit = 80_000_000
 
     private let session: URLSession

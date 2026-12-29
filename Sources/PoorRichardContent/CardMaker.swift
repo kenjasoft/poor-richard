@@ -95,7 +95,7 @@ public struct CardMaker: Sendable {
     }
 
     /// A morning card must be calm, so these events come only if there is no other one.
-    private static var hard: Regex<Substring> { /(?i)kill|massacre|murder|bomb|attack|assassinat|terror|execut|crash|shoot|shot|genocide|war\b|battle|dead|death|die[ds]?\b|casualt|hostage|riot|invade|invasion|troops|suicide|earthquake|disaster|hijack|lynch|slave|rape|holocaust|explo[ds]|coup\b/ }
+    private static var hard: Regex<Substring> { /(?i)\bkill|massacre|murder|bomb|attack|assassinat|terror|execut(?!ive)|crash|shoot|\bshot|gunshot|genocide|war\b|battle|\bdead(?!line)|death|\bdie[ds]?\b|casualt|hostage|\briot|invade|invasion|troops|suicide|earthquake|disaster|hijack|lynch|slave|\brape|holocaust|explo[ds]|coup\b/ }
 
     public static func isCalm(_ text: String) -> Bool { !text.contains(hard) }
 

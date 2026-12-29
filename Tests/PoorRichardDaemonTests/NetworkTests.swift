@@ -34,7 +34,16 @@ private final class FakeTools: NetworkTools, @unchecked Sendable {
         return (0, "")
     }
 
-    func addresses(of host: String) -> [String] { answers[host] ?? [] }
+    /// The names that the limiter looked up.
+    let lookups = Mutex<[String]>([])
+    /// Seconds for each answer.
+    var answerTime = 0.0
+
+    func addresses(of host: String) -> [String] {
+        lookups.withLock { $0.append(host) }
+        Thread.sleep(forTimeInterval: answerTime)
+        return answers[host] ?? []
+    }
     func write(hosts: String) throws { self.hosts = hosts }
     func write(token: String?) { self.token = token }
     func count(_ text: String) -> Int { log.filter { $0.contains(text) }.count }
@@ -140,6 +149,32 @@ private func plan(_ change: (inout NetworkPlan) -> Void) -> NetworkPlan {
         #expect(tools.count("-k") == cuts) // A new address does not end open connections.
         limiter.apply(PoorRichardDaemonTests.plan { $0.allowedHosts = [] })
         #expect(tools.rules.contains("table <allowed> persist\n"))
+    }
+
+    /// Without a network, each name would wait for an answer that never comes.
+    @Test func aDisconnectedMacLooksUpNoNames() {
+        limiter.apply(plan { $0.isDisconnected = true; $0.allowedHosts = ["example.com"]; $0.blockedHosts = ["other.com"] })
+        #expect(tools.rules.contains("block return quick all"))
+        #expect(tools.lookups.withLock { $0 } == [])
+    }
+
+    /// Slow DNS servers must not delay the end of the limits.
+    @MainActor @Test func slowAnswersDoNotDelayTheEnd() async throws {
+        let limiter = limiter, hosts = (1...100).map { "\($0).com" }
+        tools.answerTime = 1
+        limiter.update(plan { $0.allowedHosts = hosts })
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(ContinuousClock().measure { limiter.revert() } < .milliseconds(900))
+        #expect(tools.rules == "" && !tools.isEnabled)
+
+        limiter.update(plan { $0.allowedHosts = hosts })
+        try await Task.sleep(for: .milliseconds(100))
+        for _ in 0..<8 { // The daemon calls this each second.
+            limiter.update(NetworkPlan())
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(tools.rules == "" && !tools.isEnabled)
+        #expect(tools.lookups.withLock { $0.count } < 100)
     }
 
     @Test func rulesThatAnotherProgramRemovedComeBack() {

@@ -9,9 +9,9 @@ public struct SpaceLibrary: Sendable {
         public struct Link: Decodable, Sendable { public var href: String, render: String?, width: Int?, size: Int? }
         public var data: [Data], links: [Link]?
 
-        /// The largest JPEG or PNG that is not too large for a download.
+        /// The largest JPEG or PNG that is not too large for a download. A very small picture is not usable.
         var picture: URL? {
-            (links ?? []).filter { $0.render == "image" && ($0.size ?? 0) < 40_000_000 && ["jpg", "jpeg", "png"].contains(($0.href as NSString).pathExtension.lowercased()) }
+            (links ?? []).filter { $0.render == "image" && ($0.size ?? 0) < 40_000_000 && ($0.width ?? .max) >= Wikimedia.smallestWidth && ["jpg", "jpeg", "png"].contains(($0.href as NSString).pathExtension.lowercased()) }
                 .max { ($0.width ?? 0) < ($1.width ?? 0) }.flatMap { URL(clean: $0.href) }
         }
     }

@@ -79,13 +79,14 @@ public struct TrustedClock: Equatable, Sendable, Codable {
             }
             return nil
         }
-        guard abs(change - held) > 1 else { return nil }
+        let difference = abs(change - held)
+        guard difference > 1 else { return nil }
         if isUncertain, change > 0, reading.continuous < Self.graceAfterBoot {
             adopt(reading)
             return nil
         }
         held = change
-        return change
+        return difference > Self.largestCorrection ? change : nil // The clocks drift a little, and this is not a new manual change.
     }
 
     /// Accepts the clock of the system. The daemon calls this at each wake time.

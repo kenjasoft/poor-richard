@@ -128,6 +128,7 @@ import PoorRichardTestSupport
 
     /// The daemon and the app have different random numbers. The selection of the daemon wins, also for the bonus.
     @Test func cards() async throws {
+        web.change { $0.pictureSize = (600, 400) } // This test needs about 40 pictures, and their size has no effect here.
         for day in 1...8 {
             for _ in 0..<3 { second(); await model.deck.task?.value }
             second()

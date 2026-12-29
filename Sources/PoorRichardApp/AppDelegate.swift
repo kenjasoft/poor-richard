@@ -283,7 +283,9 @@ import PoorRichardTestSupport
 
     public func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow else { return }
-        if window === mainWindow || window === guideWindow, !lock.isShowing { NSApp.setActivationPolicy(.accessory) }
+        let other = window === mainWindow ? guideWindow : mainWindow
+        let isOtherOpen = other.map { $0.isVisible || $0.isMiniaturized } ?? false // It then still needs its Dock icon.
+        if window === mainWindow || window === guideWindow, !isOtherOpen, !lock.isShowing { NSApp.setActivationPolicy(.accessory) }
         if window === mainWindow { mainWindow = nil }
         if window === settingsWindow { settingsWindow = nil } // A new window starts with the saved settings.
         if window === morningWindow {

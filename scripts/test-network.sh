@@ -127,8 +127,17 @@ call("WebDriver:SetTimeouts", pageLoad=12000)
 def visit():
     out = []
     for site in sites:
-        error = call("WebDriver:Navigate", url=site)[2]
-        out.append((error["error"] + ": " + error["message"].split("&")[0][:50] if error else call("WebDriver:GetTitle")[3]["value"]))
+        # YouTube also navigates by itself in a new profile. This can cancel the request for the next site, so the request is sent again.
+        domain = site.split("/")[2].removeprefix("www.")
+        for attempt in range(5):
+            error = call("WebDriver:Navigate", url=site)[2]
+            if error: result = error["error"] + ": " + error["message"].split("&")[0][:50]; break
+            url = call("WebDriver:GetCurrentURL")[3]["value"]
+            result = call("WebDriver:GetTitle")[3]["value"]
+            if domain in url.split("?")[0] and result: break
+            result = "another page is open: " + url[:50]
+            time.sleep(1)
+        out.append(result)
     print(time.strftime("%H:%M:%S"), " | ".join(out), flush=True)
     return out
 visit()

@@ -225,6 +225,32 @@ final class MemoryClockStore: ClockRecordStore, @unchecked Sendable {
         #expect(bench.night.status.overall == .missed)
     }
 
+    /// The clocks of a Mac drift a little. This is not a second change.
+    @Test func aChangeOfTheDayIsNotReportedAgainAtNight() {
+        let bench = Bench()
+        bench.run(until: nov(1, 15))
+        bench.mac.wallOffset = 3600
+        bench.run(until: nov(1, 22))
+        bench.mac.wallOffset += 1.5
+        bench.run(5)
+        #expect(bench.night.tamperEvents.isEmpty)
+        bench.mac.wallOffset += 3600
+        bench.run(5)
+        #expect(bench.night.tamperEvents.map(\.kind) == [.clockChanged])
+    }
+
+    /// The clock record must not be older than the clock that the daemon accepted.
+    @Test func aCrashDirectlyAfterWakeTimeKeepsTheNewClock() {
+        let bench = Bench()
+        bench.run(until: nov(1, 22))
+        bench.mac.wallOffset = 3600
+        bench.run(30) // The regular record comes each minute, so it is now 30 seconds older than wake time.
+        bench.run(until: nov(2, 6, 29, 30))
+        while bench.engine.state.openNight != nil { bench.run(1) }
+        bench.start()
+        #expect(abs(bench.core.time.now.timeIntervalSince(bench.mac.real + 3600)) < 1)
+    }
+
     @Test func aChangeInTheAfternoonDoesNotMoveTheLock() {
         let bench = Bench()
         bench.run(until: nov(1, 19))

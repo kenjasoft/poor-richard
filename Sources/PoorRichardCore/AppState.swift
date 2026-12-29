@@ -31,10 +31,13 @@ public struct AppState: Equatable, Sendable, Codable {
     var powerLog: [PowerEvent] = []
     var tamperLog: [TamperEvent] = []
 
-    public init(settings: RuleSettings = RuleSettings(), installedAt now: Date, timeZone: TimeZone, needsSetup: Bool = false) {
+    /// - Parameter continuesTonight: a night that is open now also counts. Without this, the first night is the next one whose lock time is in the future.
+    public init(settings: RuleSettings = RuleSettings(), installedAt now: Date, timeZone: TimeZone, needsSetup: Bool = false, continuesTonight: Bool = false) {
         self.settings = settings
         self.needsSetup = needsSetup ? true : nil
-        let first = Self.firstNight(after: now, settings: settings, timeZone: timeZone)
+        let today = SleepDay(containing: now, in: timeZone)
+        let isOpen = continuesTonight && now < NightSchedule(day: today, settings: settings, debt: 0, timeZone: timeZone).wakeTime
+        let first = isOpen ? today : Self.firstNight(after: now, settings: settings, timeZone: timeZone)
         firstDay = first
         currentDay = first
     }

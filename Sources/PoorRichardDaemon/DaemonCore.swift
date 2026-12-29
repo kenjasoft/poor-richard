@@ -83,7 +83,7 @@ let daemonLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "daemon
             let loaded = try store.load()
             savedState = loaded
             // Without the clock record, this is a new installation. With it, the state file was deleted, and the rules must continue.
-            let new = AppState(installedAt: time.now, timeZone: time.timeZone, needsSetup: needsSetup && record == nil)
+            let new = AppState(installedAt: time.now, timeZone: time.timeZone, needsSetup: needsSetup && record == nil, continuesTonight: record != nil)
             var engine = RulesEngine(state: loaded ?? new, time: time)
             if let record { Self.recordStops(in: &engine, since: record, reading, now: time.now) }
             if loaded == nil, record != nil {
@@ -151,6 +151,7 @@ let daemonLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "daemon
         if engine?.state.lastSettledNight?.day != lastNight { // Wake time: accept all changes.
             time.change { $0.adopt(reading) }
             time.timeZone = reading.timeZone
+            savedRecord = nil // After a crash, the next start must continue with this clock.
             engine?.advance()
         }
     }
@@ -235,9 +236,9 @@ let daemonLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "daemon
 
     /// Call this before a normal end of the process, for example at a shutdown.
     public func stop() {
-        network.revert() // The next start applies the restrictions again.
         savedRecord = nil
-        save()
+        save() // First, because launchd ends a process that needs too much time.
+        network.revert() // The next start applies the restrictions again.
         daemonLog.notice("daemon stopped")
     }
 

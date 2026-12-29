@@ -23,7 +23,9 @@ import SwiftUI
     ]
 
     private unowned let model: AppModel
+    /// Empty while no display is connected.
     private var windows: [LockWindow] = []
+    private(set) var isShowing = false
     private var hotKeys: UnsafeMutableRawPointer?
     private var keyMonitor: Any?
     private var escapes: [Date] = []
@@ -39,11 +41,10 @@ import SwiftUI
         center.addObserver(self, selector: #selector(lostFocus), name: NSApplication.didResignActiveNotification, object: nil)
     }
 
-    var isShowing: Bool { !windows.isEmpty }
-
     /// Call this each second during the lock. It also repairs the lock if another app took the focus.
     func show() {
         if !isShowing {
+            isShowing = true
             willShow()
             previousApp = NSWorkspace.shared.frontmostApplication
             // A menu bar app lets Cmd-Tab activate another app for a moment. A regular app does not.
@@ -52,7 +53,7 @@ import SwiftUI
             build()
             startKeyMonitor()
             appLog.info("lock shown on \(self.windows.count) displays")
-        }
+        } else if windows.isEmpty { build() } // The first display is connected again.
         if hotKeys == nil {
             // Sends system shortcuts, such as Cmd-Shift-5, to this app. It needs the Accessibility permission.
             hotKeys = PushSymbolicHotKeyMode(OptionBits(kHIHotKeyModeAllDisabled))
@@ -62,6 +63,7 @@ import SwiftUI
 
     func hide() {
         guard isShowing else { return }
+        isShowing = false
         windows.forEach { $0.orderOut(nil) }
         windows = []
         if let hotKeys { PopSymbolicHotKeyMode(hotKeys) }
@@ -82,8 +84,9 @@ import SwiftUI
     }
 
     private func build() {
-        let old = windows
-        windows = NSScreen.screens.enumerated().map { index, screen in
+        let old = windows, screens = NSScreen.screens
+        guard !screens.isEmpty else { return } // The old windows cover the display that comes back.
+        windows = screens.enumerated().map { index, screen in
             // Without this style, a window of a regular app does not show above the full-screen window of another app.
             let window = LockWindow(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
             window.hasButtons = index == 0

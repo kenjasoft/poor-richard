@@ -54,6 +54,8 @@ nonisolated final class NetworkLimiter: NetworkLimiting, Sendable {
     private let uptime: @Sendable () -> Double
     private let queue = DispatchQueue(label: "com.kenjasoft.poorrichard.network", qos: .userInitiated)
     private let work = Mutex(Work())
+    /// The newest plan of the daemon. Work for an older plan stops early.
+    private let wanted = Mutex<NetworkPlan?>(nil)
     /// The last request, its time, and if it is finished.
     @MainActor private var last: (plan: NetworkPlan, time: Double)?
     @MainActor private var isBusy = false
@@ -64,6 +66,7 @@ nonisolated final class NetworkLimiter: NetworkLimiting, Sendable {
     }
 
     @MainActor func update(_ plan: NetworkPlan) {
+        wanted.withLock { $0 = plan }
         guard !isBusy else { return } // The next second tries again.
         if let last, last.plan == plan, plan.isEmpty || uptime() - last.time < Self.checkInterval { return }
         last = (plan, uptime())
@@ -75,6 +78,7 @@ nonisolated final class NetworkLimiter: NetworkLimiting, Sendable {
     }
 
     @MainActor func revert() {
+        wanted.withLock { $0 = NetworkPlan() }
         queue.sync { apply(NetworkPlan()) }
         last = nil
     }
@@ -89,8 +93,12 @@ nonisolated final class NetworkLimiter: NetworkLimiting, Sendable {
                 return
             }
             if work.applied?.allowedHosts != plan.allowedHosts { work.addresses = [] }
-            work.addresses.formUnion((plan.allowedHosts ?? []).flatMap(tools.addresses))
-            if !plan.blockedHosts.isEmpty, work.resolvers.isEmpty, isNew { work.resolvers = Set(Sites.firefoxDNS.flatMap(tools.addresses)) }
+            if !plan.isDisconnected { // Without a network, there are no answers, and each name would need a long time.
+                let needsResolvers = !plan.blockedHosts.isEmpty && work.resolvers.isEmpty && isNew
+                guard let allowed = addresses(of: plan.allowedHosts ?? [], for: plan), let resolvers = addresses(of: needsResolvers ? Sites.firefoxDNS : [], for: plan) else { return }
+                work.addresses.formUnion(allowed)
+                work.resolvers.formUnion(resolvers)
+            }
             let rules = Self.rules(plan, addresses: work.addresses.sorted(), resolvers: work.resolvers.sorted())
             let wasRemoved = !isNew && !isActive(plan)
             if wasRemoved { daemonLog.notice("the network rules were not there anymore") }
@@ -115,6 +123,21 @@ nonisolated final class NetworkLimiter: NetworkLimiting, Sendable {
             work.applied = plan
             work.rules = rules
         }
+    }
+
+    /// Asks for all names at the same time. Nil if the daemon wants another plan before the last answer.
+    private func addresses(of hosts: [String], for plan: NetworkPlan) -> Set<String>? {
+        guard !hosts.isEmpty else { return [] }
+        let isOld: @Sendable () -> Bool = { [self] in wanted.withLock { $0 != nil && $0 != plan } }
+        let found = FoundAddresses(), end = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .userInitiated).async { [tools] in
+            DispatchQueue.concurrentPerform(iterations: hosts.count) { i in
+                if !isOld() { found.add(tools.addresses(of: hosts[i])) }
+            }
+            end.signal()
+        }
+        while end.wait(timeout: .now() + 0.1) == .timedOut { if isOld() { return nil } } // The last answers then come later, and nobody needs them.
+        return isOld() ? nil : found.all
     }
 
     // MARK: Rules
@@ -229,6 +252,13 @@ nonisolated final class NetworkLimiter: NetworkLimiting, Sendable {
         tools.run("/usr/bin/dscacheutil", ["-flushcache"], input: nil)
         tools.run("/usr/bin/killall", ["-HUP", "mDNSResponder"], input: nil)
     }
+}
+
+/// The addresses that some threads find together.
+private final class FoundAddresses: Sendable {
+    private let addresses = Mutex<Set<String>>([])
+    var all: Set<String> { addresses.withLock { $0 } }
+    func add(_ new: [String]) { addresses.withLock { $0.formUnion(new) } }
 }
 
 /// The real tools. They need root.
