@@ -42,9 +42,9 @@ import PoorRichardTestSupport
     @Test func theQuestionEndsAtTheNextWindDown() throws {
         var night = Night()
         night.missedNight()
-        night.go(2, 19, 59)
+        night.go(2, 20, 29)
         #expect(night.engine.morningQuestion != nil)
-        night.go(2, 20)
+        night.go(2, 20, 30)
         #expect(night.engine.morningQuestion == nil)
         #expect(throws: RuleError.notAvailableNow) { try night.engine.answerMorningQuestion(true) }
         #expect(night.record(1).status.bed == .none && night.state.reward.optionLevel == 2)
@@ -86,7 +86,7 @@ import PoorRichardTestSupport
         #expect(night.engine.morningQuestion == nil)
     }
 
-    /// The user closes the Mac at 19:00 and goes to bed on time.
+    /// The user closes the Mac at 19:30 and goes to bed on time.
     @Test(arguments: [true, false, nil]) func anAwayNightCountsOnlyAfterYes(answer: Bool?) throws {
         var night = Night()
         night.missedNight() // Option level 2.
@@ -102,7 +102,7 @@ import PoorRichardTestSupport
             #expect(record.status.isAway && record.reward == nil && record.cardChoices.isEmpty)
             #expect(night.state.reward.optionLevel == 2)
         }
-        night.go(3, 20)
+        night.go(3, 20, 30)
         #expect(night.record(2).status == record.status && night.engine.morningQuestion == nil)
     }
 

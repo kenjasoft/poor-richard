@@ -5,7 +5,7 @@ public struct RuleSettings: Equatable, Sendable, Codable {
     public var lockTime = ClockTime(21, 30)
     public var bedtime = ClockTime(22, 30)
     public var wakeTime = ClockTime(6, 30)
-    public var windDownMinutes = 90
+    public var windDownMinutes = 60
     /// A step that is longer than the wind-down starts with the wind-down.
     public var windDownSteps = WindDownStep.standard
     /// For `Restriction.blockSites`.

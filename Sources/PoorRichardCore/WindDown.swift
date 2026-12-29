@@ -101,8 +101,8 @@ public enum WindDownPreset: String, CaseIterable, Sendable {
     public var steps: [WindDownStep] {
         switch self {
         case .gentle: [
-            WindDownStep(.warmth, minutesBefore: 60, level: 50),
-            WindDownStep(.brightness, minutesBefore: 45, level: 80),
+            WindDownStep(.warmth, minutesBefore: 30, level: 50),
+            WindDownStep(.brightness, minutesBefore: 20, level: 80),
             WindDownStep(.grayscale, minutesBefore: 15),
             WindDownStep(.saveWork, minutesBefore: 15),
         ]
@@ -136,9 +136,9 @@ public enum WindDownPreset: String, CaseIterable, Sendable {
 
     public var windDownMinutes: Int {
         switch self {
-        case .gentle: 60
-        case .standard: 90
-        case .strict: 120
+        case .gentle: 30
+        case .standard: 60
+        case .strict: 90
         }
     }
 

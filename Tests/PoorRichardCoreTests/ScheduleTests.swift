@@ -33,7 +33,7 @@ import PoorRichardTestSupport
 @Suite struct ScheduleTests {
     @Test func defaultNight() {
         let night = NightSchedule(day: nov(3), settings: RuleSettings(), debt: 0, timeZone: tokyo)
-        #expect(night.windDownStart == at(11, 3, 20))
+        #expect(night.windDownStart == at(11, 3, 20, 30))
         #expect(night.lockTime == at(11, 3, 21, 30))
         #expect(night.bedtime == at(11, 3, 22, 30))
         #expect(night.wakeTime == at(11, 4, 6, 30))
@@ -45,7 +45,7 @@ import PoorRichardTestSupport
     @Test func debtMovesTheLockAndTheWindDownButNotBedtime() {
         let night = NightSchedule(day: nov(3), settings: RuleSettings(), debt: 90, timeZone: tokyo)
         #expect(night.shiftMinutes == 60)
-        #expect(night.windDownStart == at(11, 3, 19))
+        #expect(night.windDownStart == at(11, 3, 19, 30))
         #expect(night.lockTime == at(11, 3, 20, 30))
         #expect(night.bedtime == at(11, 3, 22, 30))
         #expect(night.wakeTime == at(11, 4, 6, 30))
@@ -60,7 +60,7 @@ import PoorRichardTestSupport
         settings.morningWindowStart = ClockTime(8, 0)
         #expect(settings.problems.isEmpty)
         let night = NightSchedule(day: nov(3), settings: settings, debt: 30, timeZone: tokyo)
-        #expect(night.windDownStart == at(11, 3, 22, 15))
+        #expect(night.windDownStart == at(11, 3, 22, 45))
         #expect(night.lockTime == at(11, 3, 23, 45)) // The shift crosses midnight.
         #expect(night.bedtime == at(11, 4, 1))
         #expect(night.wakeTime == at(11, 4, 8))
@@ -99,7 +99,7 @@ import PoorRichardTestSupport
 
     @Test func aTimeZoneChangeAfterTheWindDownStartsDoesNotMoveTheNight() throws {
         var night = Night()
-        night.go(1, 20, 1)
+        night.go(1, 20, 31)
         let before = night.engine.tonight
         night.time.timeZone = TimeZone(identifier: "Pacific/Honolulu")!
         night.engine.advance()
@@ -147,7 +147,7 @@ import PoorRichardTestSupport
         #expect(problems { $0.blockMinutes = 31 } == [.blockLength])
         #expect(problems { $0.interestRate = 1 } == [.interestRate])
         #expect(problems { $0.repaymentLimit = 121 } == [.repaymentLimit])
-        #expect(problems { $0.lockTime = ClockTime(14); $0.bedtime = ClockTime(15) } == [.nightStartsBeforeNoon])
+        #expect(problems { $0.lockTime = ClockTime(13, 59); $0.bedtime = ClockTime(15) } == [.nightStartsBeforeNoon])
         #expect(problems { $0.checklist = Array(repeating: "Teeth", count: 9) } == [.tooManyChecklistItems])
         #expect(problems { $0.checklist = [" "] } == [.emptyChecklistItem])
         #expect(problems { $0.enabledCategories = [.chess, .space] } == [.tooFewCategories])

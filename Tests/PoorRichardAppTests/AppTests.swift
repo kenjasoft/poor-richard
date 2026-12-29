@@ -250,7 +250,7 @@ extension FakeWeb: ContentLoading {
         bench.go(1, 21, 30)
         bench.go(2, 8)
         #expect(bench.model.morningPanel?.day.day == 1)
-        bench.go(2, 20)
+        bench.go(2, 20, 30)
         #expect(bench.model.morningPanel == nil)
         bench.go(3, 8)
         #expect(bench.model.morningPanel?.day.day == 2)

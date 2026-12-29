@@ -110,7 +110,7 @@ import PoorRichardTestSupport
             #expect(settings.problems.isEmpty)
             #expect(settings.blockedSites == ["example.com"])
             #expect(settings.windDownSteps == settings.windDownSteps.inOrder)
-            #expect(settings.windDownSteps.allSatisfy { $0.minutesBefore <= preset.windDownMinutes })
+            #expect(settings.windDownSteps.first?.minutesBefore == preset.windDownMinutes) // The first step starts with the wind-down.
             #expect(WindDownPreset(settings) == preset)
             settings.windDownSteps.reverse()
             #expect(WindDownPreset(settings) == preset)

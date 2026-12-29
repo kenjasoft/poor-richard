@@ -154,8 +154,8 @@ import PoorRichardTestSupport
 
     /// An update of the app must not make the state file "damaged".
     @Test func settingsWithoutStepsGetTheStandardSteps() throws {
-        let data = try JSONEncoder().encode(settings([]))
-        #expect(try JSONDecoder().decode(RuleSettings.self, from: data) == settings([]))
+        let data = try JSONEncoder().encode(settings([], windDown: 60))
+        #expect(try JSONDecoder().decode(RuleSettings.self, from: data) == settings([], windDown: 60))
         var old = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         for key in ["windDownSteps", "siteGroups", "blockedSites", "allowedSites", "limitedApps"] { old[key] = nil }
         #expect(try JSONDecoder().decode(RuleSettings.self, from: JSONSerialization.data(withJSONObject: old)) == RuleSettings())

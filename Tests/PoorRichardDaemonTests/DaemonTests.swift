@@ -368,7 +368,7 @@ final class MemoryClockStore: ClockRecordStore, @unchecked Sendable {
 
     @Test func aStoppedDaemonIsATamperEvent() {
         let bench = Bench()
-        bench.run(until: nov(1, 20))
+        bench.run(until: nov(1, 20, 30))
         bench.pass(3600 * 12) // The daemon does not run, but the Mac is on.
         bench.start()
         #expect(bench.night.tamperEvents.map(\.kind) == [.daemonStopped])
@@ -378,7 +378,7 @@ final class MemoryClockStore: ClockRecordStore, @unchecked Sendable {
 
     @Test func aStopOfTwoNights() {
         let bench = Bench()
-        bench.run(until: nov(1, 20))
+        bench.run(until: nov(1, 20, 30))
         bench.pass(3600 * 36)
         bench.start()
         #expect(bench.store.state!.nights.map(\.status.overall) == [.missed, .missed])

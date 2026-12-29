@@ -25,10 +25,11 @@ import PoorRichardCore
         let bench = try Bench()
         let model = bench.model!
         var plan: NetworkPlan { model.engine.networkPlan }
-        bench.go(1, 20)
-        #expect(model.phase == .windDown)
+        bench.go(1, 20, 29)
+        #expect(model.phase == .open)
         #expect(bench.restrictions.levels.isEmpty)
         bench.go(1, 20, 30)
+        #expect(model.phase == .windDown)
         #expect(bench.restrictions.levels == [.grayscale: 1, .brightness: 60])
         #expect(plan.isEmpty)
         bench.go(1, 20, 45)

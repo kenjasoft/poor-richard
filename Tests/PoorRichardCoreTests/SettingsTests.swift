@@ -79,7 +79,7 @@ import PoorRichardTestSupport
             { $0.interestRate = 4 }, { $0.repaymentLimit = 90 },
         ]
         let notStricter: [Change] = [
-            { $0.lockTime = ClockTime(22) }, { $0.bedtime = ClockTime(23) }, { $0.wakeTime = ClockTime(6) }, { $0.windDownMinutes = 60 },
+            { $0.lockTime = ClockTime(22) }, { $0.bedtime = ClockTime(23) }, { $0.wakeTime = ClockTime(6) }, { $0.windDownMinutes = 45 },
             { $0.morningWindowStart = ClockTime(6, 45) }, { $0.morningWindowEnd = ClockTime(11) }, { $0.blockMinutes = 20 },
             { $0.interestRate = 2 }, { $0.repaymentLimit = 30 }, { $0.checklist = ["Teeth"] }, { $0.enabledCategories = [.chess, .space, .wisdom] },
         ]
@@ -181,7 +181,7 @@ import PoorRichardTestSupport
         var night = try morning()
         try night.engine.planLateNight(plan(3))
         try night.cleanNight()
-        #expect(night.engine.tonight.windDownStart == at(11, 3, 22))
+        #expect(night.engine.tonight.windDownStart == at(11, 3, 22, 30))
         #expect(night.engine.tonight.lockTime == at(11, 3, 23, 30))
         #expect(night.engine.tonight.bedtime == at(11, 4, 0, 30))
         night.go(4, 0, 20)

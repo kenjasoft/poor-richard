@@ -59,7 +59,7 @@ extension Bench {
         bench.web.change { $0.isOnline = false }
         await bench.prepare()
         #expect(bench.state.cards?.prepared == nil || Set(bench.state.cards!.selection.all).isSubset(of: [.chess, .wisdom]))
-        bench.go(1, 20, 0) // The wind-down starts.
+        bench.go(1, 20, 30) // The wind-down starts.
         let prepared = try #require(bench.state.cards?.prepared)
         #expect(prepared.offered.count == 3 && Set(prepared.offered).count == 3)
         #expect(Set(bench.state.cards!.categories) == [.chess, .wisdom])
@@ -81,7 +81,7 @@ extension Bench {
         await bench.prepare()
         #expect(bench.state.cards?.prepared != nil)
         // During the wind-down, there are no downloads.
-        bench.go(1, 20, 0)
+        bench.go(1, 20, 30)
         let count = bench.web.requests.count
         await bench.prepare()
         #expect(bench.web.requests.count == count)
