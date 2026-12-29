@@ -5,12 +5,16 @@ import SwiftUI
 
 /// Covers all displays. The feasibility tests in `prototypes` explain each part.
 @MainActor final class LockController: NSObject, LockPresenting {
-    private final class LockWindow: NSWindow {
-        override var canBecomeKey: Bool { true }
-        override var canBecomeMain: Bool { true }
+    /// A panel, because `build()` needs the style `.nonactivatingPanel`.
+    private final class LockWindow: NSPanel {
+        /// Only the window with the buttons. A click on another display must not take the keyboard away from it.
+        var hasButtons = false
+        override var canBecomeKey: Bool { hasButtons }
+        override var canBecomeMain: Bool { hasButtons }
         // The user cannot close or hide the window from the keyboard.
         override func performClose(_ sender: Any?) {}
         override func performMiniaturize(_ sender: Any?) {}
+        override func cancelOperation(_ sender: Any?) {}
     }
 
     private static let kiosk: NSApplication.PresentationOptions = [
@@ -80,8 +84,11 @@ import SwiftUI
     private func build() {
         let old = windows
         windows = NSScreen.screens.enumerated().map { index, screen in
-            let window = LockWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+            // Without this style, a window of a regular app does not show above the full-screen window of another app.
+            let window = LockWindow(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+            window.hasButtons = index == 0
             window.isReleasedWhenClosed = false
+            window.hidesOnDeactivate = false
             window.level = NSWindow.Level(Int(CGShieldingWindowLevel()))
             window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
             window.backgroundColor = .black
@@ -95,6 +102,9 @@ import SwiftUI
             return window
         }
         old.forEach { $0.orderOut(nil) } // Only after the new windows are visible, so the desktop never shows.
+        // With this style, macOS would not activate this app, and the kiosk options would have no effect. The other windows keep the style,
+        // because they would go behind a full-screen window without it.
+        windows.first?.styleMask.remove(.nonactivatingPanel)
         windows.first?.makeKeyAndOrderFront(nil)
     }
 

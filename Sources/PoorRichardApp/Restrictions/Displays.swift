@@ -2,9 +2,10 @@ import AppKit
 import PoorRichardCore
 
 /// Displays that are on. A change to a sleeping display fails.
-private func activeDisplays() -> [CGDirectDisplayID] {
+/// - Parameter mirrors: also the displays that show the picture of another display. Each of them has its own colors.
+private func activeDisplays(mirrors: Bool = false) -> [CGDirectDisplayID] {
     var displays = [CGDirectDisplayID](repeating: 0, count: 16), count: UInt32 = 0
-    guard CGGetActiveDisplayList(16, &displays, &count) == .success else { return [] }
+    guard (mirrors ? CGGetOnlineDisplayList : CGGetActiveDisplayList)(16, &displays, &count) == .success else { return [] }
     return displays.prefix(Int(count)).filter { CGDisplayIsAsleep($0) == 0 }
 }
 
@@ -36,7 +37,7 @@ private func activeDisplays() -> [CGDirectDisplayID] {
             appLog.info("display colors restored")
             return
         }
-        for display in activeDisplays() {
+        for display in activeDisplays(mirrors: true) {
             guard let current = Self.read(display) else { continue }
             let original = originals[display] ?? current
             originals[display] = original

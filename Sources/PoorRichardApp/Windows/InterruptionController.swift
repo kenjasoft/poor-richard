@@ -5,7 +5,9 @@ import SwiftUI
 @MainActor final class InterruptionController {
     /// This panel takes the keyboard but does not activate the app. So it also shows above a full-screen app, and the user can continue after it.
     private final class CoverPanel: NSPanel {
-        override var canBecomeKey: Bool { true }
+        /// Only the panel with the content. A click on another display must not take the keyboard away from it.
+        var hasContent = false
+        override var canBecomeKey: Bool { hasContent }
         override func performClose(_ sender: Any?) {}
         override func cancelOperation(_ sender: Any?) {}
     }
@@ -33,6 +35,7 @@ import SwiftUI
     private func show() {
         panels = NSScreen.screens.enumerated().map { index, screen in
             let panel = CoverPanel(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+            panel.hasContent = index == 0
             panel.isReleasedWhenClosed = false
             panel.level = NSWindow.Level(NSWindow.Level.screenSaver.rawValue + 1) // Above the dark edges, and below the lock screen.
             panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
