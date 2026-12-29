@@ -1,9 +1,15 @@
+<div align="center">
+
+<img src="docs/logo.png" width="128" alt="Poor Richard logo: a face that is half sleeping moon and half waking sun">
+
 # Poor Richard
 
 A native macOS app that helps you stop using the Mac in the evening and get into bed on time.
 
-> "Early to bed and early to rise makes a man healthy, wealthy, and wise."
-> — Benjamin Franklin, as Poor Richard
+<em>"Early to bed and early to rise makes a man healthy, wealthy, and wise."</em><br>
+— Benjamin Franklin, as Poor Richard
+
+</div>
 
 ## How it works
 
