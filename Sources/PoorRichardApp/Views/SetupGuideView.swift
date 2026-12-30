@@ -140,7 +140,11 @@ struct SetupGuideView: View {
             VStack(spacing: 10) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 84, height: 84).accessibilityHidden(true)
                 Text("Welcome to Poor Richard").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                Text("\u{201C}Early to bed and early to rise makes a man healthy, wealthy, and wise.\u{201D}").italic().foregroundStyle(.secondary)
+                VStack(spacing: 2) {
+                    Text("\u{201C}Early to bed and early to rise makes a man healthy, wealthy, and wise.\u{201D}").italic()
+                    Text("\u{2014} Benjamin Franklin, as Poor Richard")
+                }
+                .foregroundStyle(.secondary)
             }
             .multilineTextAlignment(.center)
             .padding(.top, 30)
