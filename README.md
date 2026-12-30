@@ -175,7 +175,6 @@ This makes the file `/tmp/poorrichard-unlock`. The lock stays off until you remo
 | `App`, `scripts` | The app bundle, the icon, the launchd files, the installation, the signing, and the release check. |
 | `Content`, `tools` | The card lists, and the tool that makes them. |
 | `Sources/PoorRichardTestSupport` | A fake clock and a fake network for tests and DEBUG builds. |
-| `prototypes` | Feasibility tests. Not part of the app. |
 
 ## License
 

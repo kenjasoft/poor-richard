@@ -63,5 +63,5 @@ fastlane/test_output
 
 .claude
 
-# Build output of the Makefiles
+# Build output of the Makefile
 build/

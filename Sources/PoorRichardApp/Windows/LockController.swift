@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 import PoorRichardSystem
 import SwiftUI
 
-/// Covers all displays. The feasibility tests in `prototypes` explain each part.
+/// Covers all displays.
 @MainActor final class LockController: NSObject, LockPresenting {
     /// A panel, because `build()` needs the style `.nonactivatingPanel`.
     private final class LockWindow: NSPanel {
