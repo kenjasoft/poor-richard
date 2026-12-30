@@ -133,23 +133,6 @@ If some sites stay blocked, delete the lines that end with `# Poor Richard` from
 
 The daemon sends nothing about you. For the step "Only allowed sites", it looks up the addresses of your allowed sites. For "Block sites", it looks up the DNS servers of Firefox.
 
-## Honest limits
-
-Poor Richard makes a bypass more work than going to bed. It is not a security product, and it cannot stop a determined user. These ways around it stay open:
-
-- **Administrator rights.** A user with the administrator password can stop the daemon or delete its files, for example over a remote login. The app records a stop as a tamper event.
-- **macOS Recovery and Safe Mode.** There, a user can delete the files of the app.
-- **Another account on the same Mac.** The app manages only the account that installed it.
-- **Another device.** The app does not know your phone or a second Mac.
-- **A shutdown before lock time.** The Mac then does not lock, but you also do not use it.
-- **A false answer.** You can say that you went to bed on time when you did not. The app cannot check this.
-- **The network.** A VPN, a proxy, or a custom secure DNS server in Firefox can go around the block list.
-
-More limits:
-
-- The app uses some functions of macOS that Apple does not document, for example for grayscale. A new version of macOS can stop one of them. The other steps then continue.
-- After a flight to the east across the date line, the repeated evening has no lock.
-
 ## Privacy
 
 The app has no accounts and no telemetry. All data stays on your Mac.
