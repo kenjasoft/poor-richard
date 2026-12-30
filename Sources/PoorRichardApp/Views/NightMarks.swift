@@ -67,6 +67,16 @@ struct WeekMarks: View {
     }
 }
 
+/// For labels below each other: the symbols have different widths, but their centers and the start of the text are in line.
+struct ColumnLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            configuration.icon.frame(width: 20)
+            configuration.title
+        }
+    }
+}
+
 /// A list of events, for the morning panel and the day details.
 struct EventLines: View {
     let lines: [Phrases.Line]
@@ -80,6 +90,7 @@ struct EventLines: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
             } icon: { Image(systemName: line.symbol).foregroundStyle(.secondary) }
+            .labelStyle(ColumnLabelStyle())
             .accessibilityElement(children: .combine)
         }
     }

@@ -417,6 +417,9 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     /// Stricter values apply tonight, and all other values apply from the next night. Returns nil after a success.
     public func changeSettings(to new: RuleSettings) -> RuleError? { perform(.changeSettings(new)) }
 
+    /// The checklist is not a rule, so it can change at any time.
+    public func changeChecklist(to items: [String]) { perform(.changeChecklist(items)) }
+
     public func plan(_ plan: PlannedLateNight) -> RuleError? { perform(.plan(plan)) }
 
     public func cancelPlan(for day: SleepDay) -> RuleError? { perform(.cancelPlan(day)) }

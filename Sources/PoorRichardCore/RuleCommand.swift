@@ -13,6 +13,7 @@ public enum RuleCommand: Equatable, Sendable, Codable {
     /// The user agrees to the rules, with the settings of the setup guide.
     case finishSetup(RuleSettings)
     case changeSettings(RuleSettings)
+    case changeChecklist([String])
     case plan(PlannedLateNight), cancelPlan(SleepDay)
     case prepareCards(PreparedCards, for: SleepDay), selectCard(String)
     case requestUninstall, cancelUninstall
@@ -38,6 +39,7 @@ extension RulesEngine {
         case .answerMorningQuestion(let wasInBed): try answerMorningQuestion(wasInBed)
         case .finishSetup(let new): try finishSetup(with: new)
         case .changeSettings(let new): try changeSettings(to: new)
+        case .changeChecklist(let items): try changeChecklist(to: items)
         case .plan(let plan): try planLateNight(plan)
         case .cancelPlan(let day): try cancelPlan(for: day)
         case .prepareCards(let cards, let night): try prepareCards(cards, for: night)

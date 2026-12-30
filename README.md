@@ -21,7 +21,7 @@ A native macOS app that helps you stop using the Mac in the evening and get into
 
 A night is **successful** if you use no extra time and go to bed by bedtime.
 
-You can change the settings only in the morning. So you cannot make the rules weaker when you are tired.
+You can change the rules only in the morning. So you cannot make the rules weaker when you are tired.
 
 ## Install
 
@@ -51,7 +51,7 @@ make install
 The setup guide opens. It explains the rules, and you select your times. **The Mac does not lock before you agree to the rules in this guide.**
 
 - The guide asks for the Accessibility permission. Without it, shortcuts such as Cmd-Shift-5 can interrupt the lock screen.
-- You can change all settings until the first lock time. After that, they open only in the morning.
+- You can change all settings until the first lock time. After that, most of them open only in the morning. The bedtime checklist is always open.
 - You can close the Mac early. If it is off or asleep at lock time, the app asks you in the morning if you went to bed on time.
 
 To update the app, install the new version in the same way. Your history and your settings stay.
@@ -67,7 +67,7 @@ After an update with a download, allow the Accessibility permission again in Set
 | Emergency unlock | One time each night, 15 minutes, after a wait of 10 minutes. You then owe 180 minutes. |
 | You go to bed late, or you do not confirm | You owe nothing. The night is not successful, so you get no card. |
 | Planned late nights | 2 each month, at least 24 hours before, and only when you owe nothing |
-| Settings | Stricter values start tonight. Other changes start tomorrow night. |
+| Settings | Stricter values start tonight. Other changes start tomorrow night. The bedtime checklist is not a rule: you can change it at any time, and the change applies immediately. |
 
 ## Wind-down
 

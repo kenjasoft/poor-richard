@@ -47,6 +47,7 @@ struct MenuBarView: View {
             }
             .accessibilityElement(children: .combine)
         }
+        .labelStyle(ColumnLabelStyle())
         .padding(12)
         .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
 

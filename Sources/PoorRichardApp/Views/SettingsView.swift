@@ -45,13 +45,15 @@ struct SettingsView: View {
             Form {
                 if section == .about {
                     AboutSection()
+                } else if section == .checkIn {
+                    EmptyView() // The checklist is always open.
                 } else if let opening = model.settingsOpenAt {
                     Label("You can change the settings again at \(model.text.clock(opening)).", systemImage: "lock").foregroundStyle(.secondary)
                 } else if model.engine.isSetupPeriod {
-                    Label("You can change all settings until the first lock time. After that, you can change them only in the morning.", systemImage: "info.circle")
+                    Label("You can change all settings until the first lock time. After that, you can change most of them only in the morning.", systemImage: "info.circle")
                         .foregroundStyle(.secondary)
                 }
-                if model.engine.state.pending != nil, section != .about {
+                if model.engine.state.pending != nil, section != .about, section != .checkIn {
                     Label("Some changes start tomorrow night.", systemImage: "clock").foregroundStyle(.secondary)
                 }
                 Group {
@@ -61,12 +63,12 @@ struct SettingsView: View {
                         PlansSection(model: model)
                     case .windDown: WindDownEditor(model: model, draft: $draft, selection: $step)
                     case .borrowing: borrowSection
-                    case .checkIn: ChecklistEditor(items: $draft.checklist)
+                    case .checkIn: ChecklistEditor(items: Binding(get: { model.engine.newestSettings.checklist }, set: { model.changeChecklist(to: $0) }))
                     case .rewards: RewardSettings(draft: $draft, text: model.text)
                     case .protection, .about: EmptyView()
                     }
                 }
-                .disabled(!isOpen)
+                .disabled(!isOpen && section != .checkIn)
                 if section == .rewards { WallpaperSection(model: model) } // It is not a rule, so it is always available.
                 if section == .protection {
                     if let isRunning = model.isProtected { ServiceSection(isRunning: isRunning) }
@@ -80,6 +82,7 @@ struct SettingsView: View {
         }
         .frame(minWidth: 680, minHeight: 480)
         .onChange(of: draft) { refused = [] }
+        .onChange(of: model.engine.newestSettings.checklist) { draft.checklist = $1 } // It saves immediately, so it is never a part of "Apply".
     }
 
     /// The settings do not save while the user edits, because a stricter value cannot be undone for tonight.
@@ -129,7 +132,7 @@ struct ScheduleSections: View {
             TimePicker(title: "Wake time", time: $draft.wakeTime)
             TimePicker(title: "Change settings from", time: $draft.morningWindowStart)
             TimePicker(title: "Change settings until", time: $draft.morningWindowEnd)
-        } header: { Text("Morning") } footer: { Text("You can change the settings only between these two times. So you cannot make the rules weaker in the evening.") }
+        } header: { Text("Morning") } footer: { Text("You can change most settings only between these two times. So you cannot make the rules weaker in the evening.") }
     }
 }
 
@@ -140,7 +143,7 @@ struct CategorySection: View {
     var body: some View {
         SwiftUI.Section {
             ForEach(CardCategory.allCases, id: \.self) { category in
-                Toggle(isOn: $draft.enabledCategories.contains(category)) { Label(text.name(category), systemImage: text.symbol(category)) }
+                Toggle(isOn: $draft.enabledCategories.contains(category)) { Label(text.name(category), systemImage: text.symbol(category)).labelStyle(ColumnLabelStyle()) }
             }
         } header: { Text("Topics") } footer: {
             Text("A night is successful if you use no extra time and go to bed by bedtime. You can then choose from up to 3 of these topics. If a night is not successful, you get no card. Your next reward then has fewer topics. Successful nights bring the topics back. At least \(RuleSettings.minimumCategories) topics must stay on.")

@@ -61,13 +61,15 @@ import PoorRichardTestSupport
         var new = RuleSettings()
         new.lockTime = ClockTime(21, 0) // Stricter.
         new.wakeTime = ClockTime(6, 0) // Less strict.
-        new.checklist = ["Teeth"] // Neutral.
+        new.enabledCategories = [.chess, .space, .wisdom] // Neutral.
+        new.checklist = ["Teeth"] // Not a rule.
         try night.engine.changeSettings(to: new)
         #expect(night.engine.tonight.lockTime == at(11, 2, 21))
         #expect(night.engine.tonight.wakeTime == at(11, 3, 6, 30))
-        #expect(night.state.settings.checklist.isEmpty)
+        #expect(night.state.settings.enabledCategories == RuleSettings().enabledCategories)
+        #expect(night.state.settings.checklist == ["Teeth"])
         night.goToMorning()
-        #expect(night.engine.newestSettings.checklist == ["Teeth"])
+        #expect(night.engine.newestSettings == new)
         #expect(night.engine.tonight.wakeTime == at(11, 4, 6))
     }
 
@@ -76,12 +78,12 @@ import PoorRichardTestSupport
         let stricter: [Change] = [
             { $0.lockTime = ClockTime(21) }, { $0.bedtime = ClockTime(22) }, { $0.wakeTime = ClockTime(7) }, { $0.windDownMinutes = 100 },
             { $0.morningWindowStart = ClockTime(8) }, { $0.morningWindowEnd = ClockTime(9) }, { $0.blockMinutes = 10 },
-            { $0.interestRate = 4 }, { $0.repaymentLimit = 90 },
+            { $0.interestRate = 4 }, { $0.repaymentLimit = 90 }, { $0.checklist = ["Teeth"] },
         ]
         let notStricter: [Change] = [
             { $0.lockTime = ClockTime(22) }, { $0.bedtime = ClockTime(23) }, { $0.wakeTime = ClockTime(6) }, { $0.windDownMinutes = 45 },
             { $0.morningWindowStart = ClockTime(6, 45) }, { $0.morningWindowEnd = ClockTime(11) }, { $0.blockMinutes = 20 },
-            { $0.interestRate = 2 }, { $0.repaymentLimit = 30 }, { $0.checklist = ["Teeth"] }, { $0.enabledCategories = [.chess, .space, .wisdom] },
+            { $0.interestRate = 2 }, { $0.repaymentLimit = 30 }, { $0.enabledCategories = [.chess, .space, .wisdom] },
         ]
         let old = RuleSettings()
         for change in stricter {
@@ -104,6 +106,40 @@ import PoorRichardTestSupport
         new.morningWindowEnd = ClockTime(10)
         #expect(new.problems.isEmpty)
         #expect(old.tonight(changingTo: new) == old) // A window from 09:00 to 08:00 is not possible.
+        new.checklist = ["Teeth"]
+        let tonight = old.tonight(changingTo: new)
+        #expect(tonight.checklist == ["Teeth"] && tonight.lockTime == old.lockTime)
+    }
+
+    @Test func theChecklistIsAlwaysOpen() throws {
+        var night = Night()
+        try night.engine.changeChecklist(to: ["Setup"]) // Before the first lock.
+        #expect(night.state.settings.checklist == ["Setup"])
+        try night.cleanNight()
+        night.go(2, 8)
+        var new = night.engine.newestSettings
+        new.lockTime = ClockTime(22, 0)
+        try night.engine.changeSettings(to: new) // Waits for the next night.
+        for (day, hour) in [(2, 9), (2, 15), (2, 21), (2, 22), (2, 23), (3, 6)] {
+            night.go(day, hour)
+            let before = night.state, items = ["Teeth", "Hour \(hour)"]
+            try night.engine.changeChecklist(to: items)
+            var expected = before // Only the checklist changes.
+            expected.settings.checklist = items
+            expected.pending?.settings.checklist = items
+            #expect(night.state == expected)
+        }
+        night.goToMorning()
+        #expect(night.engine.newestSettings.checklist == ["Teeth", "Hour 6"]) // The waiting change does not bring the old list back.
+        #expect(night.engine.newestSettings.lockTime == ClockTime(22, 0))
+    }
+
+    @Test func anInvalidChecklistIsRefused() throws {
+        var night = try morning()
+        try night.engine.changeChecklist(to: ["Teeth"])
+        #expect(throws: RuleError.invalidSettings([.tooManyChecklistItems])) { try night.engine.changeChecklist(to: Array(repeating: "Teeth", count: 9)) }
+        #expect(throws: RuleError.invalidSettings([.emptyChecklistItem])) { try night.engine.changeChecklist(to: [" "]) }
+        #expect(night.state.settings.checklist == ["Teeth"])
     }
 
     @Test func aSecondChangeOnTheSameMorningCannotWeakenTonight() throws {

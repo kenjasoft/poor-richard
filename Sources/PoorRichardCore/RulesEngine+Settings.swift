@@ -62,6 +62,17 @@ extension RulesEngine {
         state.pending = tonight == new ? nil : PendingSettings(settings: new, effectiveFrom: state.currentDay.next)
     }
 
+    /// The checklist makes no rule weaker or stricter, so it can change at any time, and the change applies immediately.
+    public mutating func changeChecklist(to items: [String]) throws(RuleError) {
+        advance()
+        var new = state.settings
+        new.checklist = items
+        let problems = new.problems.filter { $0 == .tooManyChecklistItems || $0 == .emptyChecklistItem }
+        guard problems.isEmpty else { throw .invalidSettings(problems) }
+        state.settings = new
+        state.pending?.settings.checklist = items
+    }
+
     /// The next time that the settings open. Nil if they are open now.
     public var settingsOpenAt: Date? {
         if canEditSettings { return nil }

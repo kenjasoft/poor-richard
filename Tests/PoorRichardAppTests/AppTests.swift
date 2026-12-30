@@ -522,6 +522,15 @@ let reason = "I must finish the tax form"
         #expect(bench.model.engine.tonight.lockTime == nov(3, 22))
     }
 
+    @Test func theChecklistChangesInTheEvening() throws {
+        let bench = try Bench()
+        bench.go(2, 21)
+        #expect(!bench.model.canEditSettings)
+        bench.model.changeChecklist(to: ["Teeth"])
+        #expect(bench.model.engine.newestSettings.checklist == ["Teeth"])
+        #expect(bench.store.state?.settings.checklist == ["Teeth"])
+    }
+
     @Test func problemsAreReturnedAndNothingChanges() throws {
         let bench = try Bench()
         #expect(bench.model.changeSettings(to: settings { $0.bedtime = ClockTime(21, 0) }) == .invalidSettings([.bedtimeNotAfterLockTime]))

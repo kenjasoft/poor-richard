@@ -66,7 +66,7 @@ struct NightsView: View {
             let row = CleanRow(nights: model.engine.state.nights)
             Text(model.text.summary(MonthSummary(year: month.year, month: month.month, nights: model.engine.state.nights)))
             Text("Successful nights in a row: \(row.current) · Best: \(row.best)")
-            Text("A night is successful if you use no extra time and go to bed by bedtime. You confirm this in the evening or the next morning.").font(.callout).foregroundStyle(.secondary)
+            Text("A night is successful if you use no extra time and go to bed by bedtime.").font(.callout).foregroundStyle(.secondary)
         }
     }
 

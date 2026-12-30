@@ -41,6 +41,7 @@ struct StatisticsView: View {
                 .padding(20)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity) // An empty scroll view shrinks, and it hides the overlay.
         .overlay {
             if content == nil {
                 ContentUnavailableView("No statistics", systemImage: "chart.bar", description: Text("They start after your first night."))

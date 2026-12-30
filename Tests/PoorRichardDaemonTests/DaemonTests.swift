@@ -436,6 +436,7 @@ final class MemoryClockStore: ClockRecordStore, @unchecked Sendable {
         bench.run(until: nov(1, 22))
         #expect(bench.send(.startBorrow(reason: "A long and valid reason")).error == .notAvailableNow)
         #expect(bench.send(.changeSettings(RuleSettings())).error == .settingsClosed)
+        #expect(bench.send(.changeChecklist(["Teeth"])).state?.settings.checklist == ["Teeth"])
         #expect(bench.send(.tamperEvent(.clockChanged)).error == .notAvailableNow)
         #expect(bench.send(.powerEvent(.sleep)).error == .notAvailableNow)
         #expect(bench.send(.uninstall).error == .notAvailableNow)
@@ -486,7 +487,7 @@ final class MemoryClockStore: ClockRecordStore, @unchecked Sendable {
     @Test func messagesSurviveJSON() throws {
         let day = SleepDay(year: 2026, month: 11, day: 3)
         let commands: [RuleCommand] = [
-            .sync, .answerMorningQuestion(true), .startBorrow(reason: "x"), .checkIn(checkedItems: ["Teeth"]), .changeSettings(RuleSettings()), .cancelPlan(day),
+            .sync, .answerMorningQuestion(true), .startBorrow(reason: "x"), .checkIn(checkedItems: ["Teeth"]), .changeSettings(RuleSettings()), .changeChecklist(["Teeth"]), .cancelPlan(day),
             .plan(PlannedLateNight(day: day, lockTime: ClockTime(23), bedtime: ClockTime(0, 30))), .powerEvent(.userWake), .uninstall,
         ]
         for command in commands {

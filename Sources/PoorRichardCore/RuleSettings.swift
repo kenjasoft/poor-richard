@@ -87,7 +87,7 @@ public struct RuleSettings: Equatable, Sendable, Codable {
 
     /// The settings for tonight after a change: each stricter value applies now, and each other value stays as it is.
     ///
-    /// If the mixed result is not valid, tonight stays completely unchanged. Tonight can never become less strict.
+    /// If the mixed result is not valid, the rules of tonight stay completely unchanged. Tonight can never become less strict.
     func tonight(changingTo new: RuleSettings) -> RuleSettings {
         func earlier(_ a: ClockTime, _ b: ClockTime) -> ClockTime { a.minutesAfterNoon <= b.minutesAfterNoon ? a : b }
         func later(_ a: ClockTime, _ b: ClockTime) -> ClockTime { a.minutes >= b.minutes ? a : b }
@@ -106,8 +106,10 @@ public struct RuleSettings: Equatable, Sendable, Codable {
         mixed.blockMinutes = min(blockMinutes, new.blockMinutes)
         mixed.interestRate = max(interestRate, new.interestRate)
         mixed.repaymentLimit = max(repaymentLimit, new.repaymentLimit)
-        // The checklist and the categories are neutral: they apply from the next night.
-        return mixed.problems.isEmpty ? mixed : self
+        // The categories are neutral: they apply from the next night. The checklist is not a rule: it always applies now.
+        var result = mixed.problems.isEmpty ? mixed : self
+        result.checklist = new.checklist
+        return result
     }
 
     /// The list for tonight. A list has an effect only if its timeline has a step that uses it, so an unused list must not change the other one.
