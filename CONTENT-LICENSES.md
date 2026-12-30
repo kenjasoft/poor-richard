@@ -39,7 +39,7 @@ The file `Sources/PoorRichardApp/Views/ChessPieceArt.swift` contains the [chess 
 
 ## Content that the app downloads
 
-The app downloads this content on your Mac. This repository does not contain it.
+The app downloads this content on your Mac. This repository does not contain it, except for one NASA picture and its text in the screenshot `docs/screenshots/space-card.png`.
 
 | Content | Source | License |
 |---|---|---|
