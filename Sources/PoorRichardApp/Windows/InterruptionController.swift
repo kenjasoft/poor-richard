@@ -12,6 +12,9 @@ import SwiftUI
         override func cancelOperation(_ sender: Any?) {}
     }
 
+    /// Above the dark edges, and below the lock screen.
+    static let level = NSWindow.Level(NSWindow.Level.screenSaver.rawValue + 1)
+
     private let model: AppModel
     private var panels: [CoverPanel] = []
 
@@ -37,7 +40,7 @@ import SwiftUI
             let panel = CoverPanel(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
             panel.hasContent = index == 0
             panel.isReleasedWhenClosed = false
-            panel.level = NSWindow.Level(NSWindow.Level.screenSaver.rawValue + 1) // Above the dark edges, and below the lock screen.
+            panel.level = Self.level
             panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
             panel.backgroundColor = .clear
             panel.isOpaque = false

@@ -6,12 +6,14 @@ import SwiftUI
     enum Position { case corner, center }
 
     private let position: Position
+    private let level: NSWindow.Level
     private let isWanted: () -> Bool
     private let content: () -> Content
     private var panel: NSPanel?
 
-    init(position: Position = .corner, when isWanted: @escaping () -> Bool, @ViewBuilder content: @escaping () -> Content) {
+    init(position: Position = .corner, level: NSWindow.Level = .floating, when isWanted: @escaping () -> Bool, @ViewBuilder content: @escaping () -> Content) {
         self.position = position
+        self.level = level
         self.isWanted = isWanted
         self.content = content
     }
@@ -38,7 +40,7 @@ import SwiftUI
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = true
-        panel.level = .floating
+        panel.level = level
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.hidesOnDeactivate = false
         panel.isMovableByWindowBackground = true

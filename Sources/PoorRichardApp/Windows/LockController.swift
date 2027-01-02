@@ -30,6 +30,8 @@ import SwiftUI
     private var keyMonitor: Any?
     private var escapes: [Date] = []
     private var previousApp: NSRunningApplication?
+    /// The key that turns the display on must not turn it off again.
+    private var displayWoke = Date.distantPast
     /// Called before the lock shows, for example to close the popover.
     var willShow: () -> Void = {}
 
@@ -39,6 +41,10 @@ import SwiftUI
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         center.addObserver(self, selector: #selector(lostFocus), name: NSApplication.didResignActiveNotification, object: nil)
+        // After an unlock of macOS, the app before the lock comes to the front. This app then gets no `didResignActive`.
+        let workspace = NSWorkspace.shared.notificationCenter
+        workspace.addObserver(self, selector: #selector(lostFocus), name: NSWorkspace.didActivateApplicationNotification, object: nil)
+        workspace.addObserver(self, selector: #selector(displaysWoke), name: NSWorkspace.screensDidWakeNotification, object: nil)
     }
 
     /// Call this each second during the lock. It also repairs the lock if another app took the focus.
@@ -77,8 +83,12 @@ import SwiftUI
         appLog.info("lock hidden")
     }
 
+    /// `NSApp.isActive` is also true if this app only has a key window in front of the active app. Then the other app gets the keyboard
+    /// after the next unlock of macOS: the Escape key ended its full-screen mode, and the lock screen went away for a moment.
+    private var isFront: Bool { NSWorkspace.shared.frontmostApplication == .current }
+
     private func takeFocus() {
-        if !NSApp.isActive { NSApp.activate() }
+        if !isFront { NSApp.activate(ignoringOtherApps: true) } // macOS ignores `activate()` without a click of the user.
         for window in windows where !window.isVisible { window.orderFrontRegardless() }
         if NSApp.keyWindow == nil || !windows.contains(where: { $0 === NSApp.keyWindow }) { windows.first?.makeKeyAndOrderFront(nil) }
     }
@@ -120,22 +130,30 @@ import SwiftUI
     @objc private func lostFocus() {
         guard isShowing else { return }
         // macOS removes the kiosk options while another app is active. Do not wait for the next second.
-        DispatchQueue.main.async { [self] in if isShowing { takeFocus() } }
+        DispatchQueue.main.async { [self] in if isShowing, !isFront { takeFocus() } }
     }
 
+    @objc private func displaysWoke() { displayWoke = Date() }
+
     private func startKeyMonitor() {
-        #if DEBUG
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [unowned self] event in
-            if event.keyCode == UInt16(kVK_Escape), !event.isARepeat {
+            guard event.keyCode == UInt16(kVK_Escape), !event.isARepeat else { return event }
+            #if DEBUG
+            if event.modifierFlags.contains(.shift) { // Without Shift, the first press turns the display off, and the others do not arrive.
                 escapes = escapes.filter { $0.timeIntervalSinceNow > -3 } + [Date()]
                 if escapes.count >= EscapeHatch.keyPresses {
                     escapes = []
                     EscapeHatch.open()
                     DispatchQueue.main.async { self.model.update() }
                 }
+                return nil
             }
-            return event
+            #endif
+            if displayWoke.timeIntervalSinceNow > -1 { return nil }
+            // The user types with an input method, for example Japanese. Escape then cancels the text that is not confirmed yet.
+            if let text = NSApp.keyWindow?.firstResponder as? any NSTextInputClient, text.hasMarkedText() { return event }
+            model.escapeLockScreen() // Not with a keyboard shortcut of a button: a text field keeps the Escape key.
+            return nil
         }
-        #endif
     }
 }

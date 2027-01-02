@@ -59,6 +59,23 @@ struct InterruptionView: View {
     }
 }
 
+/// The last minute before the lock, in the corner of the screen.
+struct LockCountdownView: View {
+    let model: AppModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("The Mac locks soon", systemImage: "lock").font(.headline)
+                Spacer()
+                Text(model.text.timer(from: model.now, to: model.engine.tonight.lockTime)).font(.title2.monospacedDigit().weight(.semibold))
+            }
+            .accessibilityElement(children: .combine)
+            Text("Save your work now.").font(.callout).foregroundStyle(.secondary)
+        }
+    }
+}
+
 /// The save-work prompt in the corner of the screen.
 struct SaveWorkView: View {
     let model: AppModel

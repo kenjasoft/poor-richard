@@ -48,21 +48,23 @@ struct NightsView: View {
             .onKeyPress(.return) { show(selected); return .handled }
         }
         .padding(20)
+        .toolbar {
+            ToolbarItemGroup {
+                Button("Previous month", systemImage: "chevron.left") { month = month.moved(by: -1) }
+                Button("Today") {
+                    selected = tonight.day
+                    month = MonthGrid(containing: tonight.day)
+                }
+                Button("Next month", systemImage: "chevron.right") { month = month.moved(by: 1) }
+            }
+        }
+        .navigationTitle("Nights")
         .onAppear { isFocused = true }
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(model.text.month(month)).font(.title.bold())
-                Spacer()
-                Button("Previous month", systemImage: "chevron.left") { month = month.moved(by: -1) }.labelStyle(.iconOnly)
-                Button("Today") {
-                    selected = tonight.day
-                    month = MonthGrid(containing: tonight.day)
-                }
-                Button("Next month", systemImage: "chevron.right") { month = month.moved(by: 1) }.labelStyle(.iconOnly)
-            }
+            Text(model.text.month(month)).font(.title.bold())
             let row = CleanRow(nights: model.engine.state.nights)
             Text(model.text.summary(MonthSummary(year: month.year, month: month.month, nights: model.engine.state.nights)))
             Text("Successful nights in a row: \(row.current) · Best: \(row.best)")
@@ -131,7 +133,7 @@ private struct DayCell: View {
             Spacer(minLength: 0)
         }
         .padding(.top, 8)
-        .frame(maxWidth: .infinity, minHeight: 76, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, minHeight: 68, maxHeight: .infinity)
         .background(.quaternary.opacity(night == nil && !isTonight ? 0.15 : 0.4), in: .rect(cornerRadius: 10))
         .overlay { if contrast == .increased { RoundedRectangle(cornerRadius: 10).stroke(.secondary, lineWidth: 1) } }
         .overlay { if isSelected { RoundedRectangle(cornerRadius: 10).stroke(.tint, lineWidth: 2) } }

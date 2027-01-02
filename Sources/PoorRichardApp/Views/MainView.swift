@@ -19,7 +19,7 @@ struct MainView: View {
             case .notes: NotesView(model: model)
             }
         }
-        .frame(minWidth: 820, minHeight: 620)
+        .frame(minWidth: 820, minHeight: 630) // A month with 6 weeks fits.
     }
 
     private static func symbol(_ section: AppModel.MainSection) -> String {

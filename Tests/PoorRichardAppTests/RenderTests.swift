@@ -41,6 +41,8 @@ struct RenderTests {
         let model = bench.model!
         bench.go(1, 20, 48)
         try await render("menu", MenuBarView(model: model, openMain: {}, openSettings: {}), width: 280, height: 460)
+        bench.go(1, 21, 29)
+        try await render("countdown", LockCountdownView(model: model).padding(14).frame(width: 260).glassEffect(.regular, in: .rect(cornerRadius: 18)), width: 300, height: 120)
         bench.go(1, 21, 30)
         func lock(_ name: String) async throws {
             let picture = NSScreen.main.flatMap { Wallpaper.blurred(for: $0) }

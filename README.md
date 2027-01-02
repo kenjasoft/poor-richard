@@ -116,6 +116,10 @@ The lock screen covers all displays from lock time until wake time. It shows the
 - **Note for the morning** saves a thought for later, so you do not need the Mac for it. The app shows you the note the next morning.
 - **Borrow 15 minutes** unlocks the Mac for a short time. When you cannot borrow, for example after bedtime, you see **Emergency unlock** in its place.
 
+- One minute before the lock, a countdown shows in the top right corner. You cannot switch it off.
+- At the lock, the app pauses your music or video. If two apps play at the same time, it pauses only the newest one.
+- Press Esc to turn the display off.
+
 ## Morning cards
 
 There are 12 topics: art, history, chess, wisdom, space, science, mathematics, poems, places, living things, inventions, and thought experiments.
@@ -196,7 +200,7 @@ To try a night with the fake clock:
 "build/debug/Poor Richard.app/Contents/MacOS/PoorRichard" --folder /tmp/poor-richard --start 2026-11-01T21:29:00 --skip-setup
 ```
 
-Without `--skip-setup`, the setup guide opens. The lock screen appears after one minute. **To close it in a DEBUG build, press Esc five times.**
+Without `--skip-setup`, the setup guide opens. The lock screen appears after one minute. **To close it in a DEBUG build, press Shift-Esc five times.**
 This makes the file `/tmp/poorrichard-unlock`. The lock stays off until you remove this file.
 
 `scripts/test-daemon.sh` tests the parts of the daemon that need root. You must stay at the Mac, and it takes about 7 minutes.

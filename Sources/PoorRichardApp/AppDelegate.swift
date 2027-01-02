@@ -19,6 +19,7 @@ import PoorRichardTestSupport
     private var restrictions: RestrictionController!
     private var sessionPanel: FloatingPanelController<SessionPanelView>!
     private var savePanel: FloatingPanelController<SaveWorkView>!
+    private var countdownPanel: FloatingPanelController<LockCountdownView>!
     private var appPanel: FloatingPanelController<AppLimitView>!
     private var interruptions: InterruptionController!
     private var endSignal: (any DispatchSourceSignal)?
@@ -121,9 +122,12 @@ import PoorRichardTestSupport
         lock.willShow = { [unowned self] in popover.performClose(nil) }
         model.lock = lock
         model.restrictions = restrictions
+        model.media = MediaPauser()
         model.wallpaper = CardWallpaper(folder: Self.folder)
         sessionPanel = FloatingPanelController { model.activeSession != nil } content: { SessionPanelView(model: model) }
-        savePanel = FloatingPanelController { model.showsSaveNotice } content: { SaveWorkView(model: model) }
+        savePanel = FloatingPanelController { model.showsSaveNotice && !model.showsLockCountdown } content: { SaveWorkView(model: model) }
+        // Also above a full-screen pause, because the user must always see it.
+        countdownPanel = FloatingPanelController(level: NSWindow.Level(InterruptionController.level.rawValue + 1)) { model.showsLockCountdown } content: { LockCountdownView(model: model) }
         appPanel = FloatingPanelController(position: .center) { model.appLimits.notice != nil || !model.appLimits.waits.isEmpty } content: { AppLimitView(model: model) }
         model.appLimits.onChange = { [unowned self] in DispatchQueue.main.async { [self] in appPanel.update() } }
         interruptions = InterruptionController(model: model)
@@ -166,6 +170,7 @@ import PoorRichardTestSupport
         updateMorningWindow()
         sessionPanel.update()
         savePanel.update()
+        countdownPanel.update()
         appPanel.update()
         interruptions.update()
         if lock.isShowing {
@@ -214,9 +219,7 @@ import PoorRichardTestSupport
         if mainWindow == nil {
             mainWindow = window("Poor Richard", MainView(model: model), [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView])
         }
-        NSApp.setActivationPolicy(.regular) // With a Dock icon, the user can find the window again.
-        NSApp.activate()
-        mainWindow?.makeKeyAndOrderFront(nil)
+        present(mainWindow)
     }
 
     private func openNights() {
@@ -231,8 +234,7 @@ import PoorRichardTestSupport
             settingsWindow?.setContentSize(NSSize(width: 720, height: 780)) // The timeline and its inspector are visible.
             settingsWindow?.center()
         }
-        NSApp.activate()
-        settingsWindow?.makeKeyAndOrderFront(nil)
+        present(settingsWindow)
     }
 
     /// The window keeps its page and its values if the user closes it and opens it again.
@@ -249,9 +251,17 @@ import PoorRichardTestSupport
             window.isMovableByWindowBackground = true
             guideWindow = window
         }
-        NSApp.setActivationPolicy(.regular) // With a Dock icon, the user can find the window again.
+        present(guideWindow)
+    }
+
+    /// With the type `.accessory`, the menu bar continues to show the menus of the app before. The Dock icon also helps the user to find the window again.
+    private func present(_ window: NSWindow?) {
+        NSApp.setActivationPolicy(.regular)
+        // The popover already made this app active, and macOS then keeps the old menus. This makes it draw the menu bar again.
+        NSMenu.setMenuBarVisible(false)
+        NSMenu.setMenuBarVisible(true)
         NSApp.activate()
-        guideWindow?.makeKeyAndOrderFront(nil)
+        window?.makeKeyAndOrderFront(nil)
     }
 
     private func updateMorningWindow() {
@@ -262,8 +272,7 @@ import PoorRichardTestSupport
             window.level = .floating
             window.collectionBehavior = [.moveToActiveSpace]
             morningWindow = window
-            NSApp.activate()
-            window.makeKeyAndOrderFront(nil)
+            present(window)
         } else if model.morningPanel == nil, let window = morningWindow {
             morningWindow = nil
             window.close()
@@ -283,9 +292,10 @@ import PoorRichardTestSupport
 
     public func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow else { return }
-        let other = window === mainWindow ? guideWindow : mainWindow
-        let isOtherOpen = other.map { $0.isVisible || $0.isMiniaturized } ?? false // It then still needs its Dock icon.
-        if window === mainWindow || window === guideWindow, !isOtherOpen, !lock.isShowing { NSApp.setActivationPolicy(.accessory) }
+        let isOtherOpen = [mainWindow, settingsWindow, guideWindow, morningWindow].contains { // It then still needs the Dock icon and the menus.
+            $0 != nil && $0 !== window && ($0!.isVisible || $0!.isMiniaturized)
+        }
+        if !isOtherOpen, !lock.isShowing { NSApp.setActivationPolicy(.accessory) }
         if window === mainWindow { mainWindow = nil }
         if window === settingsWindow { settingsWindow = nil } // A new window starts with the saved settings.
         if window === morningWindow {

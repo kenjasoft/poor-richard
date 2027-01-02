@@ -58,6 +58,7 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
     @ObservationIgnored weak var lock: (any LockPresenting)?
     @ObservationIgnored var wallpaper: (any WallpaperChanging)?
     @ObservationIgnored weak var restrictions: (any RestrictionApplying)?
+    @ObservationIgnored var media: (any MediaPausing)?
     /// The user closed a pause or a prompt, so its window must go away before the next second.
     @ObservationIgnored var closedInterruption: () -> Void = {}
     /// The last pause and the last prompts that the user saw or missed during the lock.
@@ -124,6 +125,7 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         engine.advance()
         if case .locked = phase, !isEscapeOpen {
             closeExpiredWait()
+            if lock?.isShowing == false { media?.pause() }
             lock?.show()
         } else {
             if lockPanel != .none { lockPanel = .none }
@@ -218,6 +220,13 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
         }
     }
 
+    /// The Mac locks in one minute or less. No setting can switch this notice off. In borrowed time, the session panel shows the same countdown.
+    public var showsLockCountdown: Bool {
+        guard !needsSetup, !isEscapeOpen, phase == .windDown || phase == .open else { return false }
+        let left = engine.tonight.lockTime.timeIntervalSince(now)
+        return left > 0 && left <= 60
+    }
+
     /// The answer only makes the user stop for a moment. The app does not save it.
     public func answerPrompt(_ answer: String) {
         guard interruption == .prompt, answer.trimmingCharacters(in: .whitespacesAndNewlines).count >= Restriction.minimumAnswerLength else { return }
@@ -255,6 +264,17 @@ let appLog = Logger(subsystem: "com.kenjasoft.poorrichard", category: "app")
             await pause(.seconds(3))
             guard lockPanel == .goodNight else { return } // Wake time came, or the user opened the note.
             lockPanel = .none
+            displays.sleepDisplays()
+        }
+    }
+
+    /// The Escape key on the lock screen. It closes an open card. Without a card, it turns the display off, as on the lock screen of macOS.
+    func escapeLockScreen() {
+        switch lockPanel {
+        case .note, .checkIn: lockPanel = .none
+        case .borrow, .emergency: cancelWait()
+        case .none, .goodNight:
+            lockPanel = .none // So the "Good night" task does not turn the display off again later.
             displays.sleepDisplays()
         }
     }

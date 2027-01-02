@@ -39,6 +39,11 @@ final class MemoryUserStore: UserDataStore, @unchecked Sendable {
     func sleepDisplays() { sleeps += 1 }
 }
 
+@MainActor final class FakeMedia: MediaPausing {
+    var pauses = 0
+    func pause() { pauses += 1 }
+}
+
 @MainActor final class FakeSession: SessionReading { var isUserPresent = true, isActive = true }
 
 @MainActor final class FakeRestrictions: RestrictionApplying {
@@ -102,7 +107,7 @@ extension FakeWeb: ContentLoading {
     let time = FakeTime(now: nov(1, 12), timeZone: tokyo)
     let store = MemoryStore(), userStore = MemoryUserStore()
     let lock = FakeLock(), displays = FakeDisplays(), session = FakeSession(), restrictions = FakeRestrictions(), apps = FakeApps()
-    let web = FakeWeb(), wallpaper = FakeWallpaper()
+    let web = FakeWeb(), wallpaper = FakeWallpaper(), media = FakeMedia()
     let cards = FileManager.default.temporaryDirectory.appending(path: "bench-\(UUID())")
     static let content = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Content").standardizedFileURL
     var model: AppModel!
@@ -119,6 +124,7 @@ extension FakeWeb: ContentLoading {
                              deck: CardDeck(content: Self.content, loader: web, folder: cards), pause: { _ in })
         model.lock = lock
         model.wallpaper = wallpaper
+        model.media = media
         model.restrictions = restrictions
         model.update()
     }
@@ -582,5 +588,90 @@ let reason = "I must finish the tax form"
             }
         }
         #expect(uses > 5)
+    }
+}
+
+@MainActor @Suite struct LockMomentTests {
+    @Test func mediaPausesOneTimeAtEachLock() throws {
+        let bench = try Bench()
+        bench.go(1, 21, 29)
+        #expect(bench.media.pauses == 0)
+        bench.go(1, 21, 30)
+        #expect(bench.media.pauses == 1)
+        bench.go(1, 21, 31) // The user can start the music again with the keyboard.
+        #expect(bench.media.pauses == 1)
+
+        bench.model.requestBorrow()
+        bench.time.now = try #require(bench.model.pendingWait).end
+        bench.model.startSession(reason: "I must send one more file")
+        #expect(!bench.lock.isShowing)
+        #expect(bench.media.pauses == 1)
+        bench.model.endSession()
+        #expect(bench.lock.isShowing)
+        #expect(bench.media.pauses == 2)
+    }
+
+    @Test func mediaPausesIfTheUserGoesToBedEarly() throws {
+        let bench = try Bench()
+        bench.go(1, 21, 0)
+        bench.model.goToBedEarly()
+        #expect(bench.media.pauses == 1)
+    }
+
+    @Test func theCountdownShowsInTheLastMinute() throws {
+        let bench = try Bench()
+        bench.go(1, 21, 28)
+        #expect(!bench.model.showsLockCountdown)
+        bench.go(1, 21, 29)
+        #expect(bench.model.showsLockCountdown)
+        #expect(bench.model.text.timer(from: bench.model.now, to: bench.model.engine.tonight.lockTime) == "1:00")
+        bench.time.now += 59
+        bench.model.update()
+        #expect(bench.model.showsLockCountdown)
+        #expect(bench.model.text.timer(from: bench.model.now, to: bench.model.engine.tonight.lockTime) == "0:01")
+        bench.go(1, 21, 30)
+        #expect(!bench.model.showsLockCountdown)
+        #expect(bench.lock.isShowing)
+    }
+
+    /// Without any step, the wind-down does nothing. The countdown still shows.
+    @Test func theCountdownNeedsNoWindDownStep() throws {
+        var settings = RuleSettings()
+        settings.windDownSteps = []
+        let bench = try Bench(settings: settings)
+        bench.go(1, 21, 29)
+        #expect(!bench.model.showsSaveNotice)
+        #expect(bench.model.showsLockCountdown)
+    }
+
+    @Test func noCountdownBeforeTheSetup() throws {
+        let bench = try Bench(needsSetup: true)
+        bench.go(1, 21, 29)
+        #expect(!bench.model.showsLockCountdown)
+    }
+
+    @Test func escapeTurnsTheDisplayOff() async throws {
+        let bench = try Bench()
+        bench.go(1, 21, 30)
+        bench.model.escapeLockScreen()
+        #expect(bench.displays.sleeps == 1)
+        #expect(bench.lock.isShowing)
+        for panel in [AppModel.LockPanel.note, .checkIn] { // Here, Escape closes the card.
+            bench.model.lockPanel = panel
+            bench.model.escapeLockScreen()
+            #expect(bench.model.lockPanel == .none)
+        }
+        bench.model.requestBorrow()
+        #expect(bench.model.lockPanel == .borrow)
+        bench.model.escapeLockScreen()
+        #expect(bench.model.lockPanel == .none)
+        #expect(bench.model.pendingWait == nil)
+        #expect(bench.displays.sleeps == 1)
+
+        bench.model.openCheckIn()
+        bench.model.confirmCheckIn(checkedItems: [])
+        bench.model.escapeLockScreen() // During "Good night".
+        await bench.settle()
+        #expect(bench.displays.sleeps == 2)
     }
 }
